@@ -15,6 +15,10 @@ This project follows [Semantic Versioning](https://semver.org/) and uses synchro
 - **`llms.txt` examples that did not type-check are corrected.** `Field`: `error` is a boolean and the message goes in `<FieldError>` as children (the example passed the message to `error` and left `<FieldError />` empty, which renders nothing). `MetricCard`: `animated` belongs on the root, not on `MetricCardValue`. `Avatar`: `colorized` takes a string — the example no longer passes it without a value. The Field context note now says Slider does not receive `disabled` and only Input / Textarea receive `error`.
 - **`llms.txt` props tables that did not match the components are corrected.** `NavigationMenu` `radius` is `'sm' | 'md' | 'lg' | 'xl'` (the table said "Same as Button", whose values it does not accept). `Alert` `radius` lists its nine values (the table said "Same as Card", which has six). `Segmented` `radius` accepts `none`. `Skeleton` `loading` has no default — omitted or `true` shows the skeleton, `false` renders children. `Divider` `label` is `ReactNode`. Claude Code plugin 0.2.13.
 
+#### Added
+
+- **`llms.txt` and the MCP server instructions explain size names.** Size names are per component: most components have no `md` (their standard size is `default`), Button-family components have both with `md` one step smaller, and a few overlay contents have no `default`. A new note lists the pairs that share a height in one row — 36px = Button / Toggle / Segmented / TabsList `md` with Input / Select `xs`, 40px = `default` with Input / Select `sm`, 48px = `lg` on both — because the default sizes do not match (Button 40px, Input / Select 44px). Claude Code plugin 0.2.14.
+
 #### Changed
 
 - **MCP `list_components` returns one line per component** and `get_component` no longer repeats the `related` list (it equals the category listing). Same information, shorter responses. Claude Code plugin 0.2.12.

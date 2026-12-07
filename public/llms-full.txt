@@ -2044,6 +2044,13 @@ Components that support `asChild`: Button, IconButton, Badge, Card, ModalTrigger
 <Button color="blue" />          // Use 'primary', not raw color names
 ```
 
+**Size names are per component — never assume `md` means the standard size.** Omit `size` to get the standard size. Before passing a value, read that component's own `size` row:
+- Most components (Input, Select, Checkbox, RadioGroup, Switch, Slider, Badge, Card, Table, Alert, …) have no `md`; their standard size is named `default`.
+- Button, IconButton, Toggle, ToggleGroup, Segmented, TabsList and NavigationMenu have both: `md` is one step smaller than `default`.
+- A few have no `default`: DropdownMenuContent and DrawerContent default to `md` (so does ChatMessageAvatar), ModalContent to `sm`.
+
+**Same row, same height.** Size names do not line up across families, so match by height, not by name: 36px = Button / IconButton / Toggle / ToggleGroup / Segmented / TabsList `md` with Input / Select `xs` · 40px = `default` with Input / Select `sm` · 48px = `lg` on both. The default sizes do not match (Button 40px, Input / Select 44px) — in a filter or toolbar row set the sizes explicitly.
+
 **`className` on components = layout ONLY** (margin, width, flex positioning). All visual styling (color, size, radius, variant) must use Props.
 
 **Style via Props, not className:**
