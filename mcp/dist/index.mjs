@@ -56957,6 +56957,21 @@ function listComponents(args) {
 var getComponentSchema = {
   name: external_exports.string().describe('Component name (e.g. "Button", "AlertModal", "Chart", "ChatMessage")')
 };
+var PROPS_FORMAT = "[SubComponent.]name: values | type = default \u2014 description";
+function propLine(p4) {
+  const strip = (v) => v.replace(/`/g, "").replace(/\\\|/g, "|");
+  const kind = p4.enumValues && p4.enumValues.length > 0 ? p4.enumValues.join(" | ") : strip(p4.type);
+  const def = strip(p4.default);
+  return (p4.target ? `${p4.target}.` : "") + `${p4.name}: ${kind}` + (def && def !== "\u2014" ? ` = ${def}` : "") + (p4.description ? ` \u2014 ${p4.description}` : "");
+}
+function dropEmpty(obj) {
+  const out = {};
+  for (const [k4, v] of Object.entries(obj)) {
+    if (v === null || v === void 0 || v === "" || Array.isArray(v) && v.length === 0) continue;
+    out[k4] = v;
+  }
+  return out;
+}
 function getComponent(args) {
   const artifact = loadComponents();
   const q = args.name.trim().toLowerCase();
@@ -56967,10 +56982,12 @@ function getComponent(args) {
     );
     return { found: false, name: args.name, didYouMean: near };
   }
-  const { examples: _e, symbols: _s, ...pub } = rec;
+  const { examples: _e, symbols: _s, variants: _v, sizeSpec: _z, props, ...rest } = rec;
   return {
     found: true,
-    ...pub,
+    ...dropEmpty(rest),
+    propsFormat: PROPS_FORMAT,
+    props: props.map(propLine),
     importStatement: importLines(rec),
     ...rec.peerDeps.includes("recharts") ? { peerDepsNote: "Chart components require `npm install recharts` (optional peer) and import from the @7onic-ui/react/chart subpath." } : {},
     hint: "Named exports only (no Card.Header compound JSX \u2014 the dotted names in subComponents are shorthand for the flat Named exports). Do not override visual styles via className \u2014 use the documented props."
@@ -58039,7 +58056,7 @@ var TOOLS = [
   }
 ];
 function asText(result) {
-  return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+  return { content: [{ type: "text", text: JSON.stringify(result) }] };
 }
 function createServer() {
   const server = new McpServer(

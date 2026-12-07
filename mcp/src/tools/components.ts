@@ -50,6 +50,31 @@ export const getComponentSchema = {
   name: z.string().describe('Component name (e.g. "Button", "AlertModal", "Chart", "ChatMessage")'),
 }
 
+const PROPS_FORMAT = '[SubComponent.]name: values | type = default — description'
+
+/** One prop per line. Enum props list their values (the type string is the
+ *  same union); other props keep the documented type. `—` means no default. */
+function propLine(p: ComponentRecord['props'][number]): string {
+  const strip = (v: string) => v.replace(/`/g, '').replace(/\\\|/g, '|')
+  const kind = p.enumValues && p.enumValues.length > 0 ? p.enumValues.join(' | ') : strip(p.type)
+  const def = strip(p.default)
+  return (
+    (p.target ? `${p.target}.` : '') + `${p.name}: ${kind}` +
+    (def && def !== '—' ? ` = ${def}` : '') +
+    (p.description ? ` — ${p.description}` : '')
+  )
+}
+
+/** Drop null / empty-string / empty-array fields (they carry no information). */
+function dropEmpty<T extends Record<string, unknown>>(obj: T): Partial<T> {
+  const out: Partial<T> = {}
+  for (const [k, v] of Object.entries(obj)) {
+    if (v === null || v === undefined || v === '' || (Array.isArray(v) && v.length === 0)) continue
+    ;(out as Record<string, unknown>)[k] = v
+  }
+  return out
+}
+
 export function getComponent(args: { name: string }) {
   const artifact = loadComponents()
   const q = args.name.trim().toLowerCase()
@@ -60,10 +85,14 @@ export function getComponent(args: { name: string }) {
     )
     return { found: false, name: args.name, didYouMean: near }
   }
-  const { examples: _e, symbols: _s, ...pub } = rec
+  // `variants` and `sizeSpec` repeat the enum/size rows of `props` verbatim —
+  // they stay in components.json (verify-drift, doc tables) but are not sent.
+  const { examples: _e, symbols: _s, variants: _v, sizeSpec: _z, props, ...rest } = rec
   return {
     found: true,
-    ...pub,
+    ...dropEmpty(rest),
+    propsFormat: PROPS_FORMAT,
+    props: props.map(propLine),
     importStatement: importLines(rec),
     ...(rec.peerDeps.includes('recharts')
       ? { peerDepsNote: 'Chart components require `npm install recharts` (optional peer) and import from the @7onic-ui/react/chart subpath.' }

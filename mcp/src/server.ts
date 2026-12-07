@@ -114,7 +114,8 @@ const TOOLS: ToolDef[] = [
 ]
 
 function asText(result: unknown) {
-  return { content: [{ type: 'text' as const, text: JSON.stringify(result, null, 2) }] }
+  // Compact JSON: indentation is whitespace the model pays for on every later turn.
+  return { content: [{ type: 'text' as const, text: JSON.stringify(result) }] }
 }
 
 export function createServer(): McpServer {
