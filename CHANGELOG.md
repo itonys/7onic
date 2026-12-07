@@ -13,6 +13,7 @@ This project follows [Semantic Versioning](https://semver.org/) and uses synchro
 #### Fixed
 
 - **`llms.txt` examples that did not type-check are corrected.** `Field`: `error` is a boolean and the message goes in `<FieldError>` as children (the example passed the message to `error` and left `<FieldError />` empty, which renders nothing). `MetricCard`: `animated` belongs on the root, not on `MetricCardValue`. `Avatar`: `colorized` takes a string — the example no longer passes it without a value. The Field context note now says Slider does not receive `disabled` and only Input / Textarea receive `error`.
+- **`llms.txt` props tables that did not match the components are corrected.** `NavigationMenu` `radius` is `'sm' | 'md' | 'lg' | 'xl'` (the table said "Same as Button", whose values it does not accept). `Alert` `radius` lists its nine values (the table said "Same as Card", which has six). `Segmented` `radius` accepts `none`. `Skeleton` `loading` has no default — omitted or `true` shows the skeleton, `false` renders children. `Divider` `label` is `ReactNode`. Claude Code plugin 0.2.13.
 
 #### Changed
 

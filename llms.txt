@@ -720,7 +720,7 @@ import { Segmented, SegmentedItem } from '@7onic-ui/react'
 |---|---|---|---|
 | variant | `'default' \| 'outline' \| 'underline' \| 'ghost'` | `'default'` | Visual style |
 | size | `'sm' \| 'md' \| 'default' \| 'lg'` | `'default'` | 32/36/40/48px (no xs) |
-| radius | Same as Button (excl. none) | `'default'` | Border radius |
+| radius | Same as Button | `'default'` | Border radius |
 | fontWeight | `'normal' \| 'semibold'` | `'normal'` | Font weight |
 | value | `string` | — | Controlled value |
 | defaultValue | `string` | — | Uncontrolled default |
@@ -1012,7 +1012,7 @@ import { Divider } from '@7onic-ui/react'
 | variant | `'solid' \| 'dashed' \| 'dotted'` | `'solid'` | Line style |
 | color | `'default' \| 'muted' \| 'strong'` | `'default'` | Line color |
 | spacing | `'sm' \| 'md' \| 'default' \| 'lg'` | `'default'` | Margin around line |
-| label | `string` | — | Center label text |
+| label | `ReactNode` | — | Center label text |
 | labelPosition | `'left' \| 'center' \| 'right'` | `'center'` | Label placement |
 
 ---
@@ -1221,7 +1221,7 @@ import { Alert, AlertDescription, AlertTitle } from '@7onic-ui/react'
 | variant | `'default' \| 'outline' \| 'filled'` | `'default'` | Visual style |
 | color | `'info' \| 'success' \| 'warning' \| 'error'` | `'info'` | Color scheme |
 | size | `'sm' \| 'default' \| 'lg'` | `'default'` | Padding scale |
-| radius | Same as Card | `'lg'` | Border radius |
+| radius | `'none' \| 'sm' \| 'base' \| 'md' \| 'lg' \| 'xl' \| '2xl' \| '3xl' \| 'full'` | `'lg'` | Border radius |
 | closable | `boolean` | `false` | Show close button |
 | onClose | `() => void` | — | Close handler |
 | closeLabel | `string` | `'Close'` | Screen-reader label of the X button — pass the page language (e.g. `t('close')`) |
@@ -1352,7 +1352,7 @@ import { Skeleton } from '@7onic-ui/react'
 | height | `number \| string` | — | Height (px or CSS) |
 | radius | `number \| string` | — | Border radius |
 | count | `number` | `1` | Multi-line count |
-| loading | `boolean` | `true` | Show skeleton vs children |
+| loading | `boolean` | — | Omitted or `true` → skeleton; `false` → renders children |
 | children | `ReactNode` | — | Content (shown when loading=false) |
 
 ---
@@ -1479,7 +1479,7 @@ import { NavigationMenu, NavigationMenuContent, NavigationMenuGroup, NavigationM
 | collapsed | `boolean` | `false` | Icon-only mode (vertical) |
 | width | `number \| string` | `256` | Vertical width (px or CSS string). Inside a sidebar container that sets its own width, pass `"100%"` so the menu fits the container instead of overflowing it |
 | collapsedWidth | `number \| string` | sm 56 / md 60 / default 64 / lg 72 | Vertical width while `collapsed` |
-| radius | Same as Button | `'lg'` | Border radius |
+| radius | `'sm' \| 'md' \| 'lg' \| 'xl'` | `'lg'` | Border radius |
 | fontWeight | `'normal' \| 'semibold'` | `'normal'` | Font weight |
 | delayDuration | `number` | `200` | Hover delay before content opens (horizontal only, ms) |
 | skipDelayDuration | `number` | `300` | Reset delay when moving between triggers (horizontal only, ms) |
