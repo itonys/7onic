@@ -166,8 +166,9 @@ Design freely based on user's project description. Always use 7onic components +
 7. **Layout dimension arbitrary values** — height and width ONLY: h-[300px], max-w-[1200px] (when no token fits)
 8. **Opacity modifier** — append `/0-100` to any token color for transparency:
    - `bg-primary/50`, `text-foreground/70`, `border-border/30`
-   - Do NOT use `opacity-*` utility as a workaround — it affects the entire element including children
+   - Do NOT use `opacity-*` to make a color transparent — it affects the entire element including children
    - `bg-primary/10` ✅ (only background is transparent) / `bg-primary opacity-10` ❌ (children also become transparent)
+   - `opacity-*` tokens are for fading the whole element on purpose — disabled state, secondary icons, enter/exit transitions: `disabled:opacity-50` ✅ / `opacity-70 hover:opacity-100` ✅
 
 9. **Token-first rule** — Before adding any Tailwind utility, check if the property is already included in a design token. Typography tokens (`text-sm`, `text-md`, etc.) include both font-size AND line-height as a pair. Do NOT override with Tailwind line-height utilities:
    - `text-sm` ✅ (token provides font-size + line-height)
@@ -207,6 +208,7 @@ Step 3: Re-check the 42 components. Most UI can be built with component combinat
 // ❌ className overriding component styles
 <Button className="bg-blue-500 text-white">   → <Button color="primary">
 <Badge className="bg-red-100 text-red-700">   → <Badge color="error">
+// ✅ Not an override: height / padding / width when no size Prop fits — <Button className="h-[44px] px-4"> (44px touch target)
 
 // ❌ Raw Tailwind colors
 bg-blue-500, text-gray-700, bg-white, border-gray-200
@@ -284,7 +286,7 @@ Before presenting code to the user, scan your own output for violations:
 - [ ] Any Radix direct import?
 - [ ] Any className overriding component visual styles?
 - [ ] Any `divide-*` or `border` without a token color? (`divide-y` alone → `divide-y divide-border`)
-- [ ] Any `opacity-*` on element instead of color modifier? (`bg-primary opacity-10` → `bg-primary/10`)
+- [ ] Any `opacity-*` used to make a color transparent instead of a color modifier? (`bg-primary opacity-10` → `bg-primary/10` — fading the whole element is fine)
 
 **If ANY violation is found → fix it before showing code to the user.**
 **Do NOT present code with violations. Fix first, then present.**
@@ -2221,14 +2223,18 @@ const chartConfig = {
 </div>
 ```
 
-**Use component Props for sizing, not className overrides:**
+**Use component Props for sizing first — className only when no size fits:**
 ```tsx
-// ✅ Correct
+// ✅ Correct — a size Prop matches
 <Button size="default" />
 
-// ❌ Wrong
+// ✅ Correct — no size Prop matches (44px touch target): add height / padding / width with className
+<Button className="h-[44px] px-4" />
+
+// ❌ Wrong — a size Prop matches, but className rebuilds it
 <Button size="sm" className="md:h-10 md:px-4" />
 ```
+Visual styles (raw colors, radius, shadow, font size) still come from Props — do not change them with className.
 
 ---
 

@@ -1,6 +1,6 @@
 {
   "generatedFrom": "public/llms-full.txt",
-  "sourceHash": "3893d9d5a4d391e70b5409c2bf21b3d442a7c57295a9ebc45baea9b1a8aaf7c2",
+  "sourceHash": "50cb9b8e9e6bc1898167a667865f159930172b3882d76380e62b4afc0c48d6f8",
   "rules": {
     "corePrinciple": "**Token values are user-defined.** Every project has different brand colors and design decisions. The token NAMES are the API — never assume or hardcode specific values.",
     "whitelist": [
@@ -42,7 +42,7 @@
       {
         "num": 8,
         "title": "Opacity modifier",
-        "body": "— append `/0-100` to any token color for transparency:\n   - `bg-primary/50`, `text-foreground/70`, `border-border/30`\n   - Do NOT use `opacity-*` utility as a workaround — it affects the entire element including children\n   - `bg-primary/10` ✅ (only background is transparent) / `bg-primary opacity-10` ❌ (children also become transparent)"
+        "body": "— append `/0-100` to any token color for transparency:\n   - `bg-primary/50`, `text-foreground/70`, `border-border/30`\n   - Do NOT use `opacity-*` to make a color transparent — it affects the entire element including children\n   - `bg-primary/10` ✅ (only background is transparent) / `bg-primary opacity-10` ❌ (children also become transparent)\n   - `opacity-*` tokens are for fading the whole element on purpose — disabled state, secondary icons, enter/exit transitions: `disabled:opacity-50` ✅ / `opacity-70 hover:opacity-100` ✅"
       },
       {
         "num": 9,
@@ -65,7 +65,8 @@
         "label": "className overriding component styles",
         "examples": [
           "<Button className=\"bg-blue-500 text-white\">   → <Button color=\"primary\">",
-          "<Badge className=\"bg-red-100 text-red-700\">   → <Badge color=\"error\">"
+          "<Badge className=\"bg-red-100 text-red-700\">   → <Badge color=\"error\">",
+          "// ✅ Not an override: height / padding / width when no size Prop fits — <Button className=\"h-[44px] px-4\"> (44px touch target)"
         ]
       },
       {
@@ -140,7 +141,7 @@
       "Any Radix direct import?",
       "Any className overriding component visual styles?",
       "Any `divide-*` or `border` without a token color? (`divide-y` alone → `divide-y divide-border`)",
-      "Any `opacity-*` on element instead of color modifier? (`bg-primary opacity-10` → `bg-primary/10`)"
+      "Any `opacity-*` used to make a color transparent instead of a color modifier? (`bg-primary opacity-10` → `bg-primary/10` — fading the whole element is fine)"
     ],
     "docsReference": "**When in doubt, check the documentation** — if component Props, token usage, or patterns are unclear, refer to the official docs before guessing:\n- Component pages: `https://7onic.design/components/{name}` (e.g., `/components/button`, `/components/navigation-menu`)\n- Token pages: `https://7onic.design/design-tokens/{name}` (e.g., `/design-tokens/colors`, `/design-tokens/spacing`)\n- Do not guess — verify from documentation first",
     "sections": [

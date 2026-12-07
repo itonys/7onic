@@ -99,8 +99,9 @@ When writing any code, you may ONLY use:
 6. **Layout dimension arbitrary values** — height and width ONLY: h-[300px], max-w-[1200px], min-h-screen (when no token fits)
 7. **Opacity modifier** — append `/0-100` to any token color for transparency:
    - `bg-primary/50`, `text-foreground/70`, `border-border/30`
-   - Do NOT use `opacity-*` utility as a workaround — it affects the entire element including children
+   - Do NOT use `opacity-*` to make a color transparent — it affects the entire element including children
    - `bg-primary/10` ✅ (only background is transparent) / `bg-primary opacity-10` ❌ (children also become transparent)
+   - `opacity-*` tokens are for fading the whole element on purpose — disabled state, secondary icons, enter/exit transitions: `disabled:opacity-50` ✅ / `opacity-70 hover:opacity-100` ✅
 
 **Everything not in this list is FORBIDDEN.**
 
@@ -408,7 +409,7 @@ Before presenting code to the user, scan your own output for violations:
 - [ ] Any `dark:` prefix?
 - [ ] Any `w-N h-N` for icons instead of `icon-*`?
 - [ ] Any `divide-*` or `border` without a token color? (`divide-y` alone → `divide-y divide-border`)
-- [ ] Any `opacity-*` on element instead of color modifier? (`bg-primary opacity-10` → `bg-primary/10`)
+- [ ] Any `opacity-*` used to make a color transparent instead of a color modifier? (`bg-primary opacity-10` → `bg-primary/10` — fading the whole element is fine)
 
 **If ANY violation is found → fix it before showing code to the user.**
 **Do NOT present code with violations. Fix first, then present.**
