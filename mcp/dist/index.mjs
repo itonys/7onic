@@ -56933,6 +56933,11 @@ var listComponentsSchema = {
   category: external_exports.enum(CATEGORIES).optional().describe("Filter by category"),
   query: external_exports.string().optional().describe('Fuzzy search (English/Japanese/Korean), e.g. "\uD14C\uC774\uBE14 \uD398\uC774\uC9C0\uB124\uC774\uC158", "\u30C1\u30E3\u30C3\u30C8\u5165\u529B"')
 };
+var DEFAULT_IMPORT = "@7onic-ui/react";
+var LIST_FORMAT = "Name [(annotation)] \u2014 Category [\xB7 compound] [\xB7 import <path> when not the default importPath] [\xB7 peer <deps>]";
+function componentLine(c2) {
+  return c2.name + (c2.annotation ? ` (${c2.annotation})` : "") + ` \u2014 ${c2.category}` + (c2.compound ? " \xB7 compound" : "") + (c2.importPath !== DEFAULT_IMPORT ? ` \xB7 import ${c2.importPath}` : "") + (c2.peerDeps.length > 0 ? ` \xB7 peer ${c2.peerDeps.join(", ")}` : "");
+}
 function listComponents(args) {
   const artifact = loadComponents();
   let list = artifact.components;
@@ -56943,14 +56948,9 @@ function listComponents(args) {
   return {
     total: artifact.count,
     count: list.length,
-    components: list.map((c2) => ({
-      name: c2.name,
-      category: c2.category,
-      ...c2.annotation ? { annotation: c2.annotation } : {},
-      compound: c2.compound,
-      importPath: c2.importPath,
-      ...c2.peerDeps.length > 0 ? { peerDeps: c2.peerDeps } : {}
-    })),
+    importPath: DEFAULT_IMPORT,
+    componentsFormat: LIST_FORMAT,
+    components: list.map(componentLine),
     hint: "Call get_component for props/variants and get_component_examples for verified JSX before writing code."
   };
 }
@@ -56982,7 +56982,7 @@ function getComponent(args) {
     );
     return { found: false, name: args.name, didYouMean: near };
   }
-  const { examples: _e, symbols: _s, variants: _v, sizeSpec: _z, props, ...rest } = rec;
+  const { examples: _e, symbols: _s, variants: _v, sizeSpec: _z, related: _r, props, ...rest } = rec;
   return {
     found: true,
     ...dropEmpty(rest),

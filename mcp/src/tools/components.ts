@@ -22,6 +22,20 @@ export const listComponentsSchema = {
   query: z.string().optional().describe('Fuzzy search (English/Japanese/Korean), e.g. "테이블 페이지네이션", "チャット入力"'),
 }
 
+const DEFAULT_IMPORT = '@7onic-ui/react'
+const LIST_FORMAT =
+  'Name [(annotation)] — Category [· compound] [· import <path> when not the default importPath] [· peer <deps>]'
+
+/** One component per line; the default import path is stated once at the top. */
+function componentLine(c: ComponentRecord): string {
+  return (
+    c.name + (c.annotation ? ` (${c.annotation})` : '') + ` — ${c.category}` +
+    (c.compound ? ' · compound' : '') +
+    (c.importPath !== DEFAULT_IMPORT ? ` · import ${c.importPath}` : '') +
+    (c.peerDeps.length > 0 ? ` · peer ${c.peerDeps.join(', ')}` : '')
+  )
+}
+
 export function listComponents(args: { category?: string; query?: string }) {
   const artifact = loadComponents()
   let list = artifact.components
@@ -32,14 +46,9 @@ export function listComponents(args: { category?: string; query?: string }) {
   return {
     total: artifact.count,
     count: list.length,
-    components: list.map((c) => ({
-      name: c.name,
-      category: c.category,
-      ...(c.annotation ? { annotation: c.annotation } : {}),
-      compound: c.compound,
-      importPath: c.importPath,
-      ...(c.peerDeps.length > 0 ? { peerDeps: c.peerDeps } : {}),
-    })),
+    importPath: DEFAULT_IMPORT,
+    componentsFormat: LIST_FORMAT,
+    components: list.map(componentLine),
     hint: 'Call get_component for props/variants and get_component_examples for verified JSX before writing code.',
   }
 }
@@ -87,7 +96,8 @@ export function getComponent(args: { name: string }) {
   }
   // `variants` and `sizeSpec` repeat the enum/size rows of `props` verbatim —
   // they stay in components.json (verify-drift, doc tables) but are not sent.
-  const { examples: _e, symbols: _s, variants: _v, sizeSpec: _z, props, ...rest } = rec
+  // `related` is exactly the other components of the same category (list_components has it).
+  const { examples: _e, symbols: _s, variants: _v, sizeSpec: _z, related: _r, props, ...rest } = rec
   return {
     found: true,
     ...dropEmpty(rest),

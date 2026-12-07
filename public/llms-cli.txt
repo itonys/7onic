@@ -799,10 +799,10 @@ import { Slider } from '@/components/ui/slider'
 ```tsx
 import { Field, FieldCharCount, FieldError, FieldLabel, Input, Textarea } from '@/components/ui/fieldcharcount'
 
-<Field error="Invalid email">
+<Field error>
   <FieldLabel required>Email</FieldLabel>
   <Input placeholder="you@example.com" />
-  <FieldError />
+  <FieldError>Invalid email</FieldError>
 </Field>
 
 <Field>
@@ -815,11 +815,11 @@ import { Field, FieldCharCount, FieldError, FieldLabel, Input, Textarea } from '
 | Prop (Root) | Type | Default | Description |
 |---|---|---|---|
 | gap | `'none' \| 'xs' \| 'sm' \| 'default' \| 'lg'` | `'default'` | Gap between elements |
-| error | `string \| boolean` | — | Error message (passed to children via context) |
+| error | `boolean` | — | Error state (passed to Input / Textarea via context). Put the message text in `<FieldError>` as children — it renders nothing when empty |
 | disabled | `boolean` | `false` | Disabled state (passed to children via context) |
 
 **Sub-components:** FieldLabel (with `required` prop), FieldError, FieldCharCount
-**Context:** Input, Textarea, Checkbox, RadioGroup, Select auto-detect Field context for error/disabled/id.
+**Context:** Input, Textarea, Select, Checkbox, Switch, RadioGroup, Slider auto-detect Field context (disabled — all except Slider; error — Input / Textarea only; labelling — see Form Patterns).
 
 ---
 
@@ -832,7 +832,7 @@ import { Avatar, AvatarFallback, AvatarGroup, AvatarImage } from '@/components/u
 
 <Avatar size="default">
   <AvatarImage src="/photo.jpg" alt="User" />
-  <AvatarFallback name="John Doe" colorized />
+  <AvatarFallback name="John Doe" />
 </Avatar>
 
 <AvatarGroup max={3}>
@@ -1648,12 +1648,12 @@ type ChartConfig = {
 ```tsx
 import { MetricCard, MetricCardDescription, MetricCardHeader, MetricCardSymbol, MetricCardTitle, MetricCardTrend, MetricCardValue } from '@/components/ui/metriccarddescription'
 
-<MetricCard>
+<MetricCard animated>
   <MetricCardHeader>
     <MetricCardTitle>Revenue</MetricCardTitle>
     <MetricCardSymbol><DollarIcon /></MetricCardSymbol>
   </MetricCardHeader>
-  <MetricCardValue animated>$12,450</MetricCardValue>
+  <MetricCardValue>$12,450</MetricCardValue>
   <MetricCardTrend direction="up">+12.5%</MetricCardTrend>
   <MetricCardDescription>vs. last month</MetricCardDescription>
 </MetricCard>
@@ -1664,10 +1664,7 @@ import { MetricCard, MetricCardDescription, MetricCardHeader, MetricCardSymbol, 
 | variant | `'default' \| 'elevated' \| 'ghost'` | `'default'` | Visual style |
 | size | `'sm' \| 'default' \| 'lg'` | `'default'` | Padding scale |
 | radius | `'none' \| 'sm' \| 'base' \| 'default' \| 'lg' \| 'xl' \| '2xl' \| '3xl' \| 'full'` | `'default'` | Border radius |
-
-| Prop (Value) | Type | Default | Description |
-|---|---|---|---|
-| animated | `boolean` | `false` | Number count-up animation |
+| animated | `boolean` | `false` | Count-up animation of the number in MetricCardValue (set on the root, not on MetricCardValue) |
 
 | Prop (Trend) | Type | Default | Description |
 |---|---|---|---|
@@ -2104,10 +2101,10 @@ Components that support `asChild`: Button, IconButton, Badge, Card, ModalTrigger
 import { Field, FieldCharCount, FieldError, FieldLabel, Input, Textarea } from '@/components/ui/fieldcharcount'
 
 {/* Text input with label + error */}
-<Field error={errors.email}>
+<Field error={!!errors.email}>
   <FieldLabel required>Email</FieldLabel>
   <Input placeholder="you@example.com" />
-  <FieldError />
+  <FieldError>{errors.email}</FieldError>
 </Field>
 
 {/* Textarea with character count */}
@@ -2119,7 +2116,7 @@ import { Field, FieldCharCount, FieldError, FieldLabel, Input, Textarea } from '
 ```
 
 **Field context auto-connects** to Input, Textarea, Select, Checkbox, Switch, RadioGroup, Slider:
-- Passes `disabled` state (and `error` to Input / Textarea)
+- Passes `disabled` state to every control except Slider (and `error` to Input / Textarea only)
 - One control (Input, Textarea, SelectTrigger, a Checkbox / Switch without its own `label`): `FieldLabel` targets it via matching `id` / `htmlFor`; Input / Textarea also get `aria-describedby` for FieldError / FieldCharCount
 - A group (several Checkbox / Switch each with their own `label`): every item keeps a unique id, and the Field becomes `role="group"` named by `FieldLabel` — clicking an item label toggles that item
 - RadioGroup and Slider: named by `FieldLabel` via `aria-labelledby`

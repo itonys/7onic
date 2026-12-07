@@ -6,6 +6,20 @@ This project follows [Semantic Versioning](https://semver.org/) and uses synchro
 
 ---
 
+## [Unreleased]
+
+### @7onic-ui/react
+
+#### Fixed
+
+- **`llms.txt` examples that did not type-check are corrected.** `Field`: `error` is a boolean and the message goes in `<FieldError>` as children (the example passed the message to `error` and left `<FieldError />` empty, which renders nothing). `MetricCard`: `animated` belongs on the root, not on `MetricCardValue`. `Avatar`: `colorized` takes a string — the example no longer passes it without a value. The Field context note now says Slider does not receive `disabled` and only Input / Textarea receive `error`.
+
+#### Changed
+
+- **MCP `list_components` returns one line per component** and `get_component` no longer repeats the `related` list (it equals the category listing). Same information, shorter responses. Claude Code plugin 0.2.12.
+
+---
+
 ## [0.3.22] — 2026-11-27
 
 ### @7onic-ui/tokens

@@ -1,6 +1,6 @@
 {
   "generatedFrom": "public/llms-full.txt",
-  "sourceHash": "50cb9b8e9e6bc1898167a667865f159930172b3882d76380e62b4afc0c48d6f8",
+  "sourceHash": "5c8f030058d10fa955f3c8fb46e562851abbd9602164ab081e66e6c22c3150be",
   "count": 41,
   "components": [
     {
@@ -2396,9 +2396,9 @@
         {
           "target": "Root",
           "name": "error",
-          "type": "`string \\| boolean`",
+          "type": "`boolean`",
           "default": "—",
-          "description": "Error message (passed to children via context)",
+          "description": "Error state (passed to Input / Textarea via context). Put the message text in `<FieldError>` as children — it renders nothing when empty",
           "enumValues": null
         },
         {
@@ -2425,7 +2425,7 @@
       ],
       "sizeSpec": [],
       "notes": [
-        "**Context:** Input, Textarea, Checkbox, RadioGroup, Select auto-detect Field context for error/disabled/id."
+        "**Context:** Input, Textarea, Select, Checkbox, Switch, RadioGroup, Slider auto-detect Field context (disabled — all except Slider; error — Input / Textarea only; labelling — see Form Patterns)."
       ],
       "a11y": [],
       "related": [
@@ -2446,7 +2446,7 @@
       ],
       "docsUrls": [],
       "examples": [
-        "import { Field, FieldCharCount, FieldError, FieldLabel, Input, Textarea } from '@7onic-ui/react'\n\n<Field error=\"Invalid email\">\n  <FieldLabel required>Email</FieldLabel>\n  <Input placeholder=\"you@example.com\" />\n  <FieldError />\n</Field>\n\n<Field>\n  <FieldLabel>Bio</FieldLabel>\n  <Textarea placeholder=\"Tell us about yourself\" maxLength={200} />\n  <FieldCharCount />\n</Field>"
+        "import { Field, FieldCharCount, FieldError, FieldLabel, Input, Textarea } from '@7onic-ui/react'\n\n<Field error>\n  <FieldLabel required>Email</FieldLabel>\n  <Input placeholder=\"you@example.com\" />\n  <FieldError>Invalid email</FieldError>\n</Field>\n\n<Field>\n  <FieldLabel>Bio</FieldLabel>\n  <Textarea placeholder=\"Tell us about yourself\" maxLength={200} />\n  <FieldCharCount />\n</Field>"
       ]
     },
     {
@@ -2630,7 +2630,7 @@
         "/components/avatar"
       ],
       "examples": [
-        "import { Avatar, AvatarFallback, AvatarGroup, AvatarImage } from '@7onic-ui/react'\n\n<Avatar size=\"default\">\n  <AvatarImage src=\"/photo.jpg\" alt=\"User\" />\n  <AvatarFallback name=\"John Doe\" colorized />\n</Avatar>\n\n<AvatarGroup max={3}>\n  <Avatar><AvatarImage src=\"/a.jpg\" /><AvatarFallback>A</AvatarFallback></Avatar>\n  <Avatar><AvatarImage src=\"/b.jpg\" /><AvatarFallback>B</AvatarFallback></Avatar>\n  <Avatar><AvatarImage src=\"/c.jpg\" /><AvatarFallback>C</AvatarFallback></Avatar>\n  <Avatar><AvatarFallback>+2</AvatarFallback></Avatar>\n</AvatarGroup>"
+        "import { Avatar, AvatarFallback, AvatarGroup, AvatarImage } from '@7onic-ui/react'\n\n<Avatar size=\"default\">\n  <AvatarImage src=\"/photo.jpg\" alt=\"User\" />\n  <AvatarFallback name=\"John Doe\" />\n</Avatar>\n\n<AvatarGroup max={3}>\n  <Avatar><AvatarImage src=\"/a.jpg\" /><AvatarFallback>A</AvatarFallback></Avatar>\n  <Avatar><AvatarImage src=\"/b.jpg\" /><AvatarFallback>B</AvatarFallback></Avatar>\n  <Avatar><AvatarImage src=\"/c.jpg\" /><AvatarFallback>C</AvatarFallback></Avatar>\n  <Avatar><AvatarFallback>+2</AvatarFallback></Avatar>\n</AvatarGroup>"
       ]
     },
     {
@@ -5958,11 +5958,11 @@
           ]
         },
         {
-          "target": "Value",
+          "target": "Root",
           "name": "animated",
           "type": "`boolean`",
           "default": "`false`",
-          "description": "Number count-up animation",
+          "description": "Count-up animation of the number in MetricCardValue (set on the root, not on MetricCardValue)",
           "enumValues": null
         },
         {
@@ -6050,7 +6050,7 @@
         "/components/metric-card"
       ],
       "examples": [
-        "import { MetricCard, MetricCardDescription, MetricCardHeader, MetricCardSymbol, MetricCardTitle, MetricCardTrend, MetricCardValue } from '@7onic-ui/react'\n\n<MetricCard>\n  <MetricCardHeader>\n    <MetricCardTitle>Revenue</MetricCardTitle>\n    <MetricCardSymbol><DollarIcon /></MetricCardSymbol>\n  </MetricCardHeader>\n  <MetricCardValue animated>$12,450</MetricCardValue>\n  <MetricCardTrend direction=\"up\">+12.5%</MetricCardTrend>\n  <MetricCardDescription>vs. last month</MetricCardDescription>\n</MetricCard>"
+        "import { MetricCard, MetricCardDescription, MetricCardHeader, MetricCardSymbol, MetricCardTitle, MetricCardTrend, MetricCardValue } from '@7onic-ui/react'\n\n<MetricCard animated>\n  <MetricCardHeader>\n    <MetricCardTitle>Revenue</MetricCardTitle>\n    <MetricCardSymbol><DollarIcon /></MetricCardSymbol>\n  </MetricCardHeader>\n  <MetricCardValue>$12,450</MetricCardValue>\n  <MetricCardTrend direction=\"up\">+12.5%</MetricCardTrend>\n  <MetricCardDescription>vs. last month</MetricCardDescription>\n</MetricCard>"
       ]
     },
     {
