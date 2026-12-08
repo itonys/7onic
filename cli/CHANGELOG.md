@@ -4,9 +4,13 @@ All notable changes to the `7onic` CLI package will be documented in this file.
 
 This project follows [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.1.33] — 2026-12-08
 
 ### 7onic
+
+#### Fixed
+
+- **`add chart` copies the chart source with the series-color guard.** A series whose key is not a valid CSS name (`stats.visits`, `Page Views`) keeps the default color instead of disappearing.
 
 #### Changed
 

@@ -73,7 +73,9 @@ export async function validateCodeTool(
       skipped.push({ file: read.file, reason: read.reason })
       continue
     }
-    const result = validateCode(read.code, { locale: args.locale })
+    // The same file under two spellings ("src/a.tsx", "./src/a.tsx") is checked once.
+    if (checked.some((c) => c.file === read.file)) continue
+    const result = validateCode(read.code, { locale: args.locale, jsx: !read.file.toLowerCase().endsWith('.ts') })
     errors += result.errors
     warnings += result.warnings
     singleSummary = result.summary

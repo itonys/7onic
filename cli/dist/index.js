@@ -11291,6 +11291,10 @@ function useChart() {
 // so a series without an explicit fill / stroke picks its config color.
 function seriesColor(config: ChartConfig, dataKey: unknown): string | undefined {
   if (typeof dataKey !== 'string') return undefined
+  // ChartStyle writes --color-<key>; a key with '.', a space or other characters
+  // a custom property name cannot hold gives an invalid declaration, and
+  // var() of it would hide the series. Leave those to the caller.
+  if (!/^[\\w-]+$/.test(dataKey)) return undefined
   const item = config[dataKey]
   return item && (item.color || item.theme) ? \`var(--color-\${dataKey})\` : undefined
 }
@@ -22174,7 +22178,7 @@ function getInstalledMajor(projectRoot, name, range) {
 
 // cli/src/index.ts
 var import_picocolors4 = __toESM(require_picocolors());
-var VERSION = "0.1.32";
+var VERSION = "0.1.33";
 var HELP = `
 ${import_picocolors4.default.bold("7onic")} \u2014 Add 7onic design system components to your project
 

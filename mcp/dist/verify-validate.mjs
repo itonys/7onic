@@ -15357,7 +15357,7 @@ function checkClassList(ctx, classes, line, owner) {
     report(ctx, "divide-no-color", line, names.find((n) => /divide-(x|y)/.test(n)) ?? "divide-y");
   }
   const isOpacity = (n) => /^opacity-\d+$/.test(n.split(":").pop());
-  const isStateVariant = (n) => /(^|:)(hover|focus|focus-visible|focus-within|active|disabled|group-[\w-]+|peer-[\w-]+|data-\[[^\]]+\]|aria-[\w-]+):/.test(n);
+  const isStateVariant = (n) => /(^|:)(hover|focus|focus-visible|focus-within|active|disabled|group-[\w-]+(?:\/[\w-]+)?|peer-[\w-]+(?:\/[\w-]+)?|data-\[[^\]]+\]|aria-\[[^\]]+\]|aria-[\w-]+):/.test(n);
   const fadesOnPurpose = names.some((n) => isOpacity(n) && isStateVariant(n)) || bases.some((b) => /^(transition|animate|duration)(-|$)/.test(b));
   const opacity = fadesOnPurpose ? void 0 : names.filter((n) => isOpacity(n) && !isStateVariant(n)).map((n) => n.split(":").pop()).find((b) => b !== "opacity-0" && b !== "opacity-100");
   const colored = bases.find((b) => /^(bg|text|border)-[a-z]/.test(b));
@@ -15368,7 +15368,7 @@ function checkClassList(ctx, classes, line, owner) {
   const w = wh.find((m) => m[1] === "w");
   const h = wh.find((m) => m[1] === "h");
   const isBoxElement = owner !== null && (/^[a-z]/.test(owner) ? owner !== "svg" : ctx.componentNames.has(owner));
-  const paintsBox = bases.some((b) => /^(bg-|rounded|border)/.test(b));
+  const paintsBox = bases.some((b) => /^(bg-(?!transparent$|none$)|rounded(?!-none$)|border(?!-0$|-none$))/.test(b));
   if (w && h && w[2] === h[2] && parseFloat(w[2]) <= 8 && !isBoxElement && !paintsBox) {
     const px = parseFloat(w[2]) * 4;
     const icon = ctx.iconClasses.length > 0 ? ctx.iconClasses.join(" / ") : "icon-sm / icon-md";
@@ -15515,7 +15515,14 @@ function isComputedStyleValue(node2) {
     case "BooleanLiteral":
       return false;
     case "TemplateLiteral":
-      return (node2.expressions?.length ?? 0) > 0;
+      return (node2.expressions ?? []).some(isComputedStyleValue);
+    // A choice or sum of literals is still a fixed value (a ? '10px' : '20px',
+    // '10' + 'px'); it is computed only if some part comes from data.
+    case "ConditionalExpression":
+      return isComputedStyleValue(node2.consequent) || isComputedStyleValue(node2.alternate);
+    case "BinaryExpression":
+    case "LogicalExpression":
+      return isComputedStyleValue(node2.left) || isComputedStyleValue(node2.right);
     case "UnaryExpression":
       return isComputedStyleValue(node2.argument);
     case "ParenthesizedExpression":
@@ -15557,6 +15564,7 @@ function validateCode(code, opts = {}) {
     iconClasses: Object.keys(data.tokens.iconSize ?? {}).map((k4) => `icon-${k4}`),
     propValues: buildPropValues(artifact2.components),
     foreignNames: /* @__PURE__ */ new Set(),
+    aliases: /* @__PURE__ */ new Map(),
     locale,
     violations: [],
     ignoredLines,
@@ -15565,7 +15573,7 @@ function validateCode(code, opts = {}) {
   };
   const PARSE_OPTS = {
     sourceType: "module",
-    plugins: ["jsx", "typescript"],
+    plugins: opts.jsx === false ? ["typescript"] : ["jsx", "typescript"],
     errorRecovery: true
   };
   let ast;
@@ -15612,8 +15620,13 @@ function validateCode(code, opts = {}) {
   for (const stmt of ast.program.body) {
     if (stmt.type !== "ImportDeclaration") continue;
     const source = stmt.source.value;
-    if (!isPackageSpecifier(source) || dsScopes.has(source.split("/")[0])) continue;
-    for (const spec of stmt.specifiers) ctx.foreignNames.add(spec.local.name);
+    const foreign = isPackageSpecifier(source) && !dsScopes.has(source.split("/")[0]) && !/(^|\/)components\/ui(\/|$)/.test(source);
+    for (const spec of stmt.specifiers) {
+      if (foreign) ctx.foreignNames.add(spec.local.name);
+      else if (spec.type === "ImportSpecifier" && spec.imported.type === "Identifier" && spec.imported.name !== spec.local.name) {
+        ctx.aliases.set(spec.local.name, spec.imported.name);
+      }
+    }
   }
   walk(ast.program, (node2) => {
     if (node2.type === "ImportDeclaration" && typeof node2.source?.value === "string") {
@@ -15637,7 +15650,7 @@ function validateCode(code, opts = {}) {
         if (attrName === "style" && attr.value?.type === "JSXExpressionContainer" && attr.value.expression?.type === "ObjectExpression" && attr.value.expression.properties.some((p4) => !isDataSizeStyle(p4))) {
           report(ctx, "inline-style", attr.loc?.start.line ?? line, "style={{...}}");
         }
-        const documented = name && typeof attrName === "string" && !ctx.foreignNames.has(name) ? ctx.propValues.get(`${name}|${attrName}`) : void 0;
+        const documented = name && typeof attrName === "string" && !ctx.foreignNames.has(name) ? ctx.propValues.get(`${ctx.aliases.get(name) ?? name}|${attrName}`) : void 0;
         if (documented) {
           const literals = [];
           collectLiteralValues(attr.value, literals);
@@ -15684,14 +15697,15 @@ function validateCode(code, opts = {}) {
     }
   });
   code.split("\n").forEach((text, i) => {
-    const m = text.match(/@apply\s+([^;`"']*)/);
-    if (!m) return;
     const line = i + 1;
     if (ignoredLines.has(line)) return;
-    const bad = m[1].split(/\s+/).find(
-      (c2) => /(gray-dark|gray|blue|green|yellow|red)-\d+/.test(c2) || c2.includes("[")
-    );
-    if (bad) report(ctx, "apply-raw", line, bad);
+    for (const m of text.matchAll(/@apply\s+([^;}`"']*)/g)) {
+      for (const c2 of m[1].trim().split(/\s+/)) {
+        if (/(gray-dark|gray|blue|green|yellow|red)-\d+/.test(c2) || c2.includes("[")) {
+          report(ctx, "apply-raw", line, c2);
+        }
+      }
+    }
   });
   const seen = /* @__PURE__ */ new Set();
   const violations = ctx.violations.filter((v) => {
@@ -35436,25 +35450,27 @@ var MAX_FILES = 20;
 var MAX_FILE_BYTES = 1e6;
 function realpathOrNull(p4) {
   try {
-    return fs3.realpathSync(p4);
+    return fs3.realpathSync.native(p4);
   } catch {
     return null;
   }
 }
+var CASE_INSENSITIVE = process.platform === "darwin" || process.platform === "win32";
+var fold = (p4) => CASE_INSENSITIVE ? p4.toLowerCase() : p4;
 function isInside(root, target) {
-  const rel2 = path3.relative(root, target);
+  const rel2 = path3.relative(fold(root), fold(target));
   return rel2 !== "" && !rel2.startsWith("..") && !path3.isAbsolute(rel2);
 }
 function isTooWide(root) {
   const home = realpathOrNull(os.homedir()) ?? os.homedir();
-  return root === path3.parse(root).root || root === home || isInside(root, home);
+  return root === path3.parse(root).root || fold(root) === fold(home) || isInside(root, home);
 }
 function resolveProjectRoots(clientRoots) {
   const candidates = clientRoots && clientRoots.length > 0 ? clientRoots : [process.cwd()];
   const roots = [];
   for (const candidate of candidates) {
     const real = realpathOrNull(candidate);
-    if (real && !isTooWide(real) && !roots.includes(real)) roots.push(real);
+    if (real && !isTooWide(real) && !roots.some((r) => fold(r) === fold(real))) roots.push(real);
   }
   return roots;
 }
@@ -35463,18 +35479,27 @@ function readSourceFile(file2, roots, extensions) {
   if (roots.length === 0) {
     return fail("no project folder to read from (the working folder is the home directory or the filesystem root) \u2014 pass the code instead");
   }
-  const candidates = path3.isAbsolute(file2) ? [path3.normalize(file2)] : roots.map((root2) => path3.resolve(root2, file2));
-  const lexical = candidates.filter((c2) => roots.some((root2) => isInside(root2, c2)));
-  if (lexical.length === 0) return fail("outside the project folder");
-  const target = lexical.find((c2) => fs3.existsSync(c2));
-  if (!target) return fail("file not found");
-  const real = realpathOrNull(target);
-  if (!real) return fail("file not found");
+  let real;
+  if (path3.isAbsolute(file2)) {
+    const given = path3.normalize(file2);
+    real = realpathOrNull(given);
+    if (!real || !roots.some((r) => isInside(r, real))) {
+      const lexicallyInside = roots.some((r) => isInside(r, given));
+      return fail(!real && lexicallyInside ? "file not found" : "outside the project folder");
+    }
+  } else {
+    const lexical = roots.map((root2) => path3.resolve(root2, file2)).filter((c2) => roots.some((root2) => isInside(root2, c2)));
+    if (lexical.length === 0) return fail("outside the project folder");
+    const target = lexical.find((c2) => fs3.existsSync(c2));
+    if (!target) return fail("file not found");
+    real = realpathOrNull(target);
+    if (!real) return fail("file not found");
+    if (!roots.some((r) => isInside(r, real))) return fail("outside the project folder (symbolic link)");
+  }
   const root = roots.find((r) => isInside(r, real));
-  if (!root) return fail("outside the project folder (symbolic link)");
   const rel2 = path3.relative(root, real);
   const segments = rel2.split(path3.sep);
-  if (segments.some((s) => s === "node_modules" || s.startsWith("."))) {
+  if (segments.some((s) => s.toLowerCase() === "node_modules" || s.startsWith("."))) {
     return fail("inside node_modules or a hidden folder");
   }
   if (!extensions.includes(path3.extname(real).toLowerCase())) {
@@ -38984,7 +39009,8 @@ async function validateCodeTool(args, context = {}) {
       skipped.push({ file: read.file, reason: read.reason });
       continue;
     }
-    const result = validateCode(read.code, { locale: args.locale });
+    if (checked.some((c2) => c2.file === read.file)) continue;
+    const result = validateCode(read.code, { locale: args.locale, jsx: !read.file.toLowerCase().endsWith(".ts") });
     errors += result.errors;
     warnings += result.warnings;
     singleSummary = result.summary;
@@ -39144,6 +39170,21 @@ console.log("=== (a1) inline style boundaries ===");
     "computed color passed"
   );
   check2(
+    "a choice between literals still reports",
+    count('export const A = ({ a }: { a: boolean }) => <div style={{ width: a ? "10px" : "20px" }} />') === 1,
+    "literal ternary passed"
+  );
+  check2(
+    "a sum of literals still reports",
+    count('export const A = () => <div style={{ width: "10" + "px" }} />') === 1,
+    "literal sum passed"
+  );
+  check2(
+    "a choice involving data passes",
+    count("export const A = ({ a, v }: { a: boolean; v: number }) => <div style={{ width: a ? `${v}%` : 0 }} />") === 0,
+    "computed ternary reported"
+  );
+  check2(
     "data width next to a literal padding reports",
     count("export const A = ({ v }: { v: number }) => <div style={{ width: `${v}%`, padding: 20 }} />") === 1,
     "mixed style passed"
@@ -39166,6 +39207,11 @@ console.log("=== (a1c) icon size boundaries ===");
     "square size on a component passes",
     count('export const A = () => <Avatar className="w-6 h-6" />') === 0,
     "reported a component"
+  );
+  check2(
+    "icon with a class that paints nothing still reports",
+    count('import { Check } from "lucide-react"\nexport const A = () => <><Check className="w-4 h-4 rounded-none" /><Check className="w-5 h-5 border-0 bg-transparent" /></>') === 2,
+    "icon passed"
   );
   check2(
     "svg element still reports",
@@ -39195,6 +39241,11 @@ console.log("=== (a1b) opacity boundaries ===");
     "fade with transition passes",
     count('export const A = () => <div className="bg-background opacity-60 transition-opacity" />') === 0,
     "reported a transition fade"
+  );
+  check2(
+    "named group / peer and aria-[] state variants pass",
+    count('export const A = () => <><div className="bg-primary opacity-50 group-hover/item:opacity-100" /><div className="bg-primary opacity-50 peer-checked/x:opacity-100" /><div className="bg-primary aria-[disabled=true]:opacity-50" /></>') === 0,
+    "state variant reported"
   );
   check2(
     "static opacity next to a color still warns",
@@ -39230,6 +39281,24 @@ console.log("=== (a2) prop value boundaries ===");
     count(`import { Button } from 'other-ui'
 export const A = () => <Button size="medium" />`) === 0,
     "reported a foreign component"
+  );
+  check2(
+    "renamed import is checked",
+    count(`import { Select as S } from '@7onic-ui/react'
+export const A = () => <S size="md" />`) === 1,
+    "renamed import skipped"
+  );
+  check2(
+    "local copy via a baseUrl path is checked",
+    count(`import { Select } from 'components/ui/select'
+export const A = () => <Select size="md" />`) === 1,
+    "baseUrl path skipped"
+  );
+  check2(
+    "renamed import from another package is skipped",
+    count(`import { Button as B } from 'other-ui'
+export const A = () => <B size="medium" />`) === 0,
+    "foreign renamed import reported"
   );
   check2(
     "local copy (alias import) is checked",
@@ -39289,6 +39358,17 @@ check2(
 );
 console.log(`INFO  llms example warnings: ${warningCount}`);
 for (const w of warningDetails.slice(0, 20)) console.log(`      ${w}`);
+console.log("=== (c2) @apply in template strings ===");
+{
+  const found = (css) => validateCode("export const css = `" + css + "`").violations.filter((v) => v.rule === "apply-raw").map((v) => v.found).sort();
+  check2("two @apply on one line both report", JSON.stringify(found(".a { @apply bg-blue-500; } .b { @apply p-[17px]; }")) === JSON.stringify(["bg-blue-500", "p-[17px]"]), JSON.stringify(found(".a { @apply bg-blue-500; } .b { @apply p-[17px]; }")));
+  check2("two raw classes in one @apply both report", JSON.stringify(found(".card { @apply bg-blue-500 p-[17px]; }")) === JSON.stringify(["bg-blue-500", "p-[17px]"]), JSON.stringify(found(".card { @apply bg-blue-500 p-[17px]; }")));
+  check2(
+    "token classes in @apply stay clean",
+    found(".card { @apply bg-primary text-foreground; }").length === 0,
+    JSON.stringify(found(".card { @apply bg-primary text-foreground; }"))
+  );
+}
 console.log("=== (d) path input ===");
 {
   const base = fs4.realpathSync(fs4.mkdtempSync(path4.join(os2.tmpdir(), "validate-path-")));
@@ -39341,6 +39421,27 @@ console.log("=== (d) path input ===");
     const r = await run(target);
     check2(`refused: ${label}`, r.valid === false && r.checked.length === 0 && r.skipped?.length === 1 && reason.test(r.skipped[0].reason) && r.violations.length === 0, JSON.stringify(r.skipped ?? r));
   }
+  const upperModules = await run("NODE_MODULES/pkg/index.js");
+  check2("refused: node_modules spelled in upper case", upperModules.valid === false && upperModules.checked.length === 0 && upperModules.skipped?.length === 1, JSON.stringify(upperModules));
+  const upperHome = await run("src/clean.tsx", { clientRoots: async () => [os2.homedir().toUpperCase()] });
+  check2("home directory spelled in upper case is refused", upperHome.valid === false && upperHome.checked.length === 0 && /home directory/.test(upperHome.skipped?.[0]?.reason ?? ""), JSON.stringify(upperHome));
+  if (process.platform === "darwin" || process.platform === "win32") {
+    const upperFile = await run("SRC/CLEAN.tsx");
+    check2("differently-cased path inside the project is read and reported as stored", upperFile.valid === true && upperFile.checked[0]?.file === "src/clean.tsx", JSON.stringify(upperFile));
+  }
+  const linkedProject = path4.join(base, "project-link");
+  fs4.symlinkSync(project, linkedProject);
+  const viaLink = await run(path4.join(linkedProject, "src", "clean.tsx"));
+  check2("absolute path through a linked project folder is read", viaLink.valid === true && viaLink.checked[0]?.file === "src/clean.tsx", JSON.stringify(viaLink));
+  const linkRoot = await run(path4.join(linkedProject, "src", "clean.tsx"), { clientRoots: async () => [linkedProject] });
+  check2("client root given as a link, absolute path through it is read", linkRoot.valid === true, JSON.stringify(linkRoot));
+  const missingInside = await run(path4.join(project, "src", "gone.tsx"));
+  check2("missing absolute path inside the project: file not found", /not found/.test(missingInside.skipped?.[0]?.reason ?? ""), JSON.stringify(missingInside));
+  fs4.writeFileSync(path4.join(project, "src", "gen.ts"), "export const id = <T>(a: T): T => a\nexport const s = <string>(globalThis as any).x\n");
+  const tsFile = await run("src/gen.ts");
+  check2(".ts file parses without JSX", tsFile.valid === true && tsFile.errors === 0, JSON.stringify(tsFile));
+  const twice = await run(["src/dirty.tsx", "./src/dirty.tsx"]);
+  check2("the same file under two spellings is checked once", twice.checked.length === 1 && twice.errors === abs2.errors, JSON.stringify(twice.checked));
   const mixed = await run(["src/clean.tsx", ".env"]);
   check2("a skipped file makes the result not valid", mixed.valid === false && mixed.checked.length === 1 && mixed.skipped.length === 1 && mixed.errors === 0, JSON.stringify(mixed));
   const wide = await run("src/clean.tsx", { clientRoots: async () => [os2.homedir()] });

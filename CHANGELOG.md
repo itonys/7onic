@@ -6,9 +6,15 @@ This project follows [Semantic Versioning](https://semver.org/) and uses synchro
 
 ---
 
-## [Unreleased]
+## [0.3.24] — 2026-12-08
 
 ### @7onic-ui/react
+
+#### Fixed
+
+- **Chart series whose key is not a valid CSS name keep the default color.** Since 0.3.23 a series with no `fill` / `stroke` uses `var(--color-<dataKey>)`; for a key such as `stats.visits` or `Page Views` that variable cannot exist (ChartStyle writes an invalid declaration), so lines disappeared and bars went black. Such keys now get no automatic color, as before 0.3.23. Keys made of letters, digits, `_` and `-` are unchanged.
+- **MCP `validate_code` `path` input: folder checks are case-insensitive where the file system is.** On macOS and Windows, `NODE_MODULES/…` got past the `node_modules` check and an upper-cased home folder got past the home-folder check, because paths were compared as written. Paths are now resolved to their stored spelling first. An absolute path through a linked folder (macOS `/tmp`) is resolved before the containment check instead of being refused; a `.ts` file is parsed as TypeScript without JSX (generic arrows no longer fail); one client root that cannot be converted no longer discards the others. Claude Code plugin 0.2.20.
+- **MCP `validate_code` rule conditions.** `@apply` in template strings reports every raw class and every `@apply` on a line, not only the first. `opacity-element` also accepts named group / peer variants (`group-hover/item:`) and `aria-[…]:`. A data-size `style` value made only of literals (`a ? '10px' : '20px'`, `'10' + 'px'`) reports again as `inline-style`. `icon-size` still reports an icon that carries a class painting nothing (`rounded-none`, `border-0`, `bg-transparent`). `invalid-prop-value` also checks renamed imports (`import { Select as S }`) and local copies imported by a bare `components/ui/…` path. The same file passed twice under two spellings is checked once.
 
 #### Added
 

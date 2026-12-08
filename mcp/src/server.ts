@@ -133,7 +133,18 @@ export function createServer(): McpServer {
     try {
       if (!server.server.getClientCapabilities()?.roots) return null
       const { roots } = await server.server.listRoots()
-      return roots.filter((r) => r.uri.startsWith('file://')).map((r) => fileURLToPath(r.uri))
+      // Each URI on its own: one that does not convert (a file://host/share
+      // root on macOS) is skipped instead of discarding the others.
+      const paths: string[] = []
+      for (const r of roots) {
+        if (!r.uri.startsWith('file://')) continue
+        try {
+          paths.push(fileURLToPath(r.uri))
+        } catch {
+          // skip
+        }
+      }
+      return paths
     } catch {
       return null
     }

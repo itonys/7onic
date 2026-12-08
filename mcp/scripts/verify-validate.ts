@@ -120,6 +120,12 @@ console.log('=== (a1) inline style boundaries ===')
     count('export const A = () => <div style={{ width: `93%` }} />') === 1, 'plain template passed')
   check('computed color still reports',
     count('export const A = ({ tone }: { tone: string }) => <div style={{ color: tone }} />') === 1, 'computed color passed')
+  check('a choice between literals still reports',
+    count('export const A = ({ a }: { a: boolean }) => <div style={{ width: a ? "10px" : "20px" }} />') === 1, 'literal ternary passed')
+  check('a sum of literals still reports',
+    count('export const A = () => <div style={{ width: "10" + "px" }} />') === 1, 'literal sum passed')
+  check('a choice involving data passes',
+    count('export const A = ({ a, v }: { a: boolean; v: number }) => <div style={{ width: a ? `${v}%` : 0 }} />') === 0, 'computed ternary reported')
   check('data width next to a literal padding reports',
     count('export const A = ({ v }: { v: number }) => <div style={{ width: `${v}%`, padding: 20 }} />') === 1, 'mixed style passed')
 }
@@ -135,6 +141,8 @@ console.log('=== (a1c) icon size boundaries ===')
     count('export const A = () => <div className="w-8 h-8 flex items-center justify-center" />') === 0, 'reported a tile')
   check('square size on a component passes',
     count('export const A = () => <Avatar className="w-6 h-6" />') === 0, 'reported a component')
+  check('icon with a class that paints nothing still reports',
+    count('import { Check } from "lucide-react"\nexport const A = () => <><Check className="w-4 h-4 rounded-none" /><Check className="w-5 h-5 border-0 bg-transparent" /></>') === 2, 'icon passed')
   check('svg element still reports',
     count('export const A = () => <svg className="w-4 h-4" />') === 1, 'svg passed')
   check('icon component still reports',
@@ -152,6 +160,8 @@ console.log('=== (a1b) opacity boundaries ===')
     count('export const A = () => <div className="bg-background-muted opacity-70 hover:opacity-100" />') === 0, 'reported a hover fade')
   check('fade with transition passes',
     count('export const A = () => <div className="bg-background opacity-60 transition-opacity" />') === 0, 'reported a transition fade')
+  check('named group / peer and aria-[] state variants pass',
+    count('export const A = () => <><div className="bg-primary opacity-50 group-hover/item:opacity-100" /><div className="bg-primary opacity-50 peer-checked/x:opacity-100" /><div className="bg-primary aria-[disabled=true]:opacity-50" /></>') === 0, 'state variant reported')
   check('static opacity next to a color still warns',
     count('export const A = () => <div className="bg-primary opacity-10" />') === 1, 'static opacity passed')
 }
@@ -171,6 +181,12 @@ console.log('=== (a2) prop value boundaries ===')
     count(`export const A = ({ s }: { s: any }) => <Select size={s} />`) === 0, 'reported a variable')
   check('same name from another package is skipped',
     count(`import { Button } from 'other-ui'\nexport const A = () => <Button size="medium" />`) === 0, 'reported a foreign component')
+  check('renamed import is checked',
+    count(`import { Select as S } from '@7onic-ui/react'\nexport const A = () => <S size="md" />`) === 1, 'renamed import skipped')
+  check('local copy via a baseUrl path is checked',
+    count(`import { Select } from 'components/ui/select'\nexport const A = () => <Select size="md" />`) === 1, 'baseUrl path skipped')
+  check('renamed import from another package is skipped',
+    count(`import { Button as B } from 'other-ui'\nexport const A = () => <B size="medium" />`) === 0, 'foreign renamed import reported')
   check('local copy (alias import) is checked',
     count(`import { Button } from '@/components/ui/button'\nexport const A = () => <Button size="medium" />`) === 1, 'local copy not checked')
   const fix = validateCode(`export const A = () => <Select size="md" />`).violations[0]?.fix ?? ''
@@ -224,6 +240,19 @@ check(`llms examples: ${total} checked, errors in ${errorExamples}`, errorExampl
 // Warnings are informational (not gated) — review that each one is intended.
 console.log(`INFO  llms example warnings: ${warningCount}`)
 for (const w of warningDetails.slice(0, 20)) console.log(`      ${w}`)
+
+// --- (c2) @apply: every @apply on a line and every raw class in it ---------
+console.log('=== (c2) @apply in template strings ===')
+{
+  const found = (css: string) => validateCode('export const css = `' + css + '`')
+    .violations.filter((v) => v.rule === 'apply-raw').map((v) => v.found).sort()
+  check('two @apply on one line both report', JSON.stringify(found('.a { @apply bg-blue-500; } .b { @apply p-[17px]; }')) ===
+    JSON.stringify(['bg-blue-500', 'p-[17px]']), JSON.stringify(found('.a { @apply bg-blue-500; } .b { @apply p-[17px]; }')))
+  check('two raw classes in one @apply both report', JSON.stringify(found('.card { @apply bg-blue-500 p-[17px]; }')) ===
+    JSON.stringify(['bg-blue-500', 'p-[17px]']), JSON.stringify(found('.card { @apply bg-blue-500 p-[17px]; }')))
+  check('token classes in @apply stay clean', found('.card { @apply bg-primary text-foreground; }').length === 0,
+    JSON.stringify(found('.card { @apply bg-primary text-foreground; }')))
+}
 
 // --- (d) path input: the server reads project source files, and only those ---
 console.log('=== (d) path input ===')
@@ -282,6 +311,41 @@ console.log('=== (d) path input ===')
     check(`refused: ${label}`, r.valid === false && r.checked.length === 0 && r.skipped?.length === 1 &&
       reason.test(r.skipped[0].reason) && r.violations.length === 0, JSON.stringify(r.skipped ?? r))
   }
+
+  // Case: macOS and Windows file systems ignore case, so a differently-cased
+  // spelling must not slip past the node_modules or home-directory checks.
+  const upperModules = await run('NODE_MODULES/pkg/index.js')
+  check('refused: node_modules spelled in upper case', upperModules.valid === false &&
+    upperModules.checked.length === 0 && upperModules.skipped?.length === 1, JSON.stringify(upperModules))
+  const upperHome = await run('src/clean.tsx', { clientRoots: async () => [os.homedir().toUpperCase()] })
+  check('home directory spelled in upper case is refused', upperHome.valid === false &&
+    upperHome.checked.length === 0 && /home directory/.test(upperHome.skipped?.[0]?.reason ?? ''), JSON.stringify(upperHome))
+  if (process.platform === 'darwin' || process.platform === 'win32') {
+    const upperFile = await run('SRC/CLEAN.tsx')
+    check('differently-cased path inside the project is read and reported as stored', upperFile.valid === true &&
+      upperFile.checked[0]?.file === 'src/clean.tsx', JSON.stringify(upperFile))
+  }
+
+  // An absolute path through a symbolic link to the project (macOS /tmp is a link
+  // to /private/tmp) is resolved before the containment check.
+  const linkedProject = path.join(base, 'project-link')
+  fs.symlinkSync(project, linkedProject)
+  const viaLink = await run(path.join(linkedProject, 'src', 'clean.tsx'))
+  check('absolute path through a linked project folder is read', viaLink.valid === true &&
+    viaLink.checked[0]?.file === 'src/clean.tsx', JSON.stringify(viaLink))
+  const linkRoot = await run(path.join(linkedProject, 'src', 'clean.tsx'), { clientRoots: async () => [linkedProject] })
+  check('client root given as a link, absolute path through it is read', linkRoot.valid === true, JSON.stringify(linkRoot))
+  const missingInside = await run(path.join(project, 'src', 'gone.tsx'))
+  check('missing absolute path inside the project: file not found', /not found/.test(missingInside.skipped?.[0]?.reason ?? ''), JSON.stringify(missingInside))
+
+  // A .ts file is TypeScript without JSX — generic arrows and <T>x assertions parse.
+  fs.writeFileSync(path.join(project, 'src', 'gen.ts'), 'export const id = <T>(a: T): T => a\nexport const s = <string>(globalThis as any).x\n')
+  const tsFile = await run('src/gen.ts')
+  check('.ts file parses without JSX', tsFile.valid === true && tsFile.errors === 0, JSON.stringify(tsFile))
+
+  const twice = await run(['src/dirty.tsx', './src/dirty.tsx'])
+  check('the same file under two spellings is checked once', twice.checked.length === 1 &&
+    twice.errors === abs.errors, JSON.stringify(twice.checked))
 
   const mixed = await run(['src/clean.tsx', '.env'])
   check('a skipped file makes the result not valid', mixed.valid === false && mixed.checked.length === 1 &&

@@ -57522,7 +57522,7 @@ function checkClassList(ctx, classes, line, owner) {
     report(ctx, "divide-no-color", line, names.find((n) => /divide-(x|y)/.test(n)) ?? "divide-y");
   }
   const isOpacity = (n) => /^opacity-\d+$/.test(n.split(":").pop());
-  const isStateVariant = (n) => /(^|:)(hover|focus|focus-visible|focus-within|active|disabled|group-[\w-]+|peer-[\w-]+|data-\[[^\]]+\]|aria-[\w-]+):/.test(n);
+  const isStateVariant = (n) => /(^|:)(hover|focus|focus-visible|focus-within|active|disabled|group-[\w-]+(?:\/[\w-]+)?|peer-[\w-]+(?:\/[\w-]+)?|data-\[[^\]]+\]|aria-\[[^\]]+\]|aria-[\w-]+):/.test(n);
   const fadesOnPurpose = names.some((n) => isOpacity(n) && isStateVariant(n)) || bases.some((b) => /^(transition|animate|duration)(-|$)/.test(b));
   const opacity = fadesOnPurpose ? void 0 : names.filter((n) => isOpacity(n) && !isStateVariant(n)).map((n) => n.split(":").pop()).find((b) => b !== "opacity-0" && b !== "opacity-100");
   const colored = bases.find((b) => /^(bg|text|border)-[a-z]/.test(b));
@@ -57533,7 +57533,7 @@ function checkClassList(ctx, classes, line, owner) {
   const w = wh.find((m) => m[1] === "w");
   const h = wh.find((m) => m[1] === "h");
   const isBoxElement = owner !== null && (/^[a-z]/.test(owner) ? owner !== "svg" : ctx.componentNames.has(owner));
-  const paintsBox = bases.some((b) => /^(bg-|rounded|border)/.test(b));
+  const paintsBox = bases.some((b) => /^(bg-(?!transparent$|none$)|rounded(?!-none$)|border(?!-0$|-none$))/.test(b));
   if (w && h && w[2] === h[2] && parseFloat(w[2]) <= 8 && !isBoxElement && !paintsBox) {
     const px = parseFloat(w[2]) * 4;
     const icon = ctx.iconClasses.length > 0 ? ctx.iconClasses.join(" / ") : "icon-sm / icon-md";
@@ -57680,7 +57680,14 @@ function isComputedStyleValue(node2) {
     case "BooleanLiteral":
       return false;
     case "TemplateLiteral":
-      return (node2.expressions?.length ?? 0) > 0;
+      return (node2.expressions ?? []).some(isComputedStyleValue);
+    // A choice or sum of literals is still a fixed value (a ? '10px' : '20px',
+    // '10' + 'px'); it is computed only if some part comes from data.
+    case "ConditionalExpression":
+      return isComputedStyleValue(node2.consequent) || isComputedStyleValue(node2.alternate);
+    case "BinaryExpression":
+    case "LogicalExpression":
+      return isComputedStyleValue(node2.left) || isComputedStyleValue(node2.right);
     case "UnaryExpression":
       return isComputedStyleValue(node2.argument);
     case "ParenthesizedExpression":
@@ -57722,6 +57729,7 @@ function validateCode(code, opts = {}) {
     iconClasses: Object.keys(data.tokens.iconSize ?? {}).map((k4) => `icon-${k4}`),
     propValues: buildPropValues(artifact.components),
     foreignNames: /* @__PURE__ */ new Set(),
+    aliases: /* @__PURE__ */ new Map(),
     locale,
     violations: [],
     ignoredLines,
@@ -57730,7 +57738,7 @@ function validateCode(code, opts = {}) {
   };
   const PARSE_OPTS = {
     sourceType: "module",
-    plugins: ["jsx", "typescript"],
+    plugins: opts.jsx === false ? ["typescript"] : ["jsx", "typescript"],
     errorRecovery: true
   };
   let ast;
@@ -57777,8 +57785,13 @@ function validateCode(code, opts = {}) {
   for (const stmt of ast.program.body) {
     if (stmt.type !== "ImportDeclaration") continue;
     const source = stmt.source.value;
-    if (!isPackageSpecifier(source) || dsScopes.has(source.split("/")[0])) continue;
-    for (const spec of stmt.specifiers) ctx.foreignNames.add(spec.local.name);
+    const foreign = isPackageSpecifier(source) && !dsScopes.has(source.split("/")[0]) && !/(^|\/)components\/ui(\/|$)/.test(source);
+    for (const spec of stmt.specifiers) {
+      if (foreign) ctx.foreignNames.add(spec.local.name);
+      else if (spec.type === "ImportSpecifier" && spec.imported.type === "Identifier" && spec.imported.name !== spec.local.name) {
+        ctx.aliases.set(spec.local.name, spec.imported.name);
+      }
+    }
   }
   walk(ast.program, (node2) => {
     if (node2.type === "ImportDeclaration" && typeof node2.source?.value === "string") {
@@ -57802,7 +57815,7 @@ function validateCode(code, opts = {}) {
         if (attrName === "style" && attr.value?.type === "JSXExpressionContainer" && attr.value.expression?.type === "ObjectExpression" && attr.value.expression.properties.some((p4) => !isDataSizeStyle(p4))) {
           report(ctx, "inline-style", attr.loc?.start.line ?? line, "style={{...}}");
         }
-        const documented = name && typeof attrName === "string" && !ctx.foreignNames.has(name) ? ctx.propValues.get(`${name}|${attrName}`) : void 0;
+        const documented = name && typeof attrName === "string" && !ctx.foreignNames.has(name) ? ctx.propValues.get(`${ctx.aliases.get(name) ?? name}|${attrName}`) : void 0;
         if (documented) {
           const literals = [];
           collectLiteralValues(attr.value, literals);
@@ -57849,14 +57862,15 @@ function validateCode(code, opts = {}) {
     }
   });
   code.split("\n").forEach((text, i) => {
-    const m = text.match(/@apply\s+([^;`"']*)/);
-    if (!m) return;
     const line = i + 1;
     if (ignoredLines.has(line)) return;
-    const bad = m[1].split(/\s+/).find(
-      (c2) => /(gray-dark|gray|blue|green|yellow|red)-\d+/.test(c2) || c2.includes("[")
-    );
-    if (bad) report(ctx, "apply-raw", line, bad);
+    for (const m of text.matchAll(/@apply\s+([^;}`"']*)/g)) {
+      for (const c2 of m[1].trim().split(/\s+/)) {
+        if (/(gray-dark|gray|blue|green|yellow|red)-\d+/.test(c2) || c2.includes("[")) {
+          report(ctx, "apply-raw", line, c2);
+        }
+      }
+    }
   });
   const seen = /* @__PURE__ */ new Set();
   const violations = ctx.violations.filter((v) => {
@@ -57884,25 +57898,27 @@ var MAX_FILES = 20;
 var MAX_FILE_BYTES = 1e6;
 function realpathOrNull(p4) {
   try {
-    return fs3.realpathSync(p4);
+    return fs3.realpathSync.native(p4);
   } catch {
     return null;
   }
 }
+var CASE_INSENSITIVE = process.platform === "darwin" || process.platform === "win32";
+var fold = (p4) => CASE_INSENSITIVE ? p4.toLowerCase() : p4;
 function isInside(root, target) {
-  const rel2 = path3.relative(root, target);
+  const rel2 = path3.relative(fold(root), fold(target));
   return rel2 !== "" && !rel2.startsWith("..") && !path3.isAbsolute(rel2);
 }
 function isTooWide(root) {
   const home = realpathOrNull(os.homedir()) ?? os.homedir();
-  return root === path3.parse(root).root || root === home || isInside(root, home);
+  return root === path3.parse(root).root || fold(root) === fold(home) || isInside(root, home);
 }
 function resolveProjectRoots(clientRoots) {
   const candidates = clientRoots && clientRoots.length > 0 ? clientRoots : [process.cwd()];
   const roots = [];
   for (const candidate of candidates) {
     const real = realpathOrNull(candidate);
-    if (real && !isTooWide(real) && !roots.includes(real)) roots.push(real);
+    if (real && !isTooWide(real) && !roots.some((r) => fold(r) === fold(real))) roots.push(real);
   }
   return roots;
 }
@@ -57911,18 +57927,27 @@ function readSourceFile(file2, roots, extensions) {
   if (roots.length === 0) {
     return fail("no project folder to read from (the working folder is the home directory or the filesystem root) \u2014 pass the code instead");
   }
-  const candidates = path3.isAbsolute(file2) ? [path3.normalize(file2)] : roots.map((root2) => path3.resolve(root2, file2));
-  const lexical = candidates.filter((c2) => roots.some((root2) => isInside(root2, c2)));
-  if (lexical.length === 0) return fail("outside the project folder");
-  const target = lexical.find((c2) => fs3.existsSync(c2));
-  if (!target) return fail("file not found");
-  const real = realpathOrNull(target);
-  if (!real) return fail("file not found");
+  let real;
+  if (path3.isAbsolute(file2)) {
+    const given = path3.normalize(file2);
+    real = realpathOrNull(given);
+    if (!real || !roots.some((r) => isInside(r, real))) {
+      const lexicallyInside = roots.some((r) => isInside(r, given));
+      return fail(!real && lexicallyInside ? "file not found" : "outside the project folder");
+    }
+  } else {
+    const lexical = roots.map((root2) => path3.resolve(root2, file2)).filter((c2) => roots.some((root2) => isInside(root2, c2)));
+    if (lexical.length === 0) return fail("outside the project folder");
+    const target = lexical.find((c2) => fs3.existsSync(c2));
+    if (!target) return fail("file not found");
+    real = realpathOrNull(target);
+    if (!real) return fail("file not found");
+    if (!roots.some((r) => isInside(r, real))) return fail("outside the project folder (symbolic link)");
+  }
   const root = roots.find((r) => isInside(r, real));
-  if (!root) return fail("outside the project folder (symbolic link)");
   const rel2 = path3.relative(root, real);
   const segments = rel2.split(path3.sep);
-  if (segments.some((s) => s === "node_modules" || s.startsWith("."))) {
+  if (segments.some((s) => s.toLowerCase() === "node_modules" || s.startsWith("."))) {
     return fail("inside node_modules or a hidden folder");
   }
   if (!extensions.includes(path3.extname(real).toLowerCase())) {
@@ -57991,7 +58016,8 @@ async function validateCodeTool(args, context = {}) {
       skipped.push({ file: read.file, reason: read.reason });
       continue;
     }
-    const result = validateCode(read.code, { locale: args.locale });
+    if (checked.some((c2) => c2.file === read.file)) continue;
+    const result = validateCode(read.code, { locale: args.locale, jsx: !read.file.toLowerCase().endsWith(".ts") });
     errors += result.errors;
     warnings += result.warnings;
     singleSummary = result.summary;
@@ -58310,7 +58336,15 @@ function createServer() {
     try {
       if (!server.server.getClientCapabilities()?.roots) return null;
       const { roots } = await server.server.listRoots();
-      return roots.filter((r) => r.uri.startsWith("file://")).map((r) => fileURLToPath2(r.uri));
+      const paths = [];
+      for (const r of roots) {
+        if (!r.uri.startsWith("file://")) continue;
+        try {
+          paths.push(fileURLToPath2(r.uri));
+        } catch {
+        }
+      }
+      return paths;
     } catch {
       return null;
     }

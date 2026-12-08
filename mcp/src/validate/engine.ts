@@ -115,6 +115,8 @@ interface Ctx {
   propValues: Map<string, { values: string[]; description: string }>
   /** Local names imported from a package outside the design system. */
   foreignNames: Set<string>
+  /** Local name → design-system name for renamed imports (`import { Button as B }`). */
+  aliases: Map<string, string>
   locale: Locale
   violations: Violation[]
   ignoredLines: Set<number>
@@ -174,7 +176,7 @@ function checkClassList(ctx: Ctx, classes: ClassHit[], line: number, owner: stri
   // those pass. A static opacity next to a color class may be a translucent
   // color in disguise; that one is reported.
   const isOpacity = (n: string) => /^opacity-\d+$/.test(n.split(':').pop() as string)
-  const isStateVariant = (n: string) => /(^|:)(hover|focus|focus-visible|focus-within|active|disabled|group-[\w-]+|peer-[\w-]+|data-\[[^\]]+\]|aria-[\w-]+):/.test(n)
+  const isStateVariant = (n: string) => /(^|:)(hover|focus|focus-visible|focus-within|active|disabled|group-[\w-]+(?:\/[\w-]+)?|peer-[\w-]+(?:\/[\w-]+)?|data-\[[^\]]+\]|aria-\[[^\]]+\]|aria-[\w-]+):/.test(n)
   const fadesOnPurpose = names.some((n) => isOpacity(n) && isStateVariant(n)) ||
     bases.some((b) => /^(transition|animate|duration)(-|$)/.test(b))
   const opacity = fadesOnPurpose ? undefined : names
@@ -193,7 +195,8 @@ function checkClassList(ctx: Ctx, classes: ClassHit[], line: number, owner: stri
   // box (background, radius, border) is not an icon.
   const isBoxElement = owner !== null &&
     (/^[a-z]/.test(owner) ? owner !== 'svg' : ctx.componentNames.has(owner))
-  const paintsBox = bases.some((b) => /^(bg-|rounded|border)/.test(b))
+  // bg-transparent / rounded-none / border-0 paint nothing — an icon may carry them.
+  const paintsBox = bases.some((b) => /^(bg-(?!transparent$|none$)|rounded(?!-none$)|border(?!-0$|-none$))/.test(b))
   if (w && h && w[2] === h[2] && parseFloat(w[2]) <= 8 && !isBoxElement && !paintsBox) {
     const px = parseFloat(w[2]) * 4
     const icon = ctx.iconClasses.length > 0 ? ctx.iconClasses.join(' / ') : 'icon-sm / icon-md'
@@ -366,7 +369,14 @@ function isComputedStyleValue(node: any): boolean {
     case 'BooleanLiteral':
       return false
     case 'TemplateLiteral':
-      return (node.expressions?.length ?? 0) > 0
+      return (node.expressions ?? []).some(isComputedStyleValue)
+    // A choice or sum of literals is still a fixed value (a ? '10px' : '20px',
+    // '10' + 'px'); it is computed only if some part comes from data.
+    case 'ConditionalExpression':
+      return isComputedStyleValue(node.consequent) || isComputedStyleValue(node.alternate)
+    case 'BinaryExpression':
+    case 'LogicalExpression':
+      return isComputedStyleValue(node.left) || isComputedStyleValue(node.right)
     case 'UnaryExpression':
       return isComputedStyleValue(node.argument)
     case 'ParenthesizedExpression':
@@ -389,7 +399,7 @@ function isPackageSpecifier(source: string): boolean {
 
 // --- entry -------------------------------------------------------------------
 
-export function validateCode(code: string, opts: { locale?: Locale } = {}): ValidateResult {
+export function validateCode(code: string, opts: { locale?: Locale; jsx?: boolean } = {}): ValidateResult {
   const locale: Locale = opts.locale ?? 'en'
   const data = loadDesignData()
   const artifact = loadComponents()
@@ -415,6 +425,7 @@ export function validateCode(code: string, opts: { locale?: Locale } = {}): Vali
     iconClasses: Object.keys(data.tokens.iconSize ?? {}).map((k) => `icon-${k}`),
     propValues: buildPropValues(artifact.components),
     foreignNames: new Set(),
+    aliases: new Map(),
     locale,
     violations: [],
     ignoredLines,
@@ -422,9 +433,11 @@ export function validateCode(code: string, opts: { locale?: Locale } = {}): Vali
     headerLen: 0,
   }
 
+  // A .ts file is TypeScript without JSX: with the jsx plugin on, `<T>(a: T) => a`
+  // and `<string>value` read as tags and the file fails to parse.
   const PARSE_OPTS = {
     sourceType: 'module' as const,
-    plugins: ['jsx', 'typescript'] as Array<'jsx' | 'typescript'>,
+    plugins: (opts.jsx === false ? ['typescript'] : ['jsx', 'typescript']) as Array<'jsx' | 'typescript'>,
     errorRecovery: true,
   }
   let ast
@@ -474,8 +487,14 @@ export function validateCode(code: string, opts: { locale?: Locale } = {}): Vali
   for (const stmt of ast.program.body) {
     if (stmt.type !== 'ImportDeclaration') continue
     const source = stmt.source.value
-    if (!isPackageSpecifier(source) || dsScopes.has(source.split('/')[0])) continue
-    for (const spec of stmt.specifiers) ctx.foreignNames.add(spec.local.name)
+    // A bare path into components/ui (baseUrl imports) is a local copy too.
+    const foreign = isPackageSpecifier(source) && !dsScopes.has(source.split('/')[0]) && !/(^|\/)components\/ui(\/|$)/.test(source)
+    for (const spec of stmt.specifiers) {
+      if (foreign) ctx.foreignNames.add(spec.local.name)
+      else if (spec.type === 'ImportSpecifier' && spec.imported.type === 'Identifier' && spec.imported.name !== spec.local.name) {
+        ctx.aliases.set(spec.local.name, spec.imported.name)
+      }
+    }
   }
 
   walk(ast.program, (node) => {
@@ -505,7 +524,7 @@ export function validateCode(code: string, opts: { locale?: Locale } = {}): Vali
           report(ctx, 'inline-style', attr.loc?.start.line ?? line, 'style={{...}}')
         }
         const documented = name && typeof attrName === 'string' && !ctx.foreignNames.has(name)
-          ? ctx.propValues.get(`${name}|${attrName}`)
+          ? ctx.propValues.get(`${ctx.aliases.get(name) ?? name}|${attrName}`)
           : undefined
         if (documented) {
           const literals: string[] = []
@@ -553,16 +572,18 @@ export function validateCode(code: string, opts: { locale?: Locale } = {}): Vali
     }
   })
 
-  // @apply with raw values (CSS-in-template strings).
+  // @apply with raw values (CSS-in-template strings). Every @apply on a line
+  // and every raw class in it is reported, not only the first.
   code.split('\n').forEach((text, i) => {
-    const m = text.match(/@apply\s+([^;`"']*)/)
-    if (!m) return
     const line = i + 1
     if (ignoredLines.has(line)) return
-    const bad = m[1].split(/\s+/).find((c) =>
-      /(gray-dark|gray|blue|green|yellow|red)-\d+/.test(c) || c.includes('['),
-    )
-    if (bad) report(ctx, 'apply-raw', line, bad)
+    for (const m of text.matchAll(/@apply\s+([^;}`"']*)/g)) {
+      for (const c of m[1].trim().split(/\s+/)) {
+        if (/(gray-dark|gray|blue|green|yellow|red)-\d+/.test(c) || c.includes('[')) {
+          report(ctx, 'apply-raw', line, c)
+        }
+      }
+    }
   })
 
   // De-duplicate identical (rule, line, found) triples from repeated strings.
