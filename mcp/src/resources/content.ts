@@ -20,7 +20,7 @@ function renderRulesCore(): string {
   lines.push('## Whitelist — ONLY these class groups are allowed', '')
   for (const w of rules.whitelist) lines.push(`${w.num}. **${w.title}** — ${w.body}`)
   lines.push('', '## Decision Tree', '', rules.decisionTree, '')
-  lines.push('## Forbidden Patterns', '')
+  lines.push('## Use Instead', '')
   for (const f of rules.forbiddenPatterns) {
     lines.push(`- **${f.label}**${f.examples.length ? `: \`${f.examples.join('` · `')}\`` : ''}`)
   }
@@ -96,7 +96,7 @@ export const RESOURCES: ResourceDef[] = [
   {
     uri: 'design://7onic/rules/core',
     name: '7onic core AI rules',
-    description: 'Whitelist system, forbidden patterns, custom-value protocol, self-check list.',
+    description: 'Whitelist system, what to use instead, custom-value protocol, self-check list.',
     render: renderRulesCore,
   },
   {

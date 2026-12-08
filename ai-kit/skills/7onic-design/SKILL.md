@@ -38,8 +38,12 @@ For every UI element, discover before you write:
   Token NAMES are the API; values are user-configurable — never hardcode.
 - About to write any raw value (hex color, px size, ms duration)?
   Call `suggest_tokens` first. If it returns an exact token, use the
-  token class. If not, it returns a user-confirmation prompt — **relay
-  that prompt and wait**; never bypass tokens silently.
+  token class. If not and the design needs that value, it returns a
+  prompt: with a user to ask, **relay it and wait**; with nobody to ask,
+  use the value with a `/* ds-ignore(rule-id): reason */` comment and
+  report it as a token candidate.
+- Sizes computed from data (a bar's width, a waveform's height) go in
+  `style` — ``style={{ width: `${rate}%` }}``.
 - Semantic colors theme-switch automatically: no `dark:` prefixes.
   Typography tokens pair font-size with line-height: no `leading-*`.
 
@@ -57,8 +61,9 @@ Write the code, then run `validate_code` on every file you produced:
 1. errors > 0 → fix using the per-violation `fix` guidance and re-run.
    Repeat until `valid: true`.
 2. Warnings: resolve them or tell the user which ones you kept and why.
-3. A `ds-ignore` comment is allowed only for a value the user explicitly
-   approved through the Step 2 confirmation prompt.
+3. A `ds-ignore` comment marks a value the design needs that no token
+   has — one the user agreed to, or, with nobody to ask, one you list in
+   the summary as a token candidate (value · where · why).
 
 Only validated code reaches the user. Include in your final summary:
 components used, tokens of note, and the final validate_code verdict.

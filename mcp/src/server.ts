@@ -54,8 +54,8 @@ const TOOLS: ToolDef[] = [
     name: 'suggest_tokens',
     description:
       'REQUIRED before using any raw value (hex/rgb color, px/rem size, ms duration, opacity). ' +
-      'Returns the nearest 7onic tokens; if no exact match, returns the user-confirmation prompt ' +
-      'that MUST be asked before bypassing tokens.',
+      'Returns the nearest 7onic tokens; if no exact match, returns the prompt for a value ' +
+      'that is not a token yet (ask the user, or mark it as a token candidate).',
     inputSchema: suggestTokensSchema,
     handler: suggestTokens,
   },

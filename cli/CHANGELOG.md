@@ -4,6 +4,18 @@ All notable changes to the `7onic` CLI package will be documented in this file.
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### 7onic
+
+#### Fixed
+
+- **`add chart` copies chart source whose series pick their `config` color.** `ChartBar` without `fill` rendered black bars; a series whose `dataKey` has a color in `<Chart config>` now uses `var(--color-<dataKey>)` when no `fill` / `stroke` is passed.
+
+#### Changed
+
+- **`init --claude` installs the updated skill and agent.** They describe the token-candidate path (a value the design needs that no token has is kept with a `ds-ignore` comment and reported) and sizes computed from data in `style`. CLI 0.1.32.
+
 ## [0.1.31] — 2026-11-27
 
 ### 7onic

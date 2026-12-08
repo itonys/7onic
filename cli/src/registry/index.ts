@@ -2163,6 +2163,14 @@ function useChart() {
   return context
 }
 
+// Series color fallback: <Chart config> exposes each key's color as --color-<dataKey>,
+// so a series without an explicit fill / stroke picks its config color.
+function seriesColor(config: ChartConfig, dataKey: unknown): string | undefined {
+  if (typeof dataKey !== 'string') return undefined
+  const item = config[dataKey]
+  return item && (item.color || item.theme) ? \`var(--color-\${dataKey})\` : undefined
+}
+
 // recharts >= 3.11 widens \`fill\` to \`string | RechartsFill\` (gradient/pattern object).
 // Raw SVG attributes (<rect fill>, <stop stopColor>) need a color string, so take the
 // object's base \`color\`. Typed as unknown to compile against every supported recharts version.
@@ -2310,7 +2318,8 @@ function ChartBar({
   stackId,
   ...props
 }: ChartBarProps) {
-  const { hoverFade, activeIndex, setActiveIndex } = useChart()
+  const { config, hoverFade, activeIndex, setActiveIndex } = useChart()
+  const resolvedFill = fill ?? seriesColor(config, props.dataKey)
   const r = CHART_BAR_RADIUS_MAP[radius]
   const isStacked = !!stackId || stackPosition === 'bottom'
   const appliedRadius: number | [number, number, number, number] =
@@ -2321,7 +2330,7 @@ function ChartBar({
     : stackPosition === 'bottom'                      ? 0                 // vertical stacked base: all flat (sits on axis, top connects to next bar)
     :                                                   [r, r, 0, 0]      // default vertical: top corners only
 
-  const fillColor = toSvgColor(fill)
+  const fillColor = toSvgColor(resolvedFill)
 
   // TOKEN-EXCEPTION: SVG stroke is centered by default (half inside, half outside).
   // Custom shape renders an inset rect so the stroke stays fully inside the bar bounds.
@@ -2374,7 +2383,7 @@ function ChartBar({
   return (
     <RechartsPrimitive.Bar
       radius={appliedRadius}
-      fill={fill}
+      fill={resolvedFill}
       stackId={stackId}
       // Disable Recharts animation to prevent label/total flicker on hover
       {...(hoverFade && { isAnimationActive: false })}
@@ -2722,7 +2731,8 @@ function ChartLine({
   dataKey,
   ...props
 }: ChartLineProps) {
-  const { hoverFade, activeDataKey, setActiveDataKey } = useChart()
+  const { config, hoverFade, activeDataKey, setActiveDataKey } = useChart()
+  const resolvedStroke = stroke ?? seriesColor(config, dataKey)
 
   const isFaded = hoverFade && activeDataKey !== null && activeDataKey !== dataKey
   const opacity = isFaded ? CHART_HOVER_FADE_OPACITY : 1
@@ -2739,7 +2749,7 @@ function ChartLine({
     <RechartsPrimitive.Line
       type={type}
       dataKey={dataKey}
-      stroke={stroke}
+      stroke={resolvedStroke}
       strokeWidth={2}
       strokeDasharray={variant === 'dashed' ? CHART_LINE_DASH : undefined}
       dot={dotProps}
@@ -2786,7 +2796,8 @@ function ChartArea({
   dataKey,
   ...props
 }: ChartAreaProps) {
-  const { hoverFade, activeDataKey, setActiveDataKey } = useChart()
+  const { config, hoverFade, activeDataKey, setActiveDataKey } = useChart()
+  const resolvedStroke = stroke ?? seriesColor(config, dataKey)
 
   const isFaded = hoverFade && activeDataKey !== null && activeDataKey !== dataKey
   const opacity = isFaded ? CHART_HOVER_FADE_OPACITY : 1
@@ -2800,7 +2811,7 @@ function ChartArea({
 
   // Gradient variant: use unique ID referencing dataKey
   const gradientId = \`area-gradient-\${String(dataKey)}\`
-  const effectiveFill = variant === 'gradient' ? \`url(#\${gradientId})\` : (fill || stroke)
+  const effectiveFill = variant === 'gradient' ? \`url(#\${gradientId})\` : (fill || resolvedStroke)
   const effectiveFillOpacity = variant === 'gradient' ? 1 : fillOpacity
 
   return (
@@ -2809,15 +2820,15 @@ function ChartArea({
         <defs>
           <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
             {/* TOKEN-EXCEPTION: SVG stop attributes require inline values */}
-            <stop offset="5%" stopColor={toSvgColor(fill) || stroke} stopOpacity={0.8} />
-            <stop offset="95%" stopColor={toSvgColor(fill) || stroke} stopOpacity={0} />
+            <stop offset="5%" stopColor={toSvgColor(fill) || resolvedStroke} stopOpacity={0.8} />
+            <stop offset="95%" stopColor={toSvgColor(fill) || resolvedStroke} stopOpacity={0} />
           </linearGradient>
         </defs>
       )}
       <RechartsPrimitive.Area
         type={type}
         dataKey={dataKey}
-        stroke={stroke}
+        stroke={resolvedStroke}
         fill={effectiveFill}
         fillOpacity={effectiveFillOpacity * opacity}
         strokeWidth={2}

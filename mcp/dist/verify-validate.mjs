@@ -14983,15 +14983,15 @@ var RULE_MESSAGES = {
   },
   "arbitrary-value": {
     en: {
-      message: 'Arbitrary value "{found}" \u2014 only layout h-[]/w-[] dimensions may use brackets.',
+      message: 'Arbitrary value "{found}" \u2014 a token is close to it; brackets are for layout h-[]/w-[] dimensions.',
       fix: "Call suggest_tokens with the raw value to find the nearest token. {suggestion}"
     },
     ja: {
-      message: "\u4EFB\u610F\u5024\u300C{found}\u300D\u2014 \u30D6\u30E9\u30B1\u30C3\u30C8\u304C\u8A31\u3055\u308C\u308B\u306E\u306F\u30EC\u30A4\u30A2\u30A6\u30C8\u306E h-[]/w-[] \u306E\u307F\u3067\u3059\u3002",
+      message: "\u4EFB\u610F\u5024\u300C{found}\u300D\u2014 \u8FD1\u3044\u30C8\u30FC\u30AF\u30F3\u304C\u3042\u308A\u307E\u3059\u3002\u30D6\u30E9\u30B1\u30C3\u30C8\u306F\u30EC\u30A4\u30A2\u30A6\u30C8\u306E h-[]/w-[] \u306B\u4F7F\u3044\u307E\u3059\u3002",
       fix: "suggest_tokens \u306B\u305D\u306E\u5024\u3092\u6E21\u3057\u3066\u6700\u3082\u8FD1\u3044\u30C8\u30FC\u30AF\u30F3\u3092\u63A2\u3057\u3066\u304F\u3060\u3055\u3044\u3002{suggestion}"
     },
     ko: {
-      message: '\uC784\uC758 \uAC12 "{found}" \u2014 \uBE0C\uB798\uD0B7\uC740 \uB808\uC774\uC544\uC6C3 h-[]/w-[] \uCE58\uC218\uC5D0\uB9CC \uD5C8\uC6A9\uB429\uB2C8\uB2E4.',
+      message: '\uC784\uC758 \uAC12 "{found}" \u2014 \uAC00\uAE4C\uC6B4 \uD1A0\uD070\uC774 \uC788\uC2B5\uB2C8\uB2E4. \uBE0C\uB798\uD0B7\uC740 \uB808\uC774\uC544\uC6C3 h-[]/w-[] \uCE58\uC218\uC5D0 \uC501\uB2C8\uB2E4.',
       fix: "suggest_tokens \uC5D0 \uC6D0\uC2DC \uAC12\uC744 \uB118\uACA8 \uCD5C\uADFC\uC811 \uD1A0\uD070\uC744 \uCC3E\uC73C\uC138\uC694. {suggestion}"
     }
   },
@@ -15025,16 +15025,16 @@ var RULE_MESSAGES = {
   },
   "inline-style": {
     en: {
-      message: "Inline style with hardcoded values \u2014 styles must come from tokens.",
-      fix: "Replace style={{...}} with token classes; use suggest_tokens for each raw value."
+      message: "Inline style with visual values \u2014 the tokens already hold these as classes.",
+      fix: "Move the values to token classes (suggest_tokens for each raw value). Keep style for a width / height computed from data, e.g. style={{ width: `${rate}%` }}."
     },
     ja: {
-      message: "\u30CF\u30FC\u30C9\u30B3\u30FC\u30C9\u5024\u306E\u30A4\u30F3\u30E9\u30A4\u30F3\u30B9\u30BF\u30A4\u30EB \u2014 \u30B9\u30BF\u30A4\u30EB\u306F\u30C8\u30FC\u30AF\u30F3\u7531\u6765\u3067\u3042\u308B\u5FC5\u8981\u304C\u3042\u308A\u307E\u3059\u3002",
-      fix: "style={{...}} \u3092\u30C8\u30FC\u30AF\u30F3\u30AF\u30E9\u30B9\u306B\u7F6E\u304D\u63DB\u3048\u3001\u5404\u751F\u5024\u306F suggest_tokens \u3067\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+      message: "\u898B\u305F\u76EE\u306E\u5024\u3092\u6301\u3064\u30A4\u30F3\u30E9\u30A4\u30F3\u30B9\u30BF\u30A4\u30EB \u2014 \u3053\u308C\u3089\u306E\u5024\u306F\u30C8\u30FC\u30AF\u30F3\u30AF\u30E9\u30B9\u306B\u63C3\u3063\u3066\u3044\u307E\u3059\u3002",
+      fix: "\u5024\u3092\u30C8\u30FC\u30AF\u30F3\u30AF\u30E9\u30B9\u3078\u79FB\u3057\u3066\u304F\u3060\u3055\u3044 (\u5404\u751F\u5024\u306F suggest_tokens \u3067\u78BA\u8A8D)\u3002\u30C7\u30FC\u30BF\u304B\u3089\u8A08\u7B97\u3059\u308B width / height \u306F style \u306E\u307E\u307E\u3067\u69CB\u3044\u307E\u305B\u3093 (\u4F8B: style={{ width: `${rate}%` }})\u3002"
     },
     ko: {
-      message: "\uD558\uB4DC\uCF54\uB529 \uAC12 \uC778\uB77C\uC778 \uC2A4\uD0C0\uC77C \u2014 \uC2A4\uD0C0\uC77C\uC740 \uD1A0\uD070\uC5D0\uC11C \uC640\uC57C \uD569\uB2C8\uB2E4.",
-      fix: "style={{...}} \uB97C \uD1A0\uD070 \uD074\uB798\uC2A4\uB85C \uAD50\uCCB4\uD558\uACE0, \uAC01 \uC6D0\uC2DC \uAC12\uC740 suggest_tokens \uB85C \uD655\uC778\uD558\uC138\uC694."
+      message: "\uC2DC\uAC01 \uAC12\uC774 \uB4E4\uC5B4\uAC04 \uC778\uB77C\uC778 \uC2A4\uD0C0\uC77C \u2014 \uC774 \uAC12\uB4E4\uC740 \uD1A0\uD070 \uD074\uB798\uC2A4\uC5D0 \uB4E4\uC5B4 \uC788\uC2B5\uB2C8\uB2E4.",
+      fix: "\uAC12\uC744 \uD1A0\uD070 \uD074\uB798\uC2A4\uB85C \uC62E\uAE30\uC138\uC694 (\uAC01 \uC6D0\uC2DC \uAC12\uC740 suggest_tokens \uB85C \uD655\uC778). \uB370\uC774\uD130\uB85C \uACC4\uC0B0\uD55C width / height \uB294 style \uC5D0 \uB461\uB2C8\uB2E4 (\uC608: style={{ width: `${rate}%` }})."
     }
   },
   "html-element": {
@@ -15352,7 +15352,10 @@ function checkClassList(ctx, classes, line, owner) {
   if (bases.some((b) => /^divide-(x|y)(-\d+)?$/.test(b)) && !bases.some((b) => /^divide-(?!x|y)/.test(b))) {
     report(ctx, "divide-no-color", line, names.find((n) => /divide-(x|y)/.test(n)) ?? "divide-y");
   }
-  const opacity = bases.find((b) => /^opacity-\d+$/.test(b) && b !== "opacity-0" && b !== "opacity-100");
+  const isOpacity = (n) => /^opacity-\d+$/.test(n.split(":").pop());
+  const isStateVariant = (n) => /(^|:)(hover|focus|focus-visible|focus-within|active|disabled|group-[\w-]+|peer-[\w-]+|data-\[[^\]]+\]|aria-[\w-]+):/.test(n);
+  const fadesOnPurpose = names.some((n) => isOpacity(n) && isStateVariant(n)) || bases.some((b) => /^(transition|animate|duration)(-|$)/.test(b));
+  const opacity = fadesOnPurpose ? void 0 : names.filter((n) => isOpacity(n) && !isStateVariant(n)).map((n) => n.split(":").pop()).find((b) => b !== "opacity-0" && b !== "opacity-100");
   const colored = bases.find((b) => /^(bg|text|border)-[a-z]/.test(b));
   if (opacity && colored) {
     report(ctx, "opacity-element", line, `${colored} ${opacity}`, `${colored}/${opacity.split("-")[1]}`);
@@ -15360,7 +15363,9 @@ function checkClassList(ctx, classes, line, owner) {
   const wh = bases.map((b) => b.match(/^(w|h)-(\d+(?:\.\d+)?)$/)).filter(Boolean);
   const w = wh.find((m) => m[1] === "w");
   const h = wh.find((m) => m[1] === "h");
-  if (w && h && w[2] === h[2] && parseFloat(w[2]) <= 8) {
+  const isBoxElement = owner !== null && (/^[a-z]/.test(owner) ? owner !== "svg" : ctx.componentNames.has(owner));
+  const paintsBox = bases.some((b) => /^(bg-|rounded|border)/.test(b));
+  if (w && h && w[2] === h[2] && parseFloat(w[2]) <= 8 && !isBoxElement && !paintsBox) {
     const px = parseFloat(w[2]) * 4;
     const icon = ctx.iconClasses.length > 0 ? ctx.iconClasses.join(" / ") : "icon-sm / icon-md";
     report(ctx, "icon-size", line, `w-${w[2]} h-${h[2]} (${px}px)`, icon);
@@ -15488,6 +15493,39 @@ function collectLiteralValues(node, out) {
       return;
   }
 }
+var DATA_SIZE_STYLE_PROPS = /* @__PURE__ */ new Set([
+  "width",
+  "height",
+  "minWidth",
+  "maxWidth",
+  "minHeight",
+  "maxHeight",
+  "flexBasis"
+]);
+function isComputedStyleValue(node) {
+  if (!node) return false;
+  switch (node.type) {
+    case "StringLiteral":
+    case "NumericLiteral":
+    case "NullLiteral":
+    case "BooleanLiteral":
+      return false;
+    case "TemplateLiteral":
+      return (node.expressions?.length ?? 0) > 0;
+    case "UnaryExpression":
+      return isComputedStyleValue(node.argument);
+    case "ParenthesizedExpression":
+    case "TSAsExpression":
+      return isComputedStyleValue(node.expression);
+    default:
+      return true;
+  }
+}
+function isDataSizeStyle(prop) {
+  if (prop?.type !== "ObjectProperty" || prop.computed) return false;
+  const key = prop.key?.name ?? prop.key?.value;
+  return typeof key === "string" && DATA_SIZE_STYLE_PROPS.has(key) && isComputedStyleValue(prop.value);
+}
 function isPackageSpecifier(source) {
   return !/^(\.|\/|@\/|~|#)/.test(source);
 }
@@ -15592,7 +15630,7 @@ function validateCode(code, opts = {}) {
       for (const attr of node.attributes ?? []) {
         if (attr.type !== "JSXAttribute") continue;
         const attrName = attr.name?.name;
-        if (attrName === "style" && attr.value?.type === "JSXExpressionContainer" && attr.value.expression?.type === "ObjectExpression" && attr.value.expression.properties.length > 0) {
+        if (attrName === "style" && attr.value?.type === "JSXExpressionContainer" && attr.value.expression?.type === "ObjectExpression" && attr.value.expression.properties.some((p) => !isDataSizeStyle(p))) {
           report(ctx, "inline-style", attr.loc?.start.line ?? line, "style={{...}}");
         }
         const documented = name && typeof attrName === "string" && !ctx.foreignNames.has(name) ? ctx.propValues.get(`${name}|${attrName}`) : void 0;
@@ -15761,6 +15799,93 @@ for (const f of FIXTURES) {
   const r = validateCode(f.code);
   const hit = r.violations.some((v) => v.rule === f.rule);
   check(f.group, hit, `expected rule "${f.rule}", got [${r.violations.map((v) => v.rule).join(", ") || "none"}]`);
+}
+console.log("=== (a1) inline style boundaries ===");
+{
+  const count = (code) => validateCode(code).violations.filter((v) => v.rule === "inline-style").length;
+  check(
+    "width from data (template) passes",
+    count('export const A = ({ rate }: { rate: number }) => <div className="h-2 bg-primary" style={{ width: `${rate}%` }} />') === 0,
+    "reported a computed width"
+  );
+  check(
+    "height / min / max from data pass",
+    count("export const A = ({ v, m }: { v: number; m: number }) => <div style={{ height: v * 0.4, minWidth: m, maxHeight: Math.max(v, m) }} />") === 0,
+    "reported a computed size"
+  );
+  check(
+    "literal width still reports",
+    count('export const A = () => <div style={{ width: "93%" }} />') === 1,
+    "literal width passed"
+  );
+  check(
+    "plain template width still reports",
+    count("export const A = () => <div style={{ width: `93%` }} />") === 1,
+    "plain template passed"
+  );
+  check(
+    "computed color still reports",
+    count("export const A = ({ tone }: { tone: string }) => <div style={{ color: tone }} />") === 1,
+    "computed color passed"
+  );
+  check(
+    "data width next to a literal padding reports",
+    count("export const A = ({ v }: { v: number }) => <div style={{ width: `${v}%`, padding: 20 }} />") === 1,
+    "mixed style passed"
+  );
+}
+console.log("=== (a1c) icon size boundaries ===");
+{
+  const count = (code) => validateCode(code).violations.filter((v) => v.rule === "icon-size").length;
+  check(
+    "status dot on a span passes",
+    count('export const A = () => <span className="w-2 h-2 rounded-full bg-success" />') === 0,
+    "reported a dot"
+  );
+  check(
+    "logo tile on a div passes",
+    count('export const A = () => <div className="w-8 h-8 flex items-center justify-center" />') === 0,
+    "reported a tile"
+  );
+  check(
+    "square size on a component passes",
+    count('export const A = () => <Avatar className="w-6 h-6" />') === 0,
+    "reported a component"
+  );
+  check(
+    "svg element still reports",
+    count('export const A = () => <svg className="w-4 h-4" />') === 1,
+    "svg passed"
+  );
+  check(
+    "icon component still reports",
+    count('export const A = () => <Search className="w-5 h-5" />') === 1,
+    "icon component passed"
+  );
+}
+console.log("=== (a1b) opacity boundaries ===");
+{
+  const count = (code) => validateCode(code).violations.filter((v) => v.rule === "opacity-element").length;
+  check(
+    "disabled state on a colored element passes",
+    count('export const A = () => <div className="bg-primary text-primary-foreground disabled:opacity-50" />') === 0,
+    "reported a state opacity"
+  );
+  check(
+    "fade on hover passes",
+    count('export const A = () => <div className="bg-background-muted opacity-70 hover:opacity-100" />') === 0,
+    "reported a hover fade"
+  );
+  check(
+    "fade with transition passes",
+    count('export const A = () => <div className="bg-background opacity-60 transition-opacity" />') === 0,
+    "reported a transition fade"
+  );
+  check(
+    "static opacity next to a color still warns",
+    count('export const A = () => <div className="bg-primary opacity-10" />') === 1,
+    "static opacity passed"
+  );
 }
 console.log("=== (a2) prop value boundaries ===");
 {

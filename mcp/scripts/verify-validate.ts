@@ -101,6 +101,57 @@ for (const f of FIXTURES) {
   check(f.group, hit, `expected rule "${f.rule}", got [${r.violations.map((v) => v.rule).join(', ') || 'none'}]`)
 }
 
+// inline-style boundaries: sizes computed from data pass, everything else reports.
+console.log('=== (a1) inline style boundaries ===')
+{
+  const count = (code: string) =>
+    validateCode(code).violations.filter((v) => v.rule === 'inline-style').length
+  check('width from data (template) passes',
+    count('export const A = ({ rate }: { rate: number }) => <div className="h-2 bg-primary" style={{ width: `${rate}%` }} />') === 0, 'reported a computed width')
+  check('height / min / max from data pass',
+    count('export const A = ({ v, m }: { v: number; m: number }) => <div style={{ height: v * 0.4, minWidth: m, maxHeight: Math.max(v, m) }} />') === 0, 'reported a computed size')
+  check('literal width still reports',
+    count('export const A = () => <div style={{ width: "93%" }} />') === 1, 'literal width passed')
+  check('plain template width still reports',
+    count('export const A = () => <div style={{ width: `93%` }} />') === 1, 'plain template passed')
+  check('computed color still reports',
+    count('export const A = ({ tone }: { tone: string }) => <div style={{ color: tone }} />') === 1, 'computed color passed')
+  check('data width next to a literal padding reports',
+    count('export const A = ({ v }: { v: number }) => <div style={{ width: `${v}%`, padding: 20 }} />') === 1, 'mixed style passed')
+}
+
+// icon-size boundaries: square boxes keep w/h, icons still report.
+console.log('=== (a1c) icon size boundaries ===')
+{
+  const count = (code: string) =>
+    validateCode(code).violations.filter((v) => v.rule === 'icon-size').length
+  check('status dot on a span passes',
+    count('export const A = () => <span className="w-2 h-2 rounded-full bg-success" />') === 0, 'reported a dot')
+  check('logo tile on a div passes',
+    count('export const A = () => <div className="w-8 h-8 flex items-center justify-center" />') === 0, 'reported a tile')
+  check('square size on a component passes',
+    count('export const A = () => <Avatar className="w-6 h-6" />') === 0, 'reported a component')
+  check('svg element still reports',
+    count('export const A = () => <svg className="w-4 h-4" />') === 1, 'svg passed')
+  check('icon component still reports',
+    count('export const A = () => <Search className="w-5 h-5" />') === 1, 'icon component passed')
+}
+
+// opacity-element boundaries: fading the whole element on purpose passes.
+console.log('=== (a1b) opacity boundaries ===')
+{
+  const count = (code: string) =>
+    validateCode(code).violations.filter((v) => v.rule === 'opacity-element').length
+  check('disabled state on a colored element passes',
+    count('export const A = () => <div className="bg-primary text-primary-foreground disabled:opacity-50" />') === 0, 'reported a state opacity')
+  check('fade on hover passes',
+    count('export const A = () => <div className="bg-background-muted opacity-70 hover:opacity-100" />') === 0, 'reported a hover fade')
+  check('fade with transition passes',
+    count('export const A = () => <div className="bg-background opacity-60 transition-opacity" />') === 0, 'reported a transition fade')
+  check('static opacity next to a color still warns',
+    count('export const A = () => <div className="bg-primary opacity-10" />') === 1, 'static opacity passed')
+}
+
 // invalid-prop-value boundaries: what it must and must not report.
 console.log('=== (a2) prop value boundaries ===')
 {

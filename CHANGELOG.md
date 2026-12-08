@@ -12,6 +12,7 @@ This project follows [Semantic Versioning](https://semver.org/) and uses synchro
 
 #### Fixed
 
+- **Chart series pick their `config` color by themselves.** `ChartBar` without `fill` rendered black bars, and `ChartLine` / `ChartArea` without `stroke` fell back to the recharts default blue, even when `<Chart config>` defined a color for that key. A series whose `dataKey` has a color in `config` now uses `var(--color-<dataKey>)` when no `fill` / `stroke` is passed. An explicit `fill` / `stroke` still wins, and a key that is not in `config` is unchanged. The `llms.txt` chart examples now show the explicit form (`fill="var(--color-revenue)"`) and explain the series color; `ChartPie` slices take their color from the data (`fill` per row).
 - **`llms.txt` examples that did not type-check are corrected.** `Field`: `error` is a boolean and the message goes in `<FieldError>` as children (the example passed the message to `error` and left `<FieldError />` empty, which renders nothing). `MetricCard`: `animated` belongs on the root, not on `MetricCardValue`. `Avatar`: `colorized` takes a string — the example no longer passes it without a value. The Field context note now says Slider does not receive `disabled` and only Input / Textarea receive `error`.
 - **`llms.txt` props tables that did not match the components are corrected.** `NavigationMenu` `radius` is `'sm' | 'md' | 'lg' | 'xl'` (the table said "Same as Button", whose values it does not accept). `Alert` `radius` lists its nine values (the table said "Same as Card", which has six). `Segmented` `radius` accepts `none`. `Skeleton` `loading` has no default — omitted or `true` shows the skeleton, `false` renders children. `Divider` `label` is `ReactNode`. Claude Code plugin 0.2.13.
 
@@ -23,6 +24,9 @@ This project follows [Semantic Versioning](https://semver.org/) and uses synchro
 
 #### Changed
 
+- **MCP guidance says what to use, and values the tokens do not have get a path.** The server instructions, `validate_code` messages and `llms.txt` now state that the tokens hold every value a design needs and name what to use, in place of a list of forbidden things (the docs section is titled "Use Instead"; the `get_guidelines("forbidden")` topic name is unchanged). A value the design needs that no token has: ask the user when there is one; an agent with nobody to ask uses the value, leaves `/* ds-ignore(rule-id): reason */` on that line and reports it as a token candidate. Claude Code plugin 0.2.17.
+- **MCP `validate_code` passes sizes computed from data in `style`.** `width`, `height`, `min/max` and `flexBasis` whose value is an expression (``style={{ width: `${rate}%` }}``) are no longer `inline-style` errors. Literal values and other visual properties still report.
+- **MCP `validate_code` `opacity-element` and `icon-size` report less.** `opacity-*` with a state variant (`disabled:opacity-50`, `hover:opacity-100`) or next to `transition-*` / `animate-*` passes — fading the whole element is a documented use. `icon-size` (`w-N h-N`) reports on `<svg>` and icon components only; a square box on an HTML element, on a 7onic component, or with a background / radius / border keeps `w-*` `h-*`.
 - **MCP `list_components` returns one line per component** and `get_component` no longer repeats the `related` list (it equals the category listing). Same information, shorter responses. Claude Code plugin 0.2.12.
 
 ---

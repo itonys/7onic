@@ -73,15 +73,15 @@ export const RULE_MESSAGES: Record<RuleId, Record<Locale, MessagePair>> = {
   },
   'arbitrary-value': {
     en: {
-      message: 'Arbitrary value "{found}" — only layout h-[]/w-[] dimensions may use brackets.',
+      message: 'Arbitrary value "{found}" — a token is close to it; brackets are for layout h-[]/w-[] dimensions.',
       fix: 'Call suggest_tokens with the raw value to find the nearest token. {suggestion}',
     },
     ja: {
-      message: '任意値「{found}」— ブラケットが許されるのはレイアウトの h-[]/w-[] のみです。',
+      message: '任意値「{found}」— 近いトークンがあります。ブラケットはレイアウトの h-[]/w-[] に使います。',
       fix: 'suggest_tokens にその値を渡して最も近いトークンを探してください。{suggestion}',
     },
     ko: {
-      message: '임의 값 "{found}" — 브래킷은 레이아웃 h-[]/w-[] 치수에만 허용됩니다.',
+      message: '임의 값 "{found}" — 가까운 토큰이 있습니다. 브래킷은 레이아웃 h-[]/w-[] 치수에 씁니다.',
       fix: 'suggest_tokens 에 원시 값을 넘겨 최근접 토큰을 찾으세요. {suggestion}',
     },
   },
@@ -115,16 +115,16 @@ export const RULE_MESSAGES: Record<RuleId, Record<Locale, MessagePair>> = {
   },
   'inline-style': {
     en: {
-      message: 'Inline style with hardcoded values — styles must come from tokens.',
-      fix: 'Replace style={{...}} with token classes; use suggest_tokens for each raw value.',
+      message: 'Inline style with visual values — the tokens already hold these as classes.',
+      fix: 'Move the values to token classes (suggest_tokens for each raw value). Keep style for a width / height computed from data, e.g. style={{ width: `${rate}%` }}.',
     },
     ja: {
-      message: 'ハードコード値のインラインスタイル — スタイルはトークン由来である必要があります。',
-      fix: 'style={{...}} をトークンクラスに置き換え、各生値は suggest_tokens で確認してください。',
+      message: '見た目の値を持つインラインスタイル — これらの値はトークンクラスに揃っています。',
+      fix: '値をトークンクラスへ移してください (各生値は suggest_tokens で確認)。データから計算する width / height は style のままで構いません (例: style={{ width: `${rate}%` }})。',
     },
     ko: {
-      message: '하드코딩 값 인라인 스타일 — 스타일은 토큰에서 와야 합니다.',
-      fix: 'style={{...}} 를 토큰 클래스로 교체하고, 각 원시 값은 suggest_tokens 로 확인하세요.',
+      message: '시각 값이 들어간 인라인 스타일 — 이 값들은 토큰 클래스에 들어 있습니다.',
+      fix: '값을 토큰 클래스로 옮기세요 (각 원시 값은 suggest_tokens 로 확인). 데이터로 계산한 width / height 는 style 에 둡니다 (예: style={{ width: `${rate}%` }}).',
     },
   },
   'html-element': {

@@ -169,7 +169,18 @@ function checkClassList(ctx: Ctx, classes: ClassHit[], line: number, owner: stri
   if (bases.some((b) => /^divide-(x|y)(-\d+)?$/.test(b)) && !bases.some((b) => /^divide-(?!x|y)/.test(b))) {
     report(ctx, 'divide-no-color', line, names.find((n) => /divide-(x|y)/.test(n)) ?? 'divide-y')
   }
-  const opacity = bases.find((b) => /^opacity-\d+$/.test(b) && b !== 'opacity-0' && b !== 'opacity-100')
+  // opacity-* fades the whole element — the documented use for a state
+  // (disabled:opacity-50, hover:opacity-100) or a fade (with transition-*), so
+  // those pass. A static opacity next to a color class may be a translucent
+  // color in disguise; that one is reported.
+  const isOpacity = (n: string) => /^opacity-\d+$/.test(n.split(':').pop() as string)
+  const isStateVariant = (n: string) => /(^|:)(hover|focus|focus-visible|focus-within|active|disabled|group-[\w-]+|peer-[\w-]+|data-\[[^\]]+\]|aria-[\w-]+):/.test(n)
+  const fadesOnPurpose = names.some((n) => isOpacity(n) && isStateVariant(n)) ||
+    bases.some((b) => /^(transition|animate|duration)(-|$)/.test(b))
+  const opacity = fadesOnPurpose ? undefined : names
+    .filter((n) => isOpacity(n) && !isStateVariant(n))
+    .map((n) => n.split(':').pop() as string)
+    .find((b) => b !== 'opacity-0' && b !== 'opacity-100')
   const colored = bases.find((b) => /^(bg|text|border)-[a-z]/.test(b))
   if (opacity && colored) {
     report(ctx, 'opacity-element', line, `${colored} ${opacity}`, `${colored}/${opacity.split('-')[1]}`)
@@ -177,7 +188,13 @@ function checkClassList(ctx: Ctx, classes: ClassHit[], line: number, owner: stri
   const wh = bases.map((b) => b.match(/^(w|h)-(\d+(?:\.\d+)?)$/)).filter(Boolean) as RegExpMatchArray[]
   const w = wh.find((m) => m[1] === 'w')
   const h = wh.find((m) => m[1] === 'h')
-  if (w && h && w[2] === h[2] && parseFloat(w[2]) <= 8) {
+  // Icons only. A square box (logo tile, status dot) keeps w/h: an HTML element
+  // other than <svg>, a design-system component, or a class list that paints a
+  // box (background, radius, border) is not an icon.
+  const isBoxElement = owner !== null &&
+    (/^[a-z]/.test(owner) ? owner !== 'svg' : ctx.componentNames.has(owner))
+  const paintsBox = bases.some((b) => /^(bg-|rounded|border)/.test(b))
+  if (w && h && w[2] === h[2] && parseFloat(w[2]) <= 8 && !isBoxElement && !paintsBox) {
     const px = parseFloat(w[2]) * 4
     const icon = ctx.iconClasses.length > 0 ? ctx.iconClasses.join(' / ') : 'icon-sm / icon-md'
     report(ctx, 'icon-size', line, `w-${w[2]} h-${h[2]} (${px}px)`, icon)
@@ -334,6 +351,38 @@ function collectLiteralValues(node: any, out: string[]) {
 }
 
 /** A bare package specifier (not a relative path or a project alias). */
+// Sizes computed from data (a bar's width, a waveform's height) belong in
+// style: a size property whose value is an expression, not a literal, passes.
+const DATA_SIZE_STYLE_PROPS = new Set([
+  'width', 'height', 'minWidth', 'maxWidth', 'minHeight', 'maxHeight', 'flexBasis',
+])
+
+function isComputedStyleValue(node: any): boolean {
+  if (!node) return false
+  switch (node.type) {
+    case 'StringLiteral':
+    case 'NumericLiteral':
+    case 'NullLiteral':
+    case 'BooleanLiteral':
+      return false
+    case 'TemplateLiteral':
+      return (node.expressions?.length ?? 0) > 0
+    case 'UnaryExpression':
+      return isComputedStyleValue(node.argument)
+    case 'ParenthesizedExpression':
+    case 'TSAsExpression':
+      return isComputedStyleValue(node.expression)
+    default:
+      return true
+  }
+}
+
+function isDataSizeStyle(prop: any): boolean {
+  if (prop?.type !== 'ObjectProperty' || prop.computed) return false
+  const key = prop.key?.name ?? prop.key?.value
+  return typeof key === 'string' && DATA_SIZE_STYLE_PROPS.has(key) && isComputedStyleValue(prop.value)
+}
+
 function isPackageSpecifier(source: string): boolean {
   return !/^(\.|\/|@\/|~|#)/.test(source)
 }
@@ -452,7 +501,7 @@ export function validateCode(code: string, opts: { locale?: Locale } = {}): Vali
         const attrName = attr.name?.name
         if (attrName === 'style' && attr.value?.type === 'JSXExpressionContainer' &&
             attr.value.expression?.type === 'ObjectExpression' &&
-            attr.value.expression.properties.length > 0) {
+            attr.value.expression.properties.some((p: any) => !isDataSizeStyle(p))) {
           report(ctx, 'inline-style', attr.loc?.start.line ?? line, 'style={{...}}')
         }
         const documented = name && typeof attrName === 'string' && !ctx.foreignNames.has(name)

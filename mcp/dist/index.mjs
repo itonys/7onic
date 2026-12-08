@@ -56759,9 +56759,9 @@ var TOKEN_CATEGORIES = [
 ];
 var LOCALES = ["en", "ja", "ko"];
 var CUSTOM_VALUE_PROMPT = {
-  en: 'This value is NOT in the token system. Ask the user: "This is outside the design tokens. Apply the custom value bypassing tokens, or use a close token ({suggestions})?" Never bypass tokens on your own.',
-  ja: "\u3053\u306E\u5024\u306F\u30C8\u30FC\u30AF\u30F3\u306B\u5B58\u5728\u3057\u307E\u305B\u3093\u3002\u30E6\u30FC\u30B6\u30FC\u306B\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044:\u300C\u3053\u306E\u5024\u306F\u30C7\u30B6\u30A4\u30F3\u30C8\u30FC\u30AF\u30F3\u5916\u3067\u3059\u3002\u30C8\u30FC\u30AF\u30F3\u3092\u8FC2\u56DE\u3057\u3066\u30AB\u30B9\u30BF\u30E0\u5024\u3092\u9069\u7528\u3057\u307E\u3059\u304B? \u305D\u308C\u3068\u3082\u8FD1\u3044\u30C8\u30FC\u30AF\u30F3({suggestions})\u3092\u4F7F\u3044\u307E\u3059\u304B?\u300DAI\u81EA\u8EAB\u306E\u5224\u65AD\u3067\u30C8\u30FC\u30AF\u30F3\u5916\u306E\u5024\u3092\u4F7F\u308F\u306A\u3044\u3053\u3068\u3002",
-  ko: '\uC774 \uAC12\uC740 \uD1A0\uD070 \uC2DC\uC2A4\uD15C\uC5D0 \uC5C6\uC2B5\uB2C8\uB2E4. \uC720\uC800\uC5D0\uAC8C \uD655\uC778\uD558\uC138\uC694: "\uC774 \uAC12\uC740 \uB514\uC790\uC778 \uD1A0\uD070 \uBC16\uC785\uB2C8\uB2E4. \uD1A0\uD070\uC744 \uC6B0\uD68C\uD574 \uCEE4\uC2A4\uD140 \uAC12\uC744 \uC801\uC6A9\uD560\uAE4C\uC694, \uC544\uB2C8\uBA74 \uAC00\uAE4C\uC6B4 \uD1A0\uD070({suggestions})\uC744 \uC4F8\uAE4C\uC694?" AI \uC784\uC758\uB85C \uD1A0\uD070\uC744 \uC6B0\uD68C\uD558\uC9C0 \uB9C8\uC138\uC694.'
+  en: 'This value is not a token yet. With a user to ask, ask: "This value is not in the design tokens. Use a close token ({suggestions}), or apply this value?" With nobody to ask (autonomous agent) and the design needs it: use the value, leave /* ds-ignore(rule-id): reason */ on that line, and report it as a token candidate.',
+  ja: "\u3053\u306E\u5024\u306F\u307E\u3060\u30C8\u30FC\u30AF\u30F3\u306B\u3042\u308A\u307E\u305B\u3093\u3002\u78BA\u8A8D\u3067\u304D\u308B\u30E6\u30FC\u30B6\u30FC\u304C\u3044\u308C\u3070\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044:\u300C\u3053\u306E\u5024\u306F\u30C7\u30B6\u30A4\u30F3\u30C8\u30FC\u30AF\u30F3\u306B\u3042\u308A\u307E\u305B\u3093\u3002\u8FD1\u3044\u30C8\u30FC\u30AF\u30F3({suggestions})\u3092\u4F7F\u3044\u307E\u3059\u304B? \u305D\u308C\u3068\u3082\u3053\u306E\u5024\u3092\u9069\u7528\u3057\u307E\u3059\u304B?\u300D\u78BA\u8A8D\u3067\u304D\u308B\u76F8\u624B\u304C\u3044\u306A\u3044\u5834\u5408(\u81EA\u52D5\u5B9F\u884C\u306E\u30A8\u30FC\u30B8\u30A7\u30F3\u30C8)\u3067\u30C7\u30B6\u30A4\u30F3\u306B\u5FC5\u8981\u306A\u3089\u3001\u305D\u306E\u5024\u3092\u4F7F\u3063\u3066\u8A72\u5F53\u884C\u306B /* ds-ignore(rule-id): \u7406\u7531 */ \u3092\u6B8B\u3057\u3001\u300C\u30C8\u30FC\u30AF\u30F3\u8FFD\u52A0\u5019\u88DC\u300D\u3068\u3057\u3066\u5831\u544A\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
+  ko: '\uC774 \uAC12\uC740 \uC544\uC9C1 \uD1A0\uD070\uC5D0 \uC5C6\uC2B5\uB2C8\uB2E4. \uBB3C\uC744 \uC0AC\uC6A9\uC790\uAC00 \uC788\uC73C\uBA74 \uD655\uC778\uD558\uC138\uC694: "\uC774 \uAC12\uC740 \uB514\uC790\uC778 \uD1A0\uD070\uC5D0 \uC5C6\uC2B5\uB2C8\uB2E4. \uAC00\uAE4C\uC6B4 \uD1A0\uD070({suggestions})\uC744 \uC4F8\uAE4C\uC694, \uC774 \uAC12\uC744 \uC801\uC6A9\uD560\uAE4C\uC694?" \uBB3C\uC744 \uC0AC\uB78C\uC774 \uC5C6\uACE0 (\uC790\uB3D9 \uC2E4\uD589 \uC5D0\uC774\uC804\uD2B8) \uB514\uC790\uC778\uC5D0 \uD544\uC694\uD558\uBA74 \uAC12\uC744 \uC4F0\uACE0 \uADF8 \uC904\uC5D0 /* ds-ignore(rule-id): \uC774\uC720 */ \uB97C \uB0A8\uAE34 \uB4A4 "\uD1A0\uD070 \uCD94\uAC00 \uD6C4\uBCF4" \uB85C \uBCF4\uACE0\uD558\uC138\uC694.'
 };
 function publicEntry(e4) {
   const { keywords: _k, ...rest } = e4;
@@ -56888,7 +56888,7 @@ function suggestTokens(args) {
     interpreted: unit === "ms" || unit === "s" ? "duration" : unit === "" ? "number" : "dimension",
     exact,
     matches: ranked.map((r) => ({ ...publicEntry(r.entry), difference: r.diff })),
-    guidance: exact ? `Exact token match \u2014 use ${ranked[0].entry.classes[0] ?? ranked[0].entry.name} instead of the arbitrary value.` : "No exact token. Arbitrary values are forbidden except layout h-[]/w-[] \u2014 confirm with the user before bypassing tokens.",
+    guidance: exact ? `Exact token match \u2014 use ${ranked[0].entry.classes[0] ?? ranked[0].entry.name} instead of the arbitrary value.` : "No exact token \u2014 the closest ones are listed. If the design needs this exact value, follow userPrompt (ask the user, or with nobody to ask use it with a ds-ignore comment and report it as a token candidate).",
     ...exact ? {} : { userPrompt: prompt(names) }
   };
 }
@@ -57149,15 +57149,15 @@ var RULE_MESSAGES = {
   },
   "arbitrary-value": {
     en: {
-      message: 'Arbitrary value "{found}" \u2014 only layout h-[]/w-[] dimensions may use brackets.',
+      message: 'Arbitrary value "{found}" \u2014 a token is close to it; brackets are for layout h-[]/w-[] dimensions.',
       fix: "Call suggest_tokens with the raw value to find the nearest token. {suggestion}"
     },
     ja: {
-      message: "\u4EFB\u610F\u5024\u300C{found}\u300D\u2014 \u30D6\u30E9\u30B1\u30C3\u30C8\u304C\u8A31\u3055\u308C\u308B\u306E\u306F\u30EC\u30A4\u30A2\u30A6\u30C8\u306E h-[]/w-[] \u306E\u307F\u3067\u3059\u3002",
+      message: "\u4EFB\u610F\u5024\u300C{found}\u300D\u2014 \u8FD1\u3044\u30C8\u30FC\u30AF\u30F3\u304C\u3042\u308A\u307E\u3059\u3002\u30D6\u30E9\u30B1\u30C3\u30C8\u306F\u30EC\u30A4\u30A2\u30A6\u30C8\u306E h-[]/w-[] \u306B\u4F7F\u3044\u307E\u3059\u3002",
       fix: "suggest_tokens \u306B\u305D\u306E\u5024\u3092\u6E21\u3057\u3066\u6700\u3082\u8FD1\u3044\u30C8\u30FC\u30AF\u30F3\u3092\u63A2\u3057\u3066\u304F\u3060\u3055\u3044\u3002{suggestion}"
     },
     ko: {
-      message: '\uC784\uC758 \uAC12 "{found}" \u2014 \uBE0C\uB798\uD0B7\uC740 \uB808\uC774\uC544\uC6C3 h-[]/w-[] \uCE58\uC218\uC5D0\uB9CC \uD5C8\uC6A9\uB429\uB2C8\uB2E4.',
+      message: '\uC784\uC758 \uAC12 "{found}" \u2014 \uAC00\uAE4C\uC6B4 \uD1A0\uD070\uC774 \uC788\uC2B5\uB2C8\uB2E4. \uBE0C\uB798\uD0B7\uC740 \uB808\uC774\uC544\uC6C3 h-[]/w-[] \uCE58\uC218\uC5D0 \uC501\uB2C8\uB2E4.',
       fix: "suggest_tokens \uC5D0 \uC6D0\uC2DC \uAC12\uC744 \uB118\uACA8 \uCD5C\uADFC\uC811 \uD1A0\uD070\uC744 \uCC3E\uC73C\uC138\uC694. {suggestion}"
     }
   },
@@ -57191,16 +57191,16 @@ var RULE_MESSAGES = {
   },
   "inline-style": {
     en: {
-      message: "Inline style with hardcoded values \u2014 styles must come from tokens.",
-      fix: "Replace style={{...}} with token classes; use suggest_tokens for each raw value."
+      message: "Inline style with visual values \u2014 the tokens already hold these as classes.",
+      fix: "Move the values to token classes (suggest_tokens for each raw value). Keep style for a width / height computed from data, e.g. style={{ width: `${rate}%` }}."
     },
     ja: {
-      message: "\u30CF\u30FC\u30C9\u30B3\u30FC\u30C9\u5024\u306E\u30A4\u30F3\u30E9\u30A4\u30F3\u30B9\u30BF\u30A4\u30EB \u2014 \u30B9\u30BF\u30A4\u30EB\u306F\u30C8\u30FC\u30AF\u30F3\u7531\u6765\u3067\u3042\u308B\u5FC5\u8981\u304C\u3042\u308A\u307E\u3059\u3002",
-      fix: "style={{...}} \u3092\u30C8\u30FC\u30AF\u30F3\u30AF\u30E9\u30B9\u306B\u7F6E\u304D\u63DB\u3048\u3001\u5404\u751F\u5024\u306F suggest_tokens \u3067\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+      message: "\u898B\u305F\u76EE\u306E\u5024\u3092\u6301\u3064\u30A4\u30F3\u30E9\u30A4\u30F3\u30B9\u30BF\u30A4\u30EB \u2014 \u3053\u308C\u3089\u306E\u5024\u306F\u30C8\u30FC\u30AF\u30F3\u30AF\u30E9\u30B9\u306B\u63C3\u3063\u3066\u3044\u307E\u3059\u3002",
+      fix: "\u5024\u3092\u30C8\u30FC\u30AF\u30F3\u30AF\u30E9\u30B9\u3078\u79FB\u3057\u3066\u304F\u3060\u3055\u3044 (\u5404\u751F\u5024\u306F suggest_tokens \u3067\u78BA\u8A8D)\u3002\u30C7\u30FC\u30BF\u304B\u3089\u8A08\u7B97\u3059\u308B width / height \u306F style \u306E\u307E\u307E\u3067\u69CB\u3044\u307E\u305B\u3093 (\u4F8B: style={{ width: `${rate}%` }})\u3002"
     },
     ko: {
-      message: "\uD558\uB4DC\uCF54\uB529 \uAC12 \uC778\uB77C\uC778 \uC2A4\uD0C0\uC77C \u2014 \uC2A4\uD0C0\uC77C\uC740 \uD1A0\uD070\uC5D0\uC11C \uC640\uC57C \uD569\uB2C8\uB2E4.",
-      fix: "style={{...}} \uB97C \uD1A0\uD070 \uD074\uB798\uC2A4\uB85C \uAD50\uCCB4\uD558\uACE0, \uAC01 \uC6D0\uC2DC \uAC12\uC740 suggest_tokens \uB85C \uD655\uC778\uD558\uC138\uC694."
+      message: "\uC2DC\uAC01 \uAC12\uC774 \uB4E4\uC5B4\uAC04 \uC778\uB77C\uC778 \uC2A4\uD0C0\uC77C \u2014 \uC774 \uAC12\uB4E4\uC740 \uD1A0\uD070 \uD074\uB798\uC2A4\uC5D0 \uB4E4\uC5B4 \uC788\uC2B5\uB2C8\uB2E4.",
+      fix: "\uAC12\uC744 \uD1A0\uD070 \uD074\uB798\uC2A4\uB85C \uC62E\uAE30\uC138\uC694 (\uAC01 \uC6D0\uC2DC \uAC12\uC740 suggest_tokens \uB85C \uD655\uC778). \uB370\uC774\uD130\uB85C \uACC4\uC0B0\uD55C width / height \uB294 style \uC5D0 \uB461\uB2C8\uB2E4 (\uC608: style={{ width: `${rate}%` }})."
     }
   },
   "html-element": {
@@ -57518,7 +57518,10 @@ function checkClassList(ctx, classes, line, owner) {
   if (bases.some((b) => /^divide-(x|y)(-\d+)?$/.test(b)) && !bases.some((b) => /^divide-(?!x|y)/.test(b))) {
     report(ctx, "divide-no-color", line, names.find((n) => /divide-(x|y)/.test(n)) ?? "divide-y");
   }
-  const opacity = bases.find((b) => /^opacity-\d+$/.test(b) && b !== "opacity-0" && b !== "opacity-100");
+  const isOpacity = (n) => /^opacity-\d+$/.test(n.split(":").pop());
+  const isStateVariant = (n) => /(^|:)(hover|focus|focus-visible|focus-within|active|disabled|group-[\w-]+|peer-[\w-]+|data-\[[^\]]+\]|aria-[\w-]+):/.test(n);
+  const fadesOnPurpose = names.some((n) => isOpacity(n) && isStateVariant(n)) || bases.some((b) => /^(transition|animate|duration)(-|$)/.test(b));
+  const opacity = fadesOnPurpose ? void 0 : names.filter((n) => isOpacity(n) && !isStateVariant(n)).map((n) => n.split(":").pop()).find((b) => b !== "opacity-0" && b !== "opacity-100");
   const colored = bases.find((b) => /^(bg|text|border)-[a-z]/.test(b));
   if (opacity && colored) {
     report(ctx, "opacity-element", line, `${colored} ${opacity}`, `${colored}/${opacity.split("-")[1]}`);
@@ -57526,7 +57529,9 @@ function checkClassList(ctx, classes, line, owner) {
   const wh = bases.map((b) => b.match(/^(w|h)-(\d+(?:\.\d+)?)$/)).filter(Boolean);
   const w = wh.find((m) => m[1] === "w");
   const h = wh.find((m) => m[1] === "h");
-  if (w && h && w[2] === h[2] && parseFloat(w[2]) <= 8) {
+  const isBoxElement = owner !== null && (/^[a-z]/.test(owner) ? owner !== "svg" : ctx.componentNames.has(owner));
+  const paintsBox = bases.some((b) => /^(bg-|rounded|border)/.test(b));
+  if (w && h && w[2] === h[2] && parseFloat(w[2]) <= 8 && !isBoxElement && !paintsBox) {
     const px = parseFloat(w[2]) * 4;
     const icon = ctx.iconClasses.length > 0 ? ctx.iconClasses.join(" / ") : "icon-sm / icon-md";
     report(ctx, "icon-size", line, `w-${w[2]} h-${h[2]} (${px}px)`, icon);
@@ -57654,6 +57659,39 @@ function collectLiteralValues(node2, out) {
       return;
   }
 }
+var DATA_SIZE_STYLE_PROPS = /* @__PURE__ */ new Set([
+  "width",
+  "height",
+  "minWidth",
+  "maxWidth",
+  "minHeight",
+  "maxHeight",
+  "flexBasis"
+]);
+function isComputedStyleValue(node2) {
+  if (!node2) return false;
+  switch (node2.type) {
+    case "StringLiteral":
+    case "NumericLiteral":
+    case "NullLiteral":
+    case "BooleanLiteral":
+      return false;
+    case "TemplateLiteral":
+      return (node2.expressions?.length ?? 0) > 0;
+    case "UnaryExpression":
+      return isComputedStyleValue(node2.argument);
+    case "ParenthesizedExpression":
+    case "TSAsExpression":
+      return isComputedStyleValue(node2.expression);
+    default:
+      return true;
+  }
+}
+function isDataSizeStyle(prop) {
+  if (prop?.type !== "ObjectProperty" || prop.computed) return false;
+  const key = prop.key?.name ?? prop.key?.value;
+  return typeof key === "string" && DATA_SIZE_STYLE_PROPS.has(key) && isComputedStyleValue(prop.value);
+}
 function isPackageSpecifier(source) {
   return !/^(\.|\/|@\/|~|#)/.test(source);
 }
@@ -57758,7 +57796,7 @@ function validateCode(code, opts = {}) {
       for (const attr of node2.attributes ?? []) {
         if (attr.type !== "JSXAttribute") continue;
         const attrName = attr.name?.name;
-        if (attrName === "style" && attr.value?.type === "JSXExpressionContainer" && attr.value.expression?.type === "ObjectExpression" && attr.value.expression.properties.length > 0) {
+        if (attrName === "style" && attr.value?.type === "JSXExpressionContainer" && attr.value.expression?.type === "ObjectExpression" && attr.value.expression.properties.some((p4) => !isDataSizeStyle(p4))) {
           report(ctx, "inline-style", attr.loc?.start.line ?? line, "style={{...}}");
         }
         const documented = name && typeof attrName === "string" && !ctx.foreignNames.has(name) ? ctx.propValues.get(`${name}|${attrName}`) : void 0;
@@ -57844,7 +57882,7 @@ function validateCodeTool(args) {
   const result = validateCode(args.code, { locale: args.locale });
   return {
     ...result,
-    note: result.valid ? "Design and code stay in sync \u2014 tokens are the bridge between the Figma source and this code." : 'Fix the errors, then validate again. A line can be suppressed with a "ds-ignore" comment only when the user explicitly approved the custom value.'
+    note: result.valid ? "Design and code stay in sync \u2014 tokens are the bridge between the Figma source and this code." : "Fix the errors, then validate again. A value the design needs that no token has stays with a /* ds-ignore(rule-id): reason */ comment on that line \u2014 after the user agreed, or, with nobody to ask, reported as a token candidate."
   };
 }
 var TOPICS = [
@@ -57858,7 +57896,7 @@ var TOPICS = [
 ];
 var getGuidelinesSchema = {
   topic: external_exports.enum(TOPICS).describe(
-    "core-principle (what 7onic is for) / whitelist (allowed class groups) / forbidden (anti-patterns) / custom-values (off-token protocol) / third-party (wrapping external components) / self-check (pre-return checklist) / workflow (how design and code stay in sync)"
+    "core-principle (what 7onic is for) / whitelist (allowed class groups) / forbidden (what to use instead) / custom-values (off-token protocol) / third-party (wrapping external components) / self-check (pre-return checklist) / workflow (how design and code stay in sync)"
   )
 };
 function getGuidelines(args) {
@@ -57906,7 +57944,7 @@ function getGuidelines(args) {
           "Workflow: 1) find the component (list_components / get_component), 2) find tokens",
           "(search_tokens / suggest_tokens \u2014 never hardcode a raw value), 3) compose layout",
           "(get_layout_pattern), 4) validate_code before returning. If the user asks for a value",
-          "outside the tokens, follow the custom-values protocol: ask first, never bypass silently."
+          "no token has, follow the custom-values protocol: ask when there is a user; otherwise use it with ds-ignore and report it as a token candidate."
         ].join(" ")
       };
   }
@@ -57920,7 +57958,7 @@ function renderRulesCore() {
   lines.push("## Whitelist \u2014 ONLY these class groups are allowed", "");
   for (const w of rules.whitelist) lines.push(`${w.num}. **${w.title}** \u2014 ${w.body}`);
   lines.push("", "## Decision Tree", "", rules.decisionTree, "");
-  lines.push("## Forbidden Patterns", "");
+  lines.push("## Use Instead", "");
   for (const f3 of rules.forbiddenPatterns) {
     lines.push(`- **${f3.label}**${f3.examples.length ? `: \`${f3.examples.join("` \xB7 `")}\`` : ""}`);
   }
@@ -57993,7 +58031,7 @@ var RESOURCES = [
   {
     uri: "design://7onic/rules/core",
     name: "7onic core AI rules",
-    description: "Whitelist system, forbidden patterns, custom-value protocol, self-check list.",
+    description: "Whitelist system, what to use instead, custom-value protocol, self-check list.",
     render: renderRulesCore
   },
   {
@@ -58034,15 +58072,16 @@ function buildInstructions() {
       "   Size names are per component: omit `size` for the standard size and never assume `md` \u2014 many components (Input, Select, \u2026) have no `md`, and where both exist `md` is one step smaller than `default`. Check the size row in get_component.",
       "   Same row, same height \u2014 match by height, not name: 36px = Button/IconButton/Toggle/ToggleGroup/Segmented `md` + Input/Select `xs` \xB7 40px = `default` + Input/Select `sm` \xB7 48px = `lg` on both. Default sizes do not match (Button 40px, Input/Select 44px).",
       "2. Tokens for everything visual \u2014 search_tokens / get_token. Token NAMES are the API; values are user-configurable. Never hardcode a value.",
-      "3. About to write a raw value (hex, px, ms)? Call suggest_tokens \u2014 if no exact token exists it returns the user-confirmation prompt you MUST relay before bypassing tokens.",
+      "3. About to write a raw value (hex, px, ms)? Call suggest_tokens \u2014 the tokens hold every value a design needs. A value no token has: with a user to ask, relay the prompt it returns; with nobody to ask (autonomous agent), use the value, leave /* ds-ignore(rule-id): reason */ on that line and report it as a token candidate.",
       "4. Layout \u2014 get_layout_pattern (4/8/12 column grid, token gaps, items-center for icon/text rows).",
       "5. ALWAYS validate_code on the generated TSX before returning it; fix every error and re-validate. Guidance by topic: get_guidelines.",
       "",
       `## Allowed classes (whitelist): ${whitelist}.`,
-      "Everything else is forbidden \u2014 notably raw palette colors (semantic-first), dark: prefixes",
-      "(semantic tokens theme-switch automatically), arbitrary values except layout h-[]/w-[],",
-      "leading-* (typography tokens pair font-size with line-height), inline styles, and native",
-      "<button>/<input>/<table> where a 7onic component exists."
+      "This list is the whole vocabulary \u2014 the tokens hold every value a design needs: semantic colors in place of",
+      "raw palette colors (they theme-switch by themselves, so dark: is not needed), token classes in place of",
+      "arbitrary values (brackets are for layout h-[]/w-[]) and visual inline styles, text-* tokens that already",
+      "carry their line-height (no leading-*), and 7onic components in place of native <button>/<input>/<table>.",
+      "Sizes computed from data (a bar width, a waveform height) go in style: style={{ width: `${rate}%` }}."
     ].join("\n");
   } catch {
     return FALLBACK;
@@ -58064,7 +58103,8 @@ function createPrototypePrompt(brief, locale) {
     "   element). Icon/text rows always use items-center.",
     "4. Style ONLY with token classes (search_tokens). If the brief implies a raw value",
     "   (brand hex, specific px), call suggest_tokens and follow its guidance \u2014 ask the user",
-    "   before bypassing tokens, never bypass silently.",
+    "   when there is one; otherwise keep the value with a ds-ignore comment and list it as a",
+    "   token candidate.",
     "5. Run validate_code on the finished TSX. Fix every error, re-run until valid, and only",
     "   then return the code. Mention any warnings you intentionally kept.",
     "",
@@ -58091,7 +58131,7 @@ var TOOLS = [
   },
   {
     name: "suggest_tokens",
-    description: "REQUIRED before using any raw value (hex/rgb color, px/rem size, ms duration, opacity). Returns the nearest 7onic tokens; if no exact match, returns the user-confirmation prompt that MUST be asked before bypassing tokens.",
+    description: "REQUIRED before using any raw value (hex/rgb color, px/rem size, ms duration, opacity). Returns the nearest 7onic tokens; if no exact match, returns the prompt for a value that is not a token yet (ask the user, or mark it as a token candidate).",
     inputSchema: suggestTokensSchema,
     handler: suggestTokens
   },

@@ -1,6 +1,6 @@
 {
   "generatedFrom": "public/llms-full.txt",
-  "sourceHash": "bd9013b888ed934c2d1e3da7f6762ee1299828e91cebb2d2f08ae76f0474d28b",
+  "sourceHash": "90689afebd92d846da8266411c2f0452867e5143964f0801e0c29e26f0ec63fc",
   "count": 41,
   "components": [
     {
@@ -5909,12 +5909,14 @@
       "sizeSpec": [],
       "notes": [
         "**⚠️ chartConfig is REQUIRED.** It maps data keys to labels and colors.",
+        "**Series color:** each config key becomes a CSS variable `--color-<key>` inside the chart. Point every series at it — `fill=\"var(--color-<key>)\"` on ChartBar, `stroke=\"var(--color-<key>)\"` on ChartLine / ChartArea. A bar with no color renders black. For ChartPie, set the color per slice in the data: `{ name: 'Chrome', value: 275, fill: 'var(--color-chrome)' }`.",
         "**Chart Colors (CSS variables):**",
         "`--color-chart-1` (blue), `--color-chart-2` (pink), `--color-chart-3` (lavender), `--color-chart-4` (sky), `--color-chart-5` (rose)",
         "Each has light/dark theme variants.",
         "**ChartConfig format:**"
       ],
       "a11y": [
+        "**Series color:** each config key becomes a CSS variable `--color-<key>` inside the chart. Point every series at it — `fill=\"var(--color-<key>)\"` on ChartBar, `stroke=\"var(--color-<key>)\"` on ChartLine / ChartArea. A bar with no color renders black. For ChartPie, set the color per slice in the data: `{ name: 'Chrome', value: 275, fill: 'var(--color-chrome)' }`.",
         "**Chart Colors (CSS variables):**",
         "Each has light/dark theme variants."
       ],
@@ -5928,7 +5930,7 @@
         "/components/pie-chart"
       ],
       "examples": [
-        "import { Chart, ChartArea, ChartBar, ChartLegend, ChartLegendContent, ChartLine, ChartPie, ChartTooltip, ChartTooltipContent, ChartXAxis, ChartYAxis } from '@7onic-ui/react/chart'\n\nconst chartConfig = {\n  revenue: { label: 'Revenue', color: 'var(--color-chart-1)' },\n  profit: { label: 'Profit', color: 'var(--color-chart-2)' },\n}\n\n{/* Line Chart */}\n<Chart config={chartConfig} className=\"h-[300px]\">\n  <ChartXAxis dataKey=\"month\" />\n  <ChartYAxis />\n  <ChartTooltip content={<ChartTooltipContent />} />\n  <ChartLegend content={<ChartLegendContent />} />\n  <ChartLine dataKey=\"revenue\" type=\"monotone\" />\n  <ChartLine dataKey=\"profit\" type=\"monotone\" variant=\"dashed\" />\n</Chart>\n\n{/* Bar Chart */}\n<Chart config={chartConfig} className=\"h-[300px]\" hoverFade>\n  <ChartXAxis dataKey=\"month\" />\n  <ChartYAxis />\n  <ChartTooltip content={<ChartTooltipContent />} />\n  <ChartBar dataKey=\"revenue\" radius=\"md\" />\n  <ChartBar dataKey=\"profit\" radius=\"md\" />\n</Chart>\n\n{/* Area Chart */}\n<Chart config={chartConfig} className=\"h-[300px]\">\n  <ChartXAxis dataKey=\"month\" />\n  <ChartYAxis />\n  <ChartTooltip content={<ChartTooltipContent />} />\n  <ChartArea dataKey=\"revenue\" type=\"monotone\" variant=\"gradient\" />\n</Chart>\n\n{/* Pie Chart */}\n<Chart config={chartConfig} className=\"h-[300px]\">\n  <ChartTooltip content={<ChartTooltipContent />} />\n  <ChartPie data={data} dataKey=\"value\" nameKey=\"name\" variant=\"donut\" label=\"outside\" />\n</Chart>",
+        "import { Chart, ChartArea, ChartBar, ChartLegend, ChartLegendContent, ChartLine, ChartPie, ChartTooltip, ChartTooltipContent, ChartXAxis, ChartYAxis } from '@7onic-ui/react/chart'\n\nconst chartConfig = {\n  revenue: { label: 'Revenue', color: 'var(--color-chart-1)' },\n  profit: { label: 'Profit', color: 'var(--color-chart-2)' },\n}\n\n{/* Line Chart */}\n<Chart config={chartConfig} className=\"h-[300px]\">\n  <ChartXAxis dataKey=\"month\" />\n  <ChartYAxis />\n  <ChartTooltip content={<ChartTooltipContent />} />\n  <ChartLegend content={<ChartLegendContent />} />\n  <ChartLine dataKey=\"revenue\" stroke=\"var(--color-revenue)\" type=\"monotone\" />\n  <ChartLine dataKey=\"profit\" stroke=\"var(--color-profit)\" type=\"monotone\" variant=\"dashed\" />\n</Chart>\n\n{/* Bar Chart */}\n<Chart config={chartConfig} className=\"h-[300px]\" hoverFade>\n  <ChartXAxis dataKey=\"month\" />\n  <ChartYAxis />\n  <ChartTooltip content={<ChartTooltipContent />} />\n  <ChartBar dataKey=\"revenue\" fill=\"var(--color-revenue)\" radius=\"md\" />\n  <ChartBar dataKey=\"profit\" fill=\"var(--color-profit)\" radius=\"md\" />\n</Chart>\n\n{/* Area Chart */}\n<Chart config={chartConfig} className=\"h-[300px]\">\n  <ChartXAxis dataKey=\"month\" />\n  <ChartYAxis />\n  <ChartTooltip content={<ChartTooltipContent />} />\n  <ChartArea dataKey=\"revenue\" stroke=\"var(--color-revenue)\" type=\"monotone\" variant=\"gradient\" />\n</Chart>\n\n{/* Pie Chart */}\n<Chart config={chartConfig} className=\"h-[300px]\">\n  <ChartTooltip content={<ChartTooltipContent />} />\n  <ChartPie data={data} dataKey=\"value\" nameKey=\"name\" variant=\"donut\" label=\"outside\" />\n</Chart>",
         "type ChartConfig = {\n  [dataKey: string]: {\n    label?: ReactNode\n    icon?: ComponentType\n    color?: string              // CSS color or variable\n    // OR theme-specific:\n    theme?: { light: string, dark: string }\n  }\n}"
       ]
     },

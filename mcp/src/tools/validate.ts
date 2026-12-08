@@ -19,7 +19,7 @@ export function validateCodeTool(args: { code: string; locale?: Locale }) {
     ...result,
     note: result.valid
       ? 'Design and code stay in sync — tokens are the bridge between the Figma source and this code.'
-      : 'Fix the errors, then validate again. A line can be suppressed with a "ds-ignore" comment only when the user explicitly approved the custom value.',
+      : 'Fix the errors, then validate again. A value the design needs that no token has stays with a /* ds-ignore(rule-id): reason */ comment on that line — after the user agreed, or, with nobody to ask, reported as a token candidate.',
   }
 }
 
@@ -33,7 +33,7 @@ const TOPICS = [
 export const getGuidelinesSchema = {
   topic: z.enum(TOPICS).describe(
     'core-principle (what 7onic is for) / whitelist (allowed class groups) / ' +
-    'forbidden (anti-patterns) / custom-values (off-token protocol) / ' +
+    'forbidden (what to use instead) / custom-values (off-token protocol) / ' +
     'third-party (wrapping external components) / self-check (pre-return checklist) / ' +
     'workflow (how design and code stay in sync)',
   ),
@@ -84,7 +84,7 @@ export function getGuidelines(args: { topic: (typeof TOPICS)[number] }) {
           'Workflow: 1) find the component (list_components / get_component), 2) find tokens',
           '(search_tokens / suggest_tokens — never hardcode a raw value), 3) compose layout',
           '(get_layout_pattern), 4) validate_code before returning. If the user asks for a value',
-          'outside the tokens, follow the custom-values protocol: ask first, never bypass silently.',
+          'no token has, follow the custom-values protocol: ask when there is a user; otherwise use it with ds-ignore and report it as a token candidate.',
         ].join(' '),
       }
   }

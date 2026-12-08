@@ -231,7 +231,7 @@ function parseRules(llmsFull) {
     }
   }
   if (current) whitelist.push({ ...current, body: current.body.join("\n").trim() });
-  const forbiddenBody = find("\u274C Forbidden Patterns")?.body ?? [];
+  const forbiddenBody = find("Use Instead")?.body ?? [];
   const forbiddenPatterns = [];
   let inFence = false;
   let group = null;
@@ -264,7 +264,7 @@ function parseRules(llmsFull) {
     "Core Principle",
     "Whitelist \u2014 ONLY These Are Allowed",
     "Decision Tree \u2014 For Every UI Element",
-    "\u274C Forbidden Patterns",
+    "Use Instead",
     "When User Requests Custom Values",
     "Third-Party Libraries",
     "Token Customization Is the User's Responsibility",

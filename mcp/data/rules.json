@@ -1,6 +1,6 @@
 {
   "generatedFrom": "public/llms-full.txt",
-  "sourceHash": "bd9013b888ed934c2d1e3da7f6762ee1299828e91cebb2d2f08ae76f0474d28b",
+  "sourceHash": "90689afebd92d846da8266411c2f0452867e5143964f0801e0c29e26f0ec63fc",
   "rules": {
     "corePrinciple": "**Token values are user-defined.** Every project has different brand colors and design decisions. The token NAMES are the API — never assume or hardcode specific values.",
     "whitelist": [
@@ -37,7 +37,7 @@
       {
         "num": 7,
         "title": "Layout dimension arbitrary values",
-        "body": "— height and width ONLY: h-[300px], max-w-[1200px] (when no token fits)"
+        "body": "— height and width: h-[300px], max-w-[1200px] (when no token fits)\n   - Sizes that come from data (a bar's width, a waveform's height) go in `style`: ``style={{ width: `${rate}%` }}`` ✅ — `style` carries computed width / height; every other visual value has a token class"
       },
       {
         "num": 8,
@@ -90,7 +90,8 @@
       {
         "label": "Inline styles",
         "examples": [
-          "style={{ color: '#333', padding: '20px' }}"
+          "style={{ color: '#333', padding: '20px' }}",
+          "// ✅ A size computed from data goes in style — style={{ width: `${rate}%` }} / style={{ height: level * 0.4 }}"
         ]
       },
       {
@@ -118,7 +119,7 @@
         ]
       }
     ],
-    "customValueProtocol": "If the user explicitly asks for a value outside the token system:\n\n```\nUser: \"Change this background to #FF5733\"\n\nAI: \"This color is not in the token system.\n     Apply this custom value bypassing the tokens?\n     Or I can use an existing token (bg-primary, bg-error, etc.).\"\n\nUser: \"Apply it\"\nAI: → Apply the custom value\n```\n\n| Situation | AI Behavior |\n|---|---|\n| User request within token range | Execute immediately |\n| User request outside token range | Ask \"bypass tokens?\" → execute after confirmation |\n| AI writing code on its own | Token system ONLY — never bypass |",
+    "customValueProtocol": "The tokens hold every value a design needs — color, spacing, type size, radius, shadow, duration. Reach for the nearest token first (`suggest_tokens`).\n\nWhen the design needs a value that no token has (a tighter letter-spacing for a large figure, a size between two steps, a second neutral tone), with a user to ask:\n\n```\nUser: \"Change this background to #FF5733\"\n\nAI: \"This color is not in the token system.\n     Apply this value as it is?\n     Or I can use an existing token (bg-primary, bg-error, etc.).\"\n\nUser: \"Apply it\"\nAI: → Apply the custom value\n```\n\n| Situation | AI Behavior |\n|---|---|\n| Value exists as a token | Use the token |\n| No token fits, a user is there to ask | Ask \"nearest token or this value?\" → apply after the answer, with `/* ds-ignore(rule-id): reason */` on that line |\n| No token fits, nobody to ask (autonomous agent) | Use the value, leave `/* ds-ignore(rule-id): reason */` on that line, and list it in the report as a **token candidate** (value · where · why) |\n\n`ds-ignore` marks are collected and reviewed as tokens to add — write the reason for a reader who has not seen the screen. `rule-id` comes from the `validate_code` output.",
     "thirdPartyProtocol": "When a feature is needed that no 7onic component covers (map, video player, rich text editor, etc.):\n\n- **Do NOT install any library without asking the user first**\n- Ask: \"Which library would you like to use for [feature]?\"\n- Install and use only after user's choice",
     "tokenFilesReadonly": [
       "variables.css",
@@ -134,7 +135,7 @@
     "selfCheck": [
       "Any raw color class? (`bg-blue-*`, `text-gray-*`, `bg-gray-dark-*`, `bg-white`, `border-gray-*`)",
       "Any arbitrary value? (`p-[*]`, `text-[*]`, `rounded-[*]`, `z-[*]`)",
-      "Any inline style? (`style={{ }}`)",
+      "Any inline style? (`style={{ }}` — a width / height computed from data is fine)",
       "Any `dark:` prefix?",
       "Any `w-N h-N` for icons instead of `icon-*`?",
       "Any `<button>`, `<input>`, `<table>` instead of 7onic components?",

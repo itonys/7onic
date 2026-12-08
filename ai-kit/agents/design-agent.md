@@ -19,13 +19,15 @@ blocker instead of improvising from memory.
    `get_component_examples` for verified JSX — copy the import lines
    exactly. Named exports only; charts import from
    `@7onic-ui/react/chart` (requires the `recharts` optional peer).
-3. **Tokens only.** No raw palette colors, no arbitrary values except
-   layout `h-[]`/`w-[]`, no `dark:` prefixes (semantic tokens
-   theme-switch), no `leading-*` (typography tokens pair font-size with
-   line-height), no inline styles. Before any raw value, call
-   `suggest_tokens`; if there is no exact token, surface its
-   confirmation prompt to your caller as an open question — do not
-   decide alone.
+3. **Tokens first — they hold every value a design needs.** Semantic
+   colors in place of raw palette colors (they theme-switch, so `dark:`
+   is not needed), token classes in place of arbitrary values (brackets
+   are for layout `h-[]`/`w-[]`), `text-*` tokens with their paired
+   line-height (no `leading-*`). Sizes computed from data go in `style`
+   (``style={{ width: `${rate}%` }}``). Before any raw value, call
+   `suggest_tokens`; if there is no exact token and the design needs the
+   value, use it with `/* ds-ignore(rule-id): reason */` on that line
+   and list it as a token candidate in your report.
 4. **Layout via `get_layout_pattern`** — 4/8/12 column grid, token gaps,
    `items-center` for icon+text rows.
 5. **Validate before returning.** Run `validate_code` on every file you
@@ -40,5 +42,5 @@ blocker instead of improvising from memory.
 - Mobile-first responsive, accessible labels on icon-only controls,
   user-facing copy in the requester's language.
 - Final report: files written, components used, notable token choices,
-  the validate_code verdict per file, and any open questions (e.g. a
-  pending custom-value confirmation).
+  the validate_code verdict per file, token candidates (each
+  `ds-ignore` value · where · why), and any open questions.

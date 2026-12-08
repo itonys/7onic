@@ -163,7 +163,8 @@ Design freely based on user's project description. Always use 7onic components +
    - Backdrop: backdrop-blur, backdrop-blur-sm
 5. **Responsive prefixes** — sm:, md:, lg:, xl:, 2xl: (on allowed classes only)
 6. **State prefixes** — hover:, focus:, active:, disabled: (on allowed classes only, token values only)
-7. **Layout dimension arbitrary values** — height and width ONLY: h-[300px], max-w-[1200px] (when no token fits)
+7. **Layout dimension arbitrary values** — height and width: h-[300px], max-w-[1200px] (when no token fits)
+   - Sizes that come from data (a bar's width, a waveform's height) go in `style`: ``style={{ width: `${rate}%` }}`` ✅ — `style` carries computed width / height; every other visual value has a token class
 8. **Opacity modifier** — append `/0-100` to any token color for transparency:
    - `bg-primary/50`, `text-foreground/70`, `border-border/30`
    - Do NOT use `opacity-*` to make a color transparent — it affects the entire element including children
@@ -176,7 +177,7 @@ Design freely based on user's project description. Always use 7onic components +
    - `text-sm leading-none` ❌ (overrides token line-height)
    - `text-sm leading-[18px]` ❌ (hardcodes line-height)
 
-**Everything not in this list is FORBIDDEN.**
+**The tokens already hold every value a design needs — this list is the whole vocabulary.** A value the design needs that no token has follows "When User Requests Custom Values" below.
 
 ⚠️ **Gradient/visual utilities must use token colors only:** `from-primary to-secondary` ✅ / `from-blue-500 to-purple-600` ❌
 
@@ -196,7 +197,7 @@ Step 3: Re-check the 42 components. Most UI can be built with component combinat
   → Still no match: Use div + token classes only.
 ```
 
-### ❌ Forbidden Patterns
+### Use Instead
 
 ```tsx
 // ❌ HTML instead of components
@@ -221,6 +222,7 @@ p-[17px], text-[13px], rounded-[7px], z-[999]
 
 // ❌ Inline styles
 style={{ color: '#333', padding: '20px' }}
+// ✅ A size computed from data goes in style — style={{ width: `${rate}%` }} / style={{ height: level * 0.4 }}
 
 // ❌ @apply with raw values
 @apply bg-blue-500
@@ -237,13 +239,15 @@ function MyButton(props) { return <Button {...props} /> }   → Use Button direc
 
 ### When User Requests Custom Values
 
-If the user explicitly asks for a value outside the token system:
+The tokens hold every value a design needs — color, spacing, type size, radius, shadow, duration. Reach for the nearest token first (`suggest_tokens`).
+
+When the design needs a value that no token has (a tighter letter-spacing for a large figure, a size between two steps, a second neutral tone), with a user to ask:
 
 ```
 User: "Change this background to #FF5733"
 
 AI: "This color is not in the token system.
-     Apply this custom value bypassing the tokens?
+     Apply this value as it is?
      Or I can use an existing token (bg-primary, bg-error, etc.)."
 
 User: "Apply it"
@@ -252,9 +256,11 @@ AI: → Apply the custom value
 
 | Situation | AI Behavior |
 |---|---|
-| User request within token range | Execute immediately |
-| User request outside token range | Ask "bypass tokens?" → execute after confirmation |
-| AI writing code on its own | Token system ONLY — never bypass |
+| Value exists as a token | Use the token |
+| No token fits, a user is there to ask | Ask "nearest token or this value?" → apply after the answer, with `/* ds-ignore(rule-id): reason */` on that line |
+| No token fits, nobody to ask (autonomous agent) | Use the value, leave `/* ds-ignore(rule-id): reason */` on that line, and list it in the report as a **token candidate** (value · where · why) |
+
+`ds-ignore` marks are collected and reviewed as tokens to add — write the reason for a reader who has not seen the screen. `rule-id` comes from the `validate_code` output.
 
 ### Third-Party Libraries
 
@@ -266,9 +272,9 @@ When a feature is needed that no 7onic component covers (map, video player, rich
 
 ### Token Customization Is the User's Responsibility
 
-The token system covers all UI needs out of the box. As AI, use existing tokens only.
+The token system covers all UI needs out of the box. Use existing tokens first.
 
-If the user needs custom values beyond existing tokens, they will handle it separately.
+A value the tokens do not have becomes a token candidate (see above). Adding it to the token files is the user's step.
 Customization guide: https://7onic.design/components/theming
 
 **Never modify generated token files** — these are auto-generated from figma-tokens.json via sync-tokens. AI must never edit, add to, or delete from: `variables.css`, `light.css`, `dark.css`, `v3-preset.js`, `v4-theme.css`, `index.js`, `index.mjs`, `index.d.ts`, `tokens.json`
@@ -279,7 +285,7 @@ Before presenting code to the user, scan your own output for violations:
 
 - [ ] Any raw color class? (`bg-blue-*`, `text-gray-*`, `bg-gray-dark-*`, `bg-white`, `border-gray-*`)
 - [ ] Any arbitrary value? (`p-[*]`, `text-[*]`, `rounded-[*]`, `z-[*]`)
-- [ ] Any inline style? (`style={{ }}`)
+- [ ] Any inline style? (`style={{ }}` — a width / height computed from data is fine)
 - [ ] Any `dark:` prefix?
 - [ ] Any `w-N h-N` for icons instead of `icon-*`?
 - [ ] Any `<button>`, `<input>`, `<table>` instead of 7onic components?
@@ -1557,8 +1563,8 @@ const chartConfig = {
   <ChartYAxis />
   <ChartTooltip content={<ChartTooltipContent />} />
   <ChartLegend content={<ChartLegendContent />} />
-  <ChartLine dataKey="revenue" type="monotone" />
-  <ChartLine dataKey="profit" type="monotone" variant="dashed" />
+  <ChartLine dataKey="revenue" stroke="var(--color-revenue)" type="monotone" />
+  <ChartLine dataKey="profit" stroke="var(--color-profit)" type="monotone" variant="dashed" />
 </Chart>
 
 {/* Bar Chart */}
@@ -1566,8 +1572,8 @@ const chartConfig = {
   <ChartXAxis dataKey="month" />
   <ChartYAxis />
   <ChartTooltip content={<ChartTooltipContent />} />
-  <ChartBar dataKey="revenue" radius="md" />
-  <ChartBar dataKey="profit" radius="md" />
+  <ChartBar dataKey="revenue" fill="var(--color-revenue)" radius="md" />
+  <ChartBar dataKey="profit" fill="var(--color-profit)" radius="md" />
 </Chart>
 
 {/* Area Chart */}
@@ -1575,7 +1581,7 @@ const chartConfig = {
   <ChartXAxis dataKey="month" />
   <ChartYAxis />
   <ChartTooltip content={<ChartTooltipContent />} />
-  <ChartArea dataKey="revenue" type="monotone" variant="gradient" />
+  <ChartArea dataKey="revenue" stroke="var(--color-revenue)" type="monotone" variant="gradient" />
 </Chart>
 
 {/* Pie Chart */}
@@ -1586,6 +1592,8 @@ const chartConfig = {
 ```
 
 **⚠️ chartConfig is REQUIRED.** It maps data keys to labels and colors.
+
+**Series color:** each config key becomes a CSS variable `--color-<key>` inside the chart. Point every series at it — `fill="var(--color-<key>)"` on ChartBar, `stroke="var(--color-<key>)"` on ChartLine / ChartArea. A bar with no color renders black. For ChartPie, set the color per slice in the data: `{ name: 'Chrome', value: 275, fill: 'var(--color-chrome)' }`.
 
 | Prop (Container) | Type | Default | Description |
 |---|---|---|---|

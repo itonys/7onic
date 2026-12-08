@@ -56,7 +56,7 @@ Docs: https://7onic.design/components/mcp
 ```bash
 npm run build-data        # regenerate data/ from ../public/llms-full.txt
 npm run verify-drift      # 4-way: llms ↔ src exports ↔ CVA/unions ↔ CLI registry (+ sourceHash freshness)
-npm run verify-validate   # 14 forbidden-pattern fixtures + all llms examples sweep (0 errors required)
+npm run verify-validate   # rule fixtures + boundary checks + all llms examples sweep (0 errors required)
 npm run e2e               # 5 stdio scenarios (form/dashboard/settings/table/notifications), 100% detection required
 ```
 

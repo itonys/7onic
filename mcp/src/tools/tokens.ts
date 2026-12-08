@@ -17,9 +17,9 @@ export const LOCALES = ['en', 'ja', 'ko'] as const
 export type Locale = (typeof LOCALES)[number]
 
 const CUSTOM_VALUE_PROMPT: Record<Locale, string> = {
-  en: 'This value is NOT in the token system. Ask the user: "This is outside the design tokens. Apply the custom value bypassing tokens, or use a close token ({suggestions})?" Never bypass tokens on your own.',
-  ja: 'この値はトークンに存在しません。ユーザーに確認してください:「この値はデザイントークン外です。トークンを迂回してカスタム値を適用しますか? それとも近いトークン({suggestions})を使いますか?」AI自身の判断でトークン外の値を使わないこと。',
-  ko: '이 값은 토큰 시스템에 없습니다. 유저에게 확인하세요: "이 값은 디자인 토큰 밖입니다. 토큰을 우회해 커스텀 값을 적용할까요, 아니면 가까운 토큰({suggestions})을 쓸까요?" AI 임의로 토큰을 우회하지 마세요.',
+  en: 'This value is not a token yet. With a user to ask, ask: "This value is not in the design tokens. Use a close token ({suggestions}), or apply this value?" With nobody to ask (autonomous agent) and the design needs it: use the value, leave /* ds-ignore(rule-id): reason */ on that line, and report it as a token candidate.',
+  ja: 'この値はまだトークンにありません。確認できるユーザーがいれば確認してください:「この値はデザイントークンにありません。近いトークン({suggestions})を使いますか? それともこの値を適用しますか?」確認できる相手がいない場合(自動実行のエージェント)でデザインに必要なら、その値を使って該当行に /* ds-ignore(rule-id): 理由 */ を残し、「トークン追加候補」として報告してください。',
+  ko: '이 값은 아직 토큰에 없습니다. 물을 사용자가 있으면 확인하세요: "이 값은 디자인 토큰에 없습니다. 가까운 토큰({suggestions})을 쓸까요, 이 값을 적용할까요?" 물을 사람이 없고 (자동 실행 에이전트) 디자인에 필요하면 값을 쓰고 그 줄에 /* ds-ignore(rule-id): 이유 */ 를 남긴 뒤 "토큰 추가 후보" 로 보고하세요.',
 }
 
 function publicEntry(e: TokenEntry) {
@@ -190,7 +190,7 @@ export function suggestTokens(args: { value: string; property?: string; locale?:
     matches: ranked.map((r) => ({ ...publicEntry(r.entry), difference: r.diff })),
     guidance: exact
       ? `Exact token match — use ${ranked[0].entry.classes[0] ?? ranked[0].entry.name} instead of the arbitrary value.`
-      : 'No exact token. Arbitrary values are forbidden except layout h-[]/w-[] — confirm with the user before bypassing tokens.',
+      : 'No exact token — the closest ones are listed. If the design needs this exact value, follow userPrompt (ask the user, or with nobody to ask use it with a ds-ignore comment and report it as a token candidate).',
     ...(exact ? {} : { userPrompt: prompt(names) }),
   }
 }

@@ -366,7 +366,7 @@ export function parseRules(llmsFull: string): RulesData {
   if (current) whitelist.push({ ...current, body: current.body.join('\n').trim() })
 
   // Forbidden patterns: `// ❌ label` comment groups inside the tsx fence.
-  const forbiddenBody = find('❌ Forbidden Patterns')?.body ?? []
+  const forbiddenBody = find('Use Instead')?.body ?? []
   const forbiddenPatterns: Array<{ label: string; examples: string[] }> = []
   let inFence = false
   let group: { label: string; examples: string[] } | null = null
@@ -413,7 +413,7 @@ export function parseRules(llmsFull: string): RulesData {
     'Core Principle',
     'Whitelist — ONLY These Are Allowed',
     'Decision Tree — For Every UI Element',
-    '❌ Forbidden Patterns',
+    'Use Instead',
     'When User Requests Custom Values',
     'Third-Party Libraries',
     "Token Customization Is the User's Responsibility",
