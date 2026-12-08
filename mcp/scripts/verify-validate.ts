@@ -65,6 +65,12 @@ export const A = () => <Button className="bg-primary-hover rounded-full">Go</But
     code: `import { Button } from '@7onic-ui/react'
 function MyButton(props: any) { return <Button {...props} /> }`,
   },
+  {
+    group: 'Prop value outside the documented list',
+    rule: 'invalid-prop-value',
+    code: `import { Select } from '@7onic-ui/react'
+export const A = () => <Select size="md" />`,
+  },
   // Self-check extras beyond the 10 groups.
   {
     group: 'SC#9 divide without token color',
@@ -93,6 +99,27 @@ for (const f of FIXTURES) {
   const r = validateCode(f.code)
   const hit = r.violations.some((v) => v.rule === f.rule)
   check(f.group, hit, `expected rule "${f.rule}", got [${r.violations.map((v) => v.rule).join(', ') || 'none'}]`)
+}
+
+// invalid-prop-value boundaries: what it must and must not report.
+console.log('=== (a2) prop value boundaries ===')
+{
+  const count = (code: string) =>
+    validateCode(code).violations.filter((v) => v.rule === 'invalid-prop-value').length
+  check('documented values pass',
+    count(`export const A = () => <><Button size="icon" /><Input size="xs" /><DropdownMenuContent size="md" /></>`) === 0, 'reported a documented value')
+  check('sub-component target resolves',
+    count(`export const A = () => <ModalContent size="huge" />`) === 1, 'ModalContent size not checked')
+  check('ternary literal branches are checked',
+    count(`export const A = ({ a }: { a: boolean }) => <Select size={a ? 'md' : 'lg'} />`) === 1, 'expected exactly the md branch')
+  check('non-literal values are skipped',
+    count(`export const A = ({ s }: { s: any }) => <Select size={s} />`) === 0, 'reported a variable')
+  check('same name from another package is skipped',
+    count(`import { Button } from 'other-ui'\nexport const A = () => <Button size="medium" />`) === 0, 'reported a foreign component')
+  check('local copy (alias import) is checked',
+    count(`import { Button } from '@/components/ui/button'\nexport const A = () => <Button size="medium" />`) === 1, 'local copy not checked')
+  const fix = validateCode(`export const A = () => <Select size="md" />`).violations[0]?.fix ?? ''
+  check('fix lists the documented values', /xs \| sm \| default/.test(fix), fix)
 }
 
 // ds-ignore suppression + locale smoke.

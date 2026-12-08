@@ -17,6 +17,7 @@ This project follows [Semantic Versioning](https://semver.org/) and uses synchro
 
 #### Added
 
+- **MCP `validate_code` reports prop values that are not documented.** A new error rule, `invalid-prop-value`, flags a string value outside the documented list for that prop — for example `<Select size="md">` (Select has no `md`). The fix text lists the documented values with the prop description. Only string literals and the string branches of a ternary are checked; a component of the same name imported from another package is skipped. 15 rules in total. Claude Code plugin 0.2.16.
 - **`llms.txt` lists the Button `icon` size.** `size="icon"` (40×40px square for an icon-only button) was already in the component and on the docs site; the llms props table and the icon sizing note now include it.
 - **`llms.txt` and the MCP server instructions explain size names.** Size names are per component: most components have no `md` (their standard size is `default`), Button-family components have both with `md` one step smaller, and a few overlay contents have no `default`. A new note lists the pairs that share a height in one row — 36px = Button / IconButton / Toggle / ToggleGroup / Segmented `md` with Input / Select `xs`, 40px = `default` with Input / Select `sm`, 48px = `lg` on both — because the default sizes do not match (Button 40px, Input / Select 44px). TabsList is left out of the pairs: its `size` sets the height of each tab, and the `pill` variant adds padding around the tabs. Claude Code plugin 0.2.15.
 

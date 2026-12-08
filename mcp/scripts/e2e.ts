@@ -267,7 +267,8 @@ async function main() {
     console.log(`\n=== scenario: ${s.name} ===`)
 
     const found = await call('list_components', { query: s.discoverQuery })
-    const names = found.components.map((c: any) => c.name)
+    // list_components returns one line per component: "Name [(annotation)] — Category …".
+    const names = found.components.map((line: string) => line.split(/[ (]/)[0])
     const hit = s.expectComponents.filter((e) => names.includes(e))
     check(`discover "${s.discoverQuery}" → ${hit.join(',') || 'none'}`, hit.length > 0,
       `expected one of [${s.expectComponents}], got [${names.slice(0, 6)}]`)

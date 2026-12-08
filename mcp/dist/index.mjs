@@ -57111,6 +57111,7 @@ var RULE_SEVERITY = {
   "html-element": "error",
   "radix-import": "error",
   "apply-raw": "error",
+  "invalid-prop-value": "error",
   "visual-override": "warning",
   "icon-size": "warning",
   "divide-no-color": "warning",
@@ -57242,6 +57243,20 @@ var RULE_MESSAGES = {
     ko: {
       message: '\uC6D0\uC2DC \uAC12 \uD3EC\uD568 @apply: "{found}".',
       fix: "@apply \uC5D0\uB294 \uD1A0\uD070 \uD074\uB798\uC2A4\uB97C \uC4F0\uAC70\uB098, JSX \uC5D0 \uD1A0\uD070 \uD074\uB798\uC2A4\uB97C \uC9C1\uC811 \uC801\uC6A9\uD558\uC138\uC694."
+    }
+  },
+  "invalid-prop-value": {
+    en: {
+      message: "{found} \u2014 this value is not documented for the prop.",
+      fix: "Use one of the documented values: {suggestion}. Size and variant names differ per component \u2014 check get_component."
+    },
+    ja: {
+      message: "{found} \u2014 \u3053\u306E\u5024\u306F\u8A72\u5F53 Prop \u306E\u30C9\u30AD\u30E5\u30E1\u30F3\u30C8\u306B\u3042\u308A\u307E\u305B\u3093\u3002",
+      fix: "\u30C9\u30AD\u30E5\u30E1\u30F3\u30C8\u306B\u3042\u308B\u5024\u3092\u4F7F\u3063\u3066\u304F\u3060\u3055\u3044: {suggestion}\u3002\u30B5\u30A4\u30BA\u3084\u30D0\u30EA\u30A2\u30F3\u30C8\u306E\u540D\u524D\u306F\u30B3\u30F3\u30DD\u30FC\u30CD\u30F3\u30C8\u3054\u3068\u306B\u7570\u306A\u308A\u307E\u3059 \u2014 get_component \u3067\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+    },
+    ko: {
+      message: "{found} \u2014 \uC774 \uAC12\uC740 \uD574\uB2F9 Prop \uBB38\uC11C\uC5D0 \uC5C6\uC2B5\uB2C8\uB2E4.",
+      fix: "\uBB38\uC11C\uC5D0 \uC788\uB294 \uAC12\uC744 \uC0AC\uC6A9\uD558\uC138\uC694: {suggestion}. \uD06C\uAE30 \xB7 variant \uC774\uB984\uC740 \uCEF4\uD3EC\uB10C\uD2B8\uB9C8\uB2E4 \uB2E4\uB985\uB2C8\uB2E4 \u2014 get_component \uB85C \uD655\uC778\uD558\uC138\uC694."
     }
   },
   "visual-override": {
@@ -57607,6 +57622,41 @@ function isPassthroughWrapper(fnNode, componentNames) {
   if ((body.children ?? []).some((c2) => c2.type !== "JSXText" || c2.value.trim() !== "")) return null;
   return name;
 }
+function buildPropValues(components) {
+  const map2 = /* @__PURE__ */ new Map();
+  for (const c2 of components) {
+    const symbols = /* @__PURE__ */ new Set([c2.name, ...c2.subComponents, ...c2.symbols]);
+    for (const p4 of c2.props) {
+      if (!p4.enumValues || p4.enumValues.length === 0) continue;
+      const t = p4.target;
+      const element = !t || t === "Root" ? c2.name : symbols.has(t) ? t : t.includes(".") ? t.replace(/\./g, "") : c2.name + t;
+      if (!symbols.has(element)) continue;
+      map2.set(`${element}|${p4.name}`, { values: p4.enumValues, description: p4.description });
+    }
+  }
+  return map2;
+}
+function collectLiteralValues(node2, out) {
+  if (!node2 || typeof node2 !== "object") return;
+  switch (node2.type) {
+    case "StringLiteral":
+      out.push(node2.value);
+      return;
+    case "JSXExpressionContainer":
+      return collectLiteralValues(node2.expression, out);
+    case "ParenthesizedExpression":
+      return collectLiteralValues(node2.expression, out);
+    case "ConditionalExpression":
+      collectLiteralValues(node2.consequent, out);
+      collectLiteralValues(node2.alternate, out);
+      return;
+    default:
+      return;
+  }
+}
+function isPackageSpecifier(source) {
+  return !/^(\.|\/|@\/|~|#)/.test(source);
+}
 function validateCode(code, opts = {}) {
   const locale = opts.locale ?? "en";
   const data = loadDesignData();
@@ -57629,6 +57679,8 @@ function validateCode(code, opts = {}) {
     componentNames,
     colorNames: new Set(Object.keys(data.colorScale)),
     iconClasses: Object.keys(data.tokens.iconSize ?? {}).map((k4) => `icon-${k4}`),
+    propValues: buildPropValues(artifact.components),
+    foreignNames: /* @__PURE__ */ new Set(),
     locale,
     violations: [],
     ignoredLines,
@@ -57680,6 +57732,13 @@ function validateCode(code, opts = {}) {
       summary: "parse error"
     };
   }
+  const dsScopes = new Set(artifact.components.map((c2) => c2.importPath.split("/")[0]));
+  for (const stmt of ast.program.body) {
+    if (stmt.type !== "ImportDeclaration") continue;
+    const source = stmt.source.value;
+    if (!isPackageSpecifier(source) || dsScopes.has(source.split("/")[0])) continue;
+    for (const spec of stmt.specifiers) ctx.foreignNames.add(spec.local.name);
+  }
   walk(ast.program, (node2) => {
     if (node2.type === "ImportDeclaration" && typeof node2.source?.value === "string") {
       if (node2.source.value.startsWith("@radix-ui/")) {
@@ -57701,6 +57760,22 @@ function validateCode(code, opts = {}) {
         const attrName = attr.name?.name;
         if (attrName === "style" && attr.value?.type === "JSXExpressionContainer" && attr.value.expression?.type === "ObjectExpression" && attr.value.expression.properties.length > 0) {
           report(ctx, "inline-style", attr.loc?.start.line ?? line, "style={{...}}");
+        }
+        const documented = name && typeof attrName === "string" && !ctx.foreignNames.has(name) ? ctx.propValues.get(`${name}|${attrName}`) : void 0;
+        if (documented) {
+          const literals = [];
+          collectLiteralValues(attr.value, literals);
+          for (const value of literals) {
+            if (documented.values.includes(value)) continue;
+            const allowed = documented.values.join(" | ");
+            report(
+              ctx,
+              "invalid-prop-value",
+              attr.loc?.start.line ?? line,
+              `<${name} ${attrName}="${value}">`,
+              documented.description ? `${allowed} \u2014 ${documented.description}` : allowed
+            );
+          }
         }
         if (attrName === "className" || attrName === "class") {
           const strings = [];

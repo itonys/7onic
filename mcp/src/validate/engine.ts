@@ -6,7 +6,7 @@
 // violations on that line and the next.
 import { parse } from '@babel/parser'
 import { loadDesignData } from '../data/loader.js'
-import { loadComponents } from '../data/artifacts.js'
+import { loadComponents, type ComponentRecord } from '../data/artifacts.js'
 import type { Locale } from '../tools/tokens.js'
 import { RULE_SEVERITY, formatMessage, type RuleId, type Severity } from './messages.js'
 
@@ -111,6 +111,10 @@ interface Ctx {
   componentNames: Set<string>
   colorNames: Set<string>
   iconClasses: string[]
+  /** `Element|prop` -> documented values (+ the prop description for the fix text). */
+  propValues: Map<string, { values: string[]; description: string }>
+  /** Local names imported from a package outside the design system. */
+  foreignNames: Set<string>
   locale: Locale
   violations: Violation[]
   ignoredLines: Set<number>
@@ -283,6 +287,57 @@ function isPassthroughWrapper(fnNode: any, componentNames: Set<string>): string 
   return name
 }
 
+// --- prop value rule -----------------------------------------------------------
+
+/**
+ * Build the `Element|prop` -> documented values map from the component records.
+ * A props table target is a part label ("Root", "Content", "ChatInput.Submit"),
+ * so it is resolved to the exported JSX name first; anything that does not
+ * resolve to a documented symbol is left out (never guessed).
+ */
+function buildPropValues(components: ComponentRecord[]): Ctx['propValues'] {
+  const map: Ctx['propValues'] = new Map()
+  for (const c of components) {
+    const symbols = new Set([c.name, ...c.subComponents, ...c.symbols])
+    for (const p of c.props) {
+      if (!p.enumValues || p.enumValues.length === 0) continue
+      const t = p.target
+      const element = !t || t === 'Root' ? c.name
+        : symbols.has(t) ? t
+        : t.includes('.') ? t.replace(/\./g, '')
+        : c.name + t
+      if (!symbols.has(element)) continue
+      map.set(`${element}|${p.name}`, { values: p.enumValues, description: p.description })
+    }
+  }
+  return map
+}
+
+/** String literals a prop can evaluate to: "x", {'x'} and ternary branches. */
+function collectLiteralValues(node: any, out: string[]) {
+  if (!node || typeof node !== 'object') return
+  switch (node.type) {
+    case 'StringLiteral':
+      out.push(node.value)
+      return
+    case 'JSXExpressionContainer':
+      return collectLiteralValues(node.expression, out)
+    case 'ParenthesizedExpression':
+      return collectLiteralValues(node.expression, out)
+    case 'ConditionalExpression':
+      collectLiteralValues(node.consequent, out)
+      collectLiteralValues(node.alternate, out)
+      return
+    default: // variables, calls, template literals: not statically known
+      return
+  }
+}
+
+/** A bare package specifier (not a relative path or a project alias). */
+function isPackageSpecifier(source: string): boolean {
+  return !/^(\.|\/|@\/|~|#)/.test(source)
+}
+
 // --- entry -------------------------------------------------------------------
 
 export function validateCode(code: string, opts: { locale?: Locale } = {}): ValidateResult {
@@ -309,6 +364,8 @@ export function validateCode(code: string, opts: { locale?: Locale } = {}): Vali
     componentNames,
     colorNames: new Set(Object.keys(data.colorScale)),
     iconClasses: Object.keys(data.tokens.iconSize ?? {}).map((k) => `icon-${k}`),
+    propValues: buildPropValues(artifact.components),
+    foreignNames: new Set(),
     locale,
     violations: [],
     ignoredLines,
@@ -361,6 +418,17 @@ export function validateCode(code: string, opts: { locale?: Locale } = {}): Vali
     }
   }
 
+  // Names imported from another package are not design-system components even
+  // when they share a name (<Button> from a different library) — the prop
+  // value rule skips them. Relative paths and aliases are local copies.
+  const dsScopes = new Set(artifact.components.map((c) => c.importPath.split('/')[0]))
+  for (const stmt of ast.program.body) {
+    if (stmt.type !== 'ImportDeclaration') continue
+    const source = stmt.source.value
+    if (!isPackageSpecifier(source) || dsScopes.has(source.split('/')[0])) continue
+    for (const spec of stmt.specifiers) ctx.foreignNames.add(spec.local.name)
+  }
+
   walk(ast.program, (node) => {
     if (node.type === 'ImportDeclaration' && typeof node.source?.value === 'string') {
       if (node.source.value.startsWith('@radix-ui/')) {
@@ -386,6 +454,20 @@ export function validateCode(code: string, opts: { locale?: Locale } = {}): Vali
             attr.value.expression?.type === 'ObjectExpression' &&
             attr.value.expression.properties.length > 0) {
           report(ctx, 'inline-style', attr.loc?.start.line ?? line, 'style={{...}}')
+        }
+        const documented = name && typeof attrName === 'string' && !ctx.foreignNames.has(name)
+          ? ctx.propValues.get(`${name}|${attrName}`)
+          : undefined
+        if (documented) {
+          const literals: string[] = []
+          collectLiteralValues(attr.value, literals)
+          for (const value of literals) {
+            if (documented.values.includes(value)) continue
+            const allowed = documented.values.join(' | ')
+            report(ctx, 'invalid-prop-value', attr.loc?.start.line ?? line,
+              `<${name} ${attrName}="${value}">`,
+              documented.description ? `${allowed} — ${documented.description}` : allowed)
+          }
         }
         if (attrName === 'className' || attrName === 'class') {
           const strings: Array<{ text: string; line: number }> = []

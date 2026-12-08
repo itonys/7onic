@@ -223,7 +223,7 @@ async function main() {
     console.log(`
 === scenario: ${s.name} ===`);
     const found = await call("list_components", { query: s.discoverQuery });
-    const names = found.components.map((c) => c.name);
+    const names = found.components.map((line) => line.split(/[ (]/)[0]);
     const hit = s.expectComponents.filter((e) => names.includes(e));
     check(
       `discover "${s.discoverQuery}" \u2192 ${hit.join(",") || "none"}`,

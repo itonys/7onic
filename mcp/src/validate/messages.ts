@@ -15,6 +15,7 @@ export type RuleId =
   | 'html-element'
   | 'radix-import'
   | 'apply-raw'
+  | 'invalid-prop-value'
   | 'visual-override'
   | 'icon-size'
   | 'divide-no-color'
@@ -31,6 +32,7 @@ export const RULE_SEVERITY: Record<RuleId, Severity> = {
   'html-element': 'error',
   'radix-import': 'error',
   'apply-raw': 'error',
+  'invalid-prop-value': 'error',
   'visual-override': 'warning',
   'icon-size': 'warning',
   'divide-no-color': 'warning',
@@ -165,6 +167,20 @@ export const RULE_MESSAGES: Record<RuleId, Record<Locale, MessagePair>> = {
     ko: {
       message: '원시 값 포함 @apply: "{found}".',
       fix: '@apply 에는 토큰 클래스를 쓰거나, JSX 에 토큰 클래스를 직접 적용하세요.',
+    },
+  },
+  'invalid-prop-value': {
+    en: {
+      message: '{found} — this value is not documented for the prop.',
+      fix: 'Use one of the documented values: {suggestion}. Size and variant names differ per component — check get_component.',
+    },
+    ja: {
+      message: '{found} — この値は該当 Prop のドキュメントにありません。',
+      fix: 'ドキュメントにある値を使ってください: {suggestion}。サイズやバリアントの名前はコンポーネントごとに異なります — get_component で確認してください。',
+    },
+    ko: {
+      message: '{found} — 이 값은 해당 Prop 문서에 없습니다.',
+      fix: '문서에 있는 값을 사용하세요: {suggestion}. 크기 · variant 이름은 컴포넌트마다 다릅니다 — get_component 로 확인하세요.',
     },
   },
   'visual-override': {
