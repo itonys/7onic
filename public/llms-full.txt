@@ -402,7 +402,7 @@ import { Button } from '@7onic-ui/react'
 |---|---|---|---|
 | variant | `'solid' \| 'outline' \| 'ghost' \| 'link'` | `'solid'` | Visual style |
 | color | `'default' \| 'primary' \| 'secondary' \| 'destructive'` | `'default'` | Color scheme |
-| size | `'xs' \| 'sm' \| 'md' \| 'default' \| 'lg'` | `'default'` | Height: 28/32/36/40/48px |
+| size | `'xs' \| 'sm' \| 'md' \| 'default' \| 'lg' \| 'icon'` | `'default'` | Height: 28/32/36/40/48px · `icon` = 40×40px square for an icon-only button (pass `aria-label`) |
 | radius | `'none' \| 'sm' \| 'base' \| 'default' \| 'lg' \| 'xl' \| '2xl' \| '3xl' \| 'full'` | `'default'` | Border radius |
 | loading | `boolean` | `false` | Shows spinner, disables button |
 | leftIcon | `ReactNode` | — | Icon before label |
@@ -414,7 +414,7 @@ import { Button } from '@7onic-ui/react'
 | asChild | `boolean` | `false` | Render as child element (Slot) |
 | disabled | `boolean` | `false` | Disabled state |
 
-**Icon sizing by button size:** xs/sm → icon-xs(14px), md/default/lg → icon-sm(16px)
+**Icon sizing by button size:** xs/sm → icon-xs(14px), md/default/lg → icon-sm(16px), icon → icon-md(20px)
 
 ---
 
@@ -2049,7 +2049,7 @@ Components that support `asChild`: Button, IconButton, Badge, Card, ModalTrigger
 - Button, IconButton, Toggle, ToggleGroup, Segmented, TabsList and NavigationMenu have both: `md` is one step smaller than `default`.
 - A few have no `default`: DropdownMenuContent and DrawerContent default to `md` (so does ChatMessageAvatar), ModalContent to `sm`.
 
-**Same row, same height.** Size names do not line up across families, so match by height, not by name: 36px = Button / IconButton / Toggle / ToggleGroup / Segmented / TabsList `md` with Input / Select `xs` · 40px = `default` with Input / Select `sm` · 48px = `lg` on both. The default sizes do not match (Button 40px, Input / Select 44px) — in a filter or toolbar row set the sizes explicitly.
+**Same row, same height.** Size names do not line up across families, so match by height, not by name: 36px = Button / IconButton / Toggle / ToggleGroup / Segmented `md` with Input / Select `xs` · 40px = `default` with Input / Select `sm` · 48px = `lg` on both. The default sizes do not match (Button 40px, Input / Select 44px) — in a filter or toolbar row set the sizes explicitly. TabsList is not part of this list: its `size` sets the height of each tab, and the `pill` variant adds 4px of padding around the tabs.
 
 **`className` on components = layout ONLY** (margin, width, flex positioning). All visual styling (color, size, radius, variant) must use Props.
 

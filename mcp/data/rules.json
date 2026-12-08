@@ -1,6 +1,6 @@
 {
   "generatedFrom": "public/llms-full.txt",
-  "sourceHash": "b006f12563d260ab31f06ca8713ba48523e7b35385a913822f43d0df2782753f",
+  "sourceHash": "bd9013b888ed934c2d1e3da7f6762ee1299828e91cebb2d2f08ae76f0474d28b",
   "rules": {
     "corePrinciple": "**Token values are user-defined.** Every project has different brand colors and design decisions. The token NAMES are the API — never assume or hardcode specific values.",
     "whitelist": [

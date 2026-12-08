@@ -1,6 +1,6 @@
 {
   "generatedFrom": "public/llms-full.txt",
-  "sourceHash": "b006f12563d260ab31f06ca8713ba48523e7b35385a913822f43d0df2782753f",
+  "sourceHash": "bd9013b888ed934c2d1e3da7f6762ee1299828e91cebb2d2f08ae76f0474d28b",
   "count": 41,
   "components": [
     {
@@ -45,15 +45,16 @@
         {
           "target": null,
           "name": "size",
-          "type": "`'xs' \\| 'sm' \\| 'md' \\| 'default' \\| 'lg'`",
+          "type": "`'xs' \\| 'sm' \\| 'md' \\| 'default' \\| 'lg' \\| 'icon'`",
           "default": "`'default'`",
-          "description": "Height: 28/32/36/40/48px",
+          "description": "Height: 28/32/36/40/48px · `icon` = 40×40px square for an icon-only button (pass `aria-label`)",
           "enumValues": [
             "xs",
             "sm",
             "md",
             "default",
-            "lg"
+            "lg",
+            "icon"
           ]
         },
         {
@@ -179,7 +180,8 @@
             "sm",
             "md",
             "default",
-            "lg"
+            "lg",
+            "icon"
           ]
         },
         {
@@ -214,13 +216,14 @@
             "sm",
             "md",
             "default",
-            "lg"
+            "lg",
+            "icon"
           ],
-          "description": "Height: 28/32/36/40/48px"
+          "description": "Height: 28/32/36/40/48px · `icon` = 40×40px square for an icon-only button (pass `aria-label`)"
         }
       ],
       "notes": [
-        "**Icon sizing by button size:** xs/sm → icon-xs(14px), md/default/lg → icon-sm(16px)"
+        "**Icon sizing by button size:** xs/sm → icon-xs(14px), md/default/lg → icon-sm(16px), icon → icon-md(20px)"
       ],
       "a11y": [],
       "related": [

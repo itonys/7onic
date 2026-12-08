@@ -57957,7 +57957,7 @@ function buildInstructions() {
       "## Workflow (always in this order)",
       `1. Components first \u2014 list_components / get_component / get_component_examples (${count} components; queries accept English, Japanese, Korean).`,
       "   Size names are per component: omit `size` for the standard size and never assume `md` \u2014 many components (Input, Select, \u2026) have no `md`, and where both exist `md` is one step smaller than `default`. Check the size row in get_component.",
-      "   Same row, same height \u2014 match by height, not name: 36px = Button/Toggle/Segmented/TabsList `md` + Input/Select `xs` \xB7 40px = `default` + Input/Select `sm` \xB7 48px = `lg` on both. Default sizes do not match (Button 40px, Input/Select 44px).",
+      "   Same row, same height \u2014 match by height, not name: 36px = Button/IconButton/Toggle/ToggleGroup/Segmented `md` + Input/Select `xs` \xB7 40px = `default` + Input/Select `sm` \xB7 48px = `lg` on both. Default sizes do not match (Button 40px, Input/Select 44px).",
       "2. Tokens for everything visual \u2014 search_tokens / get_token. Token NAMES are the API; values are user-configurable. Never hardcode a value.",
       "3. About to write a raw value (hex, px, ms)? Call suggest_tokens \u2014 if no exact token exists it returns the user-confirmation prompt you MUST relay before bypassing tokens.",
       "4. Layout \u2014 get_layout_pattern (4/8/12 column grid, token gaps, items-center for icon/text rows).",
