@@ -1513,10 +1513,13 @@ import { NavigationMenu, NavigationMenuContent, NavigationMenuGroup, NavigationM
 
 ### Chart (Container + Sub-components)
 
-All chart types use the Chart namespace:
+All chart types use **Named exports** from `@7onic-ui/react/chart`. The series go inside a recharts chart (`BarChart`, `LineChart`, `AreaChart`, `PieChart`), imported separately from `recharts` — `<Chart>` alone renders nothing. A file that uses charts starts with `'use client'`.
 
 ```tsx
+'use client'
+
 import { Chart, ChartArea, ChartBar, ChartLegend, ChartLegendContent, ChartLine, ChartPie, ChartTooltip, ChartTooltipContent, ChartXAxis, ChartYAxis } from '@7onic-ui/react/chart'
+import { AreaChart, BarChart, LineChart, PieChart } from 'recharts'
 
 const chartConfig = {
   revenue: { label: 'Revenue', color: 'var(--color-chart-1)' },
@@ -1525,35 +1528,43 @@ const chartConfig = {
 
 {/* Line Chart */}
 <Chart config={chartConfig} className="h-[300px]">
-  <ChartXAxis dataKey="month" />
-  <ChartYAxis />
-  <ChartTooltip content={<ChartTooltipContent />} />
-  <ChartLegend content={<ChartLegendContent />} />
-  <ChartLine dataKey="revenue" stroke="var(--color-revenue)" type="monotone" />
-  <ChartLine dataKey="profit" stroke="var(--color-profit)" type="monotone" variant="dashed" />
+  <LineChart data={data}>
+    <ChartXAxis dataKey="month" />
+    <ChartYAxis />
+    <ChartTooltip content={<ChartTooltipContent />} />
+    <ChartLegend content={<ChartLegendContent />} />
+    <ChartLine dataKey="revenue" stroke="var(--color-revenue)" type="monotone" />
+    <ChartLine dataKey="profit" stroke="var(--color-profit)" type="monotone" variant="dashed" />
+  </LineChart>
 </Chart>
 
 {/* Bar Chart */}
 <Chart config={chartConfig} className="h-[300px]" hoverFade>
-  <ChartXAxis dataKey="month" />
-  <ChartYAxis />
-  <ChartTooltip content={<ChartTooltipContent />} />
-  <ChartBar dataKey="revenue" fill="var(--color-revenue)" radius="md" />
-  <ChartBar dataKey="profit" fill="var(--color-profit)" radius="md" />
+  <BarChart data={data}>
+    <ChartXAxis dataKey="month" />
+    <ChartYAxis />
+    <ChartTooltip content={<ChartTooltipContent />} />
+    <ChartBar dataKey="revenue" fill="var(--color-revenue)" radius="md" />
+    <ChartBar dataKey="profit" fill="var(--color-profit)" radius="md" />
+  </BarChart>
 </Chart>
 
 {/* Area Chart */}
 <Chart config={chartConfig} className="h-[300px]">
-  <ChartXAxis dataKey="month" />
-  <ChartYAxis />
-  <ChartTooltip content={<ChartTooltipContent />} />
-  <ChartArea dataKey="revenue" stroke="var(--color-revenue)" type="monotone" variant="gradient" />
+  <AreaChart data={data}>
+    <ChartXAxis dataKey="month" />
+    <ChartYAxis />
+    <ChartTooltip content={<ChartTooltipContent />} />
+    <ChartArea dataKey="revenue" stroke="var(--color-revenue)" type="monotone" variant="gradient" />
+  </AreaChart>
 </Chart>
 
 {/* Pie Chart */}
 <Chart config={chartConfig} className="h-[300px]">
-  <ChartTooltip content={<ChartTooltipContent />} />
-  <ChartPie data={data} dataKey="value" nameKey="name" variant="donut" label="outside" />
+  <PieChart>
+    <ChartTooltip content={<ChartTooltipContent />} />
+    <ChartPie data={data} dataKey="value" nameKey="name" variant="donut" label="outside" />
+  </PieChart>
 </Chart>
 ```
 
@@ -2122,6 +2133,15 @@ import { Field, FieldCharCount, FieldError, FieldLabel, Input, Textarea } from '
 npm install recharts
 ```
 
+**Wrap the series in a recharts chart** (imported from `recharts`) and start the file with `'use client'`:
+```tsx
+<Chart config={chartConfig} className="h-[300px]">
+  <BarChart data={data}>
+    <ChartBar dataKey="revenue" fill="var(--color-revenue)" />
+  </BarChart>
+</Chart>
+```
+
 **Always provide chartConfig:**
 ```tsx
 const chartConfig = {
@@ -2230,7 +2250,7 @@ function MyButton(props) { return <Button {...props} /> }
 <Button variant="solid" color="primary">Submit</Button>
 ```
 
-**Next.js App Router:** 7onic components have `'use client'` internally — they render in Server Components.
+**Next.js App Router:** 7onic components have `'use client'` internally — they render in Server Components. Charts are the exception: recharts ships without `'use client'`, so a file that imports `BarChart` / `LineChart` / `AreaChart` / `PieChart` from `recharts` must start with `'use client'` (a Server Component page passes its data to that client chart component as props).
 But if YOUR code uses React hooks (`useState`, `useEffect`) or event handlers (`onClick`, `onChange`), add `'use client'` at the top of your file. When in doubt, add `'use client'` — it's always safe.
 
 ---

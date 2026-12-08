@@ -1547,10 +1547,13 @@ import { NavigationMenu, NavigationMenuContent, NavigationMenuGroup, NavigationM
 
 ### Chart (Container + Sub-components)
 
-All chart types use the Chart namespace:
+All chart types use **Named exports** from `@/components/ui/chart`. The series go inside a recharts chart (`BarChart`, `LineChart`, `AreaChart`, `PieChart`), imported separately from `recharts` — `<Chart>` alone renders nothing. A file that uses charts starts with `'use client'`.
 
 ```tsx
+'use client'
+
 import { Chart, ChartArea, ChartBar, ChartLegend, ChartLegendContent, ChartLine, ChartPie, ChartTooltip, ChartTooltipContent, ChartXAxis, ChartYAxis } from '@/components/ui/chartarea'
+import { AreaChart, BarChart, LineChart, PieChart } from 'recharts'
 
 const chartConfig = {
   revenue: { label: 'Revenue', color: 'var(--color-chart-1)' },
@@ -1559,35 +1562,43 @@ const chartConfig = {
 
 {/* Line Chart */}
 <Chart config={chartConfig} className="h-[300px]">
-  <ChartXAxis dataKey="month" />
-  <ChartYAxis />
-  <ChartTooltip content={<ChartTooltipContent />} />
-  <ChartLegend content={<ChartLegendContent />} />
-  <ChartLine dataKey="revenue" stroke="var(--color-revenue)" type="monotone" />
-  <ChartLine dataKey="profit" stroke="var(--color-profit)" type="monotone" variant="dashed" />
+  <LineChart data={data}>
+    <ChartXAxis dataKey="month" />
+    <ChartYAxis />
+    <ChartTooltip content={<ChartTooltipContent />} />
+    <ChartLegend content={<ChartLegendContent />} />
+    <ChartLine dataKey="revenue" stroke="var(--color-revenue)" type="monotone" />
+    <ChartLine dataKey="profit" stroke="var(--color-profit)" type="monotone" variant="dashed" />
+  </LineChart>
 </Chart>
 
 {/* Bar Chart */}
 <Chart config={chartConfig} className="h-[300px]" hoverFade>
-  <ChartXAxis dataKey="month" />
-  <ChartYAxis />
-  <ChartTooltip content={<ChartTooltipContent />} />
-  <ChartBar dataKey="revenue" fill="var(--color-revenue)" radius="md" />
-  <ChartBar dataKey="profit" fill="var(--color-profit)" radius="md" />
+  <BarChart data={data}>
+    <ChartXAxis dataKey="month" />
+    <ChartYAxis />
+    <ChartTooltip content={<ChartTooltipContent />} />
+    <ChartBar dataKey="revenue" fill="var(--color-revenue)" radius="md" />
+    <ChartBar dataKey="profit" fill="var(--color-profit)" radius="md" />
+  </BarChart>
 </Chart>
 
 {/* Area Chart */}
 <Chart config={chartConfig} className="h-[300px]">
-  <ChartXAxis dataKey="month" />
-  <ChartYAxis />
-  <ChartTooltip content={<ChartTooltipContent />} />
-  <ChartArea dataKey="revenue" stroke="var(--color-revenue)" type="monotone" variant="gradient" />
+  <AreaChart data={data}>
+    <ChartXAxis dataKey="month" />
+    <ChartYAxis />
+    <ChartTooltip content={<ChartTooltipContent />} />
+    <ChartArea dataKey="revenue" stroke="var(--color-revenue)" type="monotone" variant="gradient" />
+  </AreaChart>
 </Chart>
 
 {/* Pie Chart */}
 <Chart config={chartConfig} className="h-[300px]">
-  <ChartTooltip content={<ChartTooltipContent />} />
-  <ChartPie data={data} dataKey="value" nameKey="name" variant="donut" label="outside" />
+  <PieChart>
+    <ChartTooltip content={<ChartTooltipContent />} />
+    <ChartPie data={data} dataKey="value" nameKey="name" variant="donut" label="outside" />
+  </PieChart>
 </Chart>
 ```
 
@@ -2156,6 +2167,15 @@ import { Field, FieldCharCount, FieldError, FieldLabel, Input, Textarea } from '
 If you need to install manually:
 ```bash
 npm install recharts
+```
+
+**Wrap the series in a recharts chart** (imported from `recharts`) and start the file with `'use client'`:
+```tsx
+<Chart config={chartConfig} className="h-[300px]">
+  <BarChart data={data}>
+    <ChartBar dataKey="revenue" fill="var(--color-revenue)" />
+  </BarChart>
+</Chart>
 ```
 
 **Always provide chartConfig:**

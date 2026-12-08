@@ -18,7 +18,9 @@ blocker instead of improvising from memory.
 2. **Never guess an API.** `get_component` for props/variants/sizes;
    `get_component_examples` for verified JSX — copy the import lines
    exactly. Named exports only; charts import from
-   `@7onic-ui/react/chart` (requires the `recharts` optional peer).
+   `@7onic-ui/react/chart` (requires the `recharts` optional peer) and
+   their series sit inside a recharts chart (`BarChart`, `LineChart`,
+   `AreaChart`, `PieChart` from `recharts`) in a `'use client'` file.
 3. **Tokens first — they hold every value a design needs.** Semantic
    colors in place of raw palette colors (they theme-switch, so `dark:`
    is not needed), token classes in place of arbitrary values (brackets

@@ -96,20 +96,21 @@ When writing any code, you may ONLY use:
    - Backdrop: backdrop-blur, backdrop-blur-sm
 4. **Responsive prefixes** — sm:, md:, lg:, xl:, 2xl: (on allowed classes only)
 5. **State prefixes** — hover:, focus:, active:, disabled: (on allowed classes only, token values only)
-6. **Layout dimension arbitrary values** — height and width ONLY: h-[300px], max-w-[1200px], min-h-screen (when no token fits)
+6. **Layout dimension arbitrary values** — height and width: h-[300px], max-w-[1200px], min-h-screen (when no token fits)
+   - Sizes that come from data (a bar's width, a waveform's height) go in `style`: ``style={{ width: `${rate}%` }}`` ✅ — `style` carries computed width / height; every other visual value has a token class
 7. **Opacity modifier** — append `/0-100` to any token color for transparency:
    - `bg-primary/50`, `text-foreground/70`, `border-border/30`
    - Do NOT use `opacity-*` to make a color transparent — it affects the entire element including children
    - `bg-primary/10` ✅ (only background is transparent) / `bg-primary opacity-10` ❌ (children also become transparent)
    - `opacity-*` tokens are for fading the whole element on purpose — disabled state, secondary icons, enter/exit transitions: `disabled:opacity-50` ✅ / `opacity-70 hover:opacity-100` ✅
 
-**Everything not in this list is FORBIDDEN.**
+**The tokens already hold every value a design needs — this list is the whole vocabulary.** A value the design needs that no token has follows "When User Requests Custom Values" below.
 
 ⚠️ **Gradient/visual utilities must use token colors only:** `from-primary to-secondary` ✅ / `from-blue-500 to-purple-600` ❌
 
-## ❌ Forbidden — Never Use These
+## Use Instead
 
-| Category | Forbidden | Use Instead |
+| Category | Instead of | Use |
 |---|---|---|
 | Raw colors | `bg-blue-500`, `text-gray-700`, `bg-white` | `bg-primary`, `text-foreground`, `bg-background` |
 | Dark prefix | `dark:bg-gray-900`, `dark:text-white` | Semantic tokens auto-adapt |
@@ -117,19 +118,21 @@ When writing any code, you may ONLY use:
 | Icon sizing | `w-4 h-4`, `w-5 h-5` | `icon-sm`, `icon-md` |
 | Raw durations | `duration-150`, `duration-200` | `duration-micro`, `duration-normal` |
 | Raw shadows | `shadow-[0_2px_4px...]` | `shadow-sm` |
-| Inline styles | `style={{ color: '#333' }}` | `className="text-foreground"` |
+| Inline styles | `style={{ color: '#333' }}` | `className="text-foreground"` (a width / height computed from data stays in `style`) |
 | @apply raw | `@apply bg-blue-500` | `@apply bg-primary` |
 | Hardcoded hex | `#FF5733`, `rgb(51,51,51)` | Token classes |
 
 ## When User Requests Custom Values
 
-If the user explicitly asks for a value outside the token system:
+The tokens hold every value a design needs — color, spacing, type size, radius, shadow, duration. Reach for the nearest token first.
+
+When the design needs a value that no token has (a tighter letter-spacing for a large figure, a size between two steps, a second neutral tone), with a user to ask:
 
 ```
 User: "Change this background to #FF5733"
 
 AI: "This color is not in the token system.
-     Apply this custom value bypassing the tokens?
+     Apply this value as it is?
      Or I can use an existing token (bg-primary, bg-error, etc.)."
 
 User: "Apply it"
@@ -137,9 +140,9 @@ AI: → Apply the custom value
 ```
 
 **Rule:**
-- User request within token range → execute immediately
-- User request outside token range → ask "custom value, bypass tokens?" → execute only after confirmation
-- AI writing code on its own → token system ONLY, never bypass
+- Value exists as a token → use the token
+- No token fits, a user is there to ask → ask "nearest token or this value?" → apply after the answer, with `/* ds-ignore(rule-id): reason */` on that line
+- No token fits, nobody to ask (autonomous agent) → use the value, leave `/* ds-ignore(rule-id): reason */` on that line, and list it in the report as a **token candidate** (value · where · why)
 
 ---
 
@@ -387,7 +390,7 @@ Each 5% increment. Values: 0, 0.05, 0.10 ... 0.95, 1.0
 
 # ═══ SECTION 4: TOKEN CUSTOMIZATION ═══
 
-## ⛔ Rule for AI: Use Existing Tokens Only
+## Rule for AI: Tokens First
 
 The token system is comprehensive — semantic colors, primitives, spacing, typography, radius, shadows, z-index, icon sizes, duration, easing, opacity, scale, and breakpoints cover all UI needs.
 
@@ -395,8 +398,7 @@ The token system is comprehensive — semantic colors, primitives, spacing, typo
 
 - **Always use token names** (`bg-primary`, `text-foreground`, `rounded-lg`) — never hardcode values
 - **Never assume specific color values** — token values are defined by the user's project
-- **Never add CSS variables, hex values, or arbitrary Tailwind values**
-- **Token customization is the user's responsibility** — if the user needs custom values, they will handle it separately. See: https://7onic.design/components/theming
+- **A value the tokens do not have becomes a token candidate** (see "When User Requests Custom Values") — adding it to the token files is the user's step. See: https://7onic.design/components/theming
 - **Never modify generated token files** — the following files are auto-generated from figma-tokens.json via sync-tokens. AI must never edit, add to, or delete from these files: `variables.css`, `light.css`, `dark.css`, `v3-preset.js`, `v4-theme.css`, `index.js`, `index.mjs`, `index.d.ts`, `tokens.json`
 
 ### Self-Check (after writing ANY code)
@@ -405,7 +407,7 @@ Before presenting code to the user, scan your own output for violations:
 
 - [ ] Any raw color class? (`bg-blue-*`, `text-gray-*`, `bg-gray-dark-*`, `bg-white`, `border-gray-*`)
 - [ ] Any arbitrary value? (`p-[*]`, `text-[*]`, `rounded-[*]`, `z-[*]`)
-- [ ] Any inline style? (`style={{ }}`)
+- [ ] Any inline style? (`style={{ }}` — a width / height computed from data is fine)
 - [ ] Any `dark:` prefix?
 - [ ] Any `w-N h-N` for icons instead of `icon-*`?
 - [ ] Any `divide-*` or `border` without a token color? (`divide-y` alone → `divide-y divide-border`)

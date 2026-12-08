@@ -4,7 +4,7 @@ All notable changes to the `7onic` CLI package will be documented in this file.
 
 This project follows [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.1.32] — 2026-12-08
 
 ### 7onic
 
@@ -14,7 +14,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 #### Changed
 
-- **`init --claude` installs the updated skill and agent.** They describe the token-candidate path (a value the design needs that no token has is kept with a `ds-ignore` comment and reported) and sizes computed from data in `style`. CLI 0.1.32.
+- **`init --claude` installs the updated skill and agent.** The agent says chart series go inside a recharts chart in a `'use client'` file. They describe the token-candidate path (a value the design needs that no token has is kept with a `ds-ignore` comment and reported) and sizes computed from data in `style`. CLI 0.1.32.
 
 ## [0.1.31] — 2026-11-27
 
