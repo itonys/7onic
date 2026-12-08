@@ -3,6 +3,7 @@
 // Tool handlers are plain functions in src/tools/* returning JSON-serializable
 // objects; this file only wraps them in the MCP content envelope.
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
+import { fileURLToPath } from 'node:url'
 import {
   searchTokens, searchTokensSchema,
   getToken, getTokenSchema,
@@ -30,7 +31,7 @@ interface ToolDef {
   description: string
   // SDK boundary: schemas are zod raw shapes, handlers take parsed args.
   inputSchema: Record<string, unknown>
-  handler: (args: any) => unknown
+  handler: (args: any, context: { clientRoots: () => Promise<string[] | null> }) => unknown
 }
 
 const TOOLS: ToolDef[] = [
@@ -87,9 +88,11 @@ const TOOLS: ToolDef[] = [
     name: 'validate_code',
     description:
       'REQUIRED before returning generated TSX/JSX: checks the code against the 7onic design-system ' +
-      'rules (token whitelist, semantic-first colors, no arbitrary values, no dark: prefix, ' +
-      'components over raw HTML, no visual overrides). Returns violations with line numbers and ' +
-      'locale-aware fixes (en/ja/ko).',
+      'rules (token whitelist, semantic-first colors, token classes in place of arbitrary values, ' +
+      'components over raw HTML). Pass `path` for a file on disk (one path or a list) — the server ' +
+      'reads the whole file, so a long file is never checked from a trimmed copy; pass `code` for a ' +
+      'snippet. Returns violations with line numbers and locale-aware fixes (en/ja/ko), plus ' +
+      '`checked` (lines and bytes actually validated).',
     inputSchema: validateCodeSchema,
     handler: validateCodeTool,
   },
@@ -124,6 +127,18 @@ export function createServer(): McpServer {
     { instructions: buildInstructions() },
   )
 
+  // Project folders as the client reports them (MCP roots). Null when the
+  // client has no roots support — tools then fall back to the working directory.
+  const clientRoots = async (): Promise<string[] | null> => {
+    try {
+      if (!server.server.getClientCapabilities()?.roots) return null
+      const { roots } = await server.server.listRoots()
+      return roots.filter((r) => r.uri.startsWith('file://')).map((r) => fileURLToPath(r.uri))
+    } catch {
+      return null
+    }
+  }
+
   server.registerPrompt(
     'create_prototype',
     {
@@ -150,7 +165,7 @@ export function createServer(): McpServer {
     server.registerTool(
       tool.name,
       { description: tool.description, inputSchema: tool.inputSchema as any },
-      async (args: any) => asText(tool.handler(args)),
+      async (args: any) => asText(await tool.handler(args, { clientRoots })),
     )
   }
 

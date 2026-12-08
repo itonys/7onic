@@ -3,23 +3,101 @@
 // rules.json plus the designer–engineer-bridge workflow narrative (Phase L).
 import { z } from 'zod'
 import { loadRules } from '../data/artifacts.js'
-import { validateCode } from '../validate/engine.js'
+import { validateCode, type Violation } from '../validate/engine.js'
+import { MAX_FILES, readSourceFile, resolveProjectRoots } from '../validate/files.js'
 import { LOCALES, type Locale } from './tokens.js'
 
 // --- validate_code -----------------------------------------------------------
 
+const SOURCE_EXTENSIONS = ['.tsx', '.jsx', '.ts', '.js'] as const
+
 export const validateCodeSchema = {
-  code: z.string().describe('TSX/JSX source to validate (a component, a snippet, or a whole file)'),
+  code: z.string().optional().describe('TSX/JSX source to validate (a component or a snippet). For a file on disk pass `path` — the whole file is read, nothing is trimmed.'),
+  path: z.union([z.string(), z.array(z.string()).min(1).max(MAX_FILES)]).optional().describe(
+    `Project file to validate, or up to ${MAX_FILES} files: a path relative to the project folder (or absolute inside it). ` +
+    'Source files only (.tsx .jsx .ts .js), up to 1 MB each. Use this for files instead of pasting code.',
+  ),
   locale: z.enum(LOCALES).optional().describe('Language for violation messages and fixes (default: en)'),
 }
 
-export function validateCodeTool(args: { code: string; locale?: Locale }) {
-  const result = validateCode(args.code, { locale: args.locale })
+/** What the SDK layer hands to tools that need the client's project folders. */
+export interface ToolContext {
+  clientRoots?: () => Promise<string[] | null>
+}
+
+const NOTE_VALID = 'Design and code stay in sync — tokens are the bridge between the Figma source and this code.'
+const NOTE_INVALID = 'Fix the errors, then validate again. A value the design needs that no token has stays with a /* ds-ignore(rule-id): reason */ comment on that line — after the user agreed, or, with nobody to ask, reported as a token candidate.'
+
+const lineCount = (code: string) => code.split('\n').length
+
+export async function validateCodeTool(
+  args: { code?: string; path?: string | string[]; locale?: Locale },
+  context: ToolContext = {},
+) {
+  const hasCode = typeof args.code === 'string'
+  const hasPath = args.path !== undefined
+  if (hasCode === hasPath) {
+    return {
+      valid: false,
+      errors: 0,
+      warnings: 0,
+      violations: [],
+      summary: 'Nothing was validated: pass either `code` or `path`, not both and not neither.',
+      checked: [],
+      note: 'Pass `path` for a file on disk, `code` for a snippet.',
+    }
+  }
+
+  if (hasCode) {
+    const code = args.code as string
+    const result = validateCode(code, { locale: args.locale })
+    return {
+      ...result,
+      // What was actually checked — a snippet shorter than the file it came from shows here.
+      checked: [{ lines: lineCount(code), bytes: Buffer.byteLength(code, 'utf8') }],
+      note: result.valid ? NOTE_VALID : NOTE_INVALID,
+    }
+  }
+
+  const files = Array.isArray(args.path) ? args.path : [args.path as string]
+  const roots = resolveProjectRoots(context.clientRoots ? await context.clientRoots() : null)
+  const violations: Array<Violation & { file: string }> = []
+  const checked: Array<{ file: string; lines: number; bytes: number }> = []
+  const skipped: Array<{ file: string; reason: string }> = []
+  let errors = 0
+  let warnings = 0
+  let singleSummary = ''
+  for (const file of files) {
+    const read = readSourceFile(file, roots, SOURCE_EXTENSIONS)
+    if (!read.ok) {
+      skipped.push({ file: read.file, reason: read.reason })
+      continue
+    }
+    const result = validateCode(read.code, { locale: args.locale })
+    errors += result.errors
+    warnings += result.warnings
+    singleSummary = result.summary
+    for (const v of result.violations) violations.push({ ...v, file: read.file })
+    checked.push({ file: read.file, lines: read.lines, bytes: read.bytes })
+  }
+
+  // A file that was not read is not a pass.
+  const valid = errors === 0 && skipped.length === 0
+  const summary = files.length === 1 && skipped.length === 0
+    ? singleSummary
+    : `${checked.length} file(s) checked — ${errors} error(s), ${warnings} warning(s)` +
+      (skipped.length > 0 ? `; ${skipped.length} file(s) not read (see skipped)` : '')
   return {
-    ...result,
-    note: result.valid
-      ? 'Design and code stay in sync — tokens are the bridge between the Figma source and this code.'
-      : 'Fix the errors, then validate again. A value the design needs that no token has stays with a /* ds-ignore(rule-id): reason */ comment on that line — after the user agreed, or, with nobody to ask, reported as a token candidate.',
+    valid,
+    errors,
+    warnings,
+    violations,
+    summary,
+    checked,
+    ...(skipped.length > 0 ? { skipped } : {}),
+    note: valid ? NOTE_VALID : skipped.length > 0 && errors === 0
+      ? 'Some files were not read, so this is not a pass. Fix the path (see skipped) or pass the code.'
+      : NOTE_INVALID,
   }
 }
 

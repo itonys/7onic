@@ -4,6 +4,14 @@ All notable changes to the `7onic` CLI package will be documented in this file.
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### 7onic
+
+#### Changed
+
+- **`init --claude` installs the updated skill and agent.** They tell the assistant to pass files to `validate_code` as `path` (the server reads the whole file) instead of pasting a shortened copy.
+
 ## [0.1.32] — 2026-12-08
 
 ### 7onic

@@ -2234,8 +2234,8 @@ var require_resolve = __commonJS({
       }
       return count;
     }
-    function getFullPath(resolver, id = "", normalize) {
-      if (normalize !== false)
+    function getFullPath(resolver, id = "", normalize2) {
+      if (normalize2 !== false)
         id = normalizeId(id);
       const p4 = resolver.parse(id);
       return _getFullPath(resolver, p4);
@@ -2983,7 +2983,7 @@ var require_compile = __commonJS({
       const schOrFunc = root.refs[ref];
       if (schOrFunc)
         return schOrFunc;
-      let _sch = resolve.call(this, root, ref);
+      let _sch = resolve2.call(this, root, ref);
       if (_sch === void 0) {
         const schema = (_a3 = root.localRefs) === null || _a3 === void 0 ? void 0 : _a3[ref];
         const { schemaId } = this.opts;
@@ -3010,7 +3010,7 @@ var require_compile = __commonJS({
     function sameSchemaEnv(s1, s2) {
       return s1.schema === s2.schema && s1.root === s2.root && s1.baseId === s2.baseId;
     }
-    function resolve(root, ref) {
+    function resolve2(root, ref) {
       let sch;
       while (typeof (sch = this.refs[ref]) == "string")
         ref = sch;
@@ -3261,8 +3261,8 @@ var require_utils = __commonJS({
       }
       return ind;
     }
-    function removeDotSegments(path3) {
-      let input2 = path3;
+    function removeDotSegments(path4) {
+      let input2 = path4;
       const output2 = [];
       let nextSlash = -1;
       let len = 0;
@@ -3336,11 +3336,11 @@ var require_utils = __commonJS({
       }
       return output2.join("");
     }
-    function removeDotSegmentsRelative(path3) {
-      if (path3 === "" || path3[0] === "/") {
-        return removeDotSegments(path3);
+    function removeDotSegmentsRelative(path4) {
+      if (path4 === "" || path4[0] === "/") {
+        return removeDotSegments(path4);
       }
-      const segments = path3.split("/");
+      const segments = path4.split("/");
       const last = segments.length - 1;
       const output2 = [];
       let trailingDirectory = false;
@@ -3703,8 +3703,8 @@ var require_schemes = __commonJS({
       }
       if (wsComponent.resourceName) {
         const queryIndex = wsComponent.resourceName.indexOf("?");
-        const path3 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
-        wsComponent.path = path3 && path3 !== "/" ? path3 : void 0;
+        const path4 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
+        wsComponent.path = path4 && path4 !== "/" ? path4 : void 0;
         wsComponent.query = queryIndex === -1 ? void 0 : wsComponent.resourceName.slice(queryIndex + 1);
         wsComponent.resourceName = void 0;
       }
@@ -3864,17 +3864,17 @@ var require_fast_uri = __commonJS({
       }
       return stringScheme;
     }
-    function normalize(uri, options) {
+    function normalize2(uri, options) {
       if (typeof uri === "string") {
         uri = /** @type {T} */
         normalizeString(uri, options);
       } else if (typeof uri === "object") {
         uri = /** @type {T} */
-        parse6(serialize(uri, options), options);
+        parse7(serialize(uri, options), options);
       }
       return uri;
     }
-    function resolve(baseURI, relativeURI, options) {
+    function resolve2(baseURI, relativeURI, options) {
       const schemelessOptions = options ? Object.assign({ scheme: "null" }, options) : { scheme: "null" };
       const {
         parsed: baseParsed,
@@ -3910,50 +3910,50 @@ var require_fast_uri = __commonJS({
       schemelessOptions.skipEscape = true;
       return serialize(resolved, schemelessOptions);
     }
-    function resolveComponent(base, relative, options, skipNormalization) {
+    function resolveComponent(base, relative2, options, skipNormalization) {
       const target = {};
       if (!skipNormalization) {
-        base = parse6(serialize(base, options), options);
-        relative = parse6(serialize(relative, options), options);
+        base = parse7(serialize(base, options), options);
+        relative2 = parse7(serialize(relative2, options), options);
       }
       options = options || {};
-      if (!options.tolerant && relative.scheme) {
-        target.scheme = relative.scheme;
-        target.userinfo = relative.userinfo;
-        target.host = relative.host;
-        target.port = relative.port;
-        target.path = removeDotSegments(relative.path || "");
-        target.query = relative.query;
+      if (!options.tolerant && relative2.scheme) {
+        target.scheme = relative2.scheme;
+        target.userinfo = relative2.userinfo;
+        target.host = relative2.host;
+        target.port = relative2.port;
+        target.path = removeDotSegments(relative2.path || "");
+        target.query = relative2.query;
       } else {
-        if (relative.userinfo !== void 0 || relative.host !== void 0 || relative.port !== void 0) {
-          target.userinfo = relative.userinfo;
-          target.host = relative.host;
-          target.port = relative.port;
-          target.path = removeDotSegments(relative.path || "");
-          target.query = relative.query;
+        if (relative2.userinfo !== void 0 || relative2.host !== void 0 || relative2.port !== void 0) {
+          target.userinfo = relative2.userinfo;
+          target.host = relative2.host;
+          target.port = relative2.port;
+          target.path = removeDotSegments(relative2.path || "");
+          target.query = relative2.query;
         } else {
-          if (!relative.path) {
+          if (!relative2.path) {
             target.path = base.path;
-            if (relative.query !== void 0) {
-              target.query = relative.query;
+            if (relative2.query !== void 0) {
+              target.query = relative2.query;
             } else {
               target.query = base.query;
             }
           } else {
-            if (relative.path[0] === "/") {
-              target.path = removeDotSegments(relative.path);
+            if (relative2.path[0] === "/") {
+              target.path = removeDotSegments(relative2.path);
             } else {
               const baseHasAuthority = base.userinfo !== void 0 || base.host !== void 0 || base.port !== void 0;
               if (baseHasAuthority && !base.path) {
-                target.path = "/" + relative.path;
+                target.path = "/" + relative2.path;
               } else if (!base.path) {
-                target.path = relative.path;
+                target.path = relative2.path;
               } else {
-                target.path = base.path.slice(0, base.path.lastIndexOf("/") + 1) + relative.path;
+                target.path = base.path.slice(0, base.path.lastIndexOf("/") + 1) + relative2.path;
               }
               target.path = base.scheme === void 0 && !baseHasAuthority && target.path[0] !== "/" ? removeDotSegmentsRelative(target.path) : removeDotSegments(target.path);
             }
-            target.query = relative.query;
+            target.query = relative2.query;
           }
           target.userinfo = base.userinfo;
           target.host = base.host;
@@ -3961,7 +3961,7 @@ var require_fast_uri = __commonJS({
         }
         target.scheme = base.scheme;
       }
-      target.fragment = relative.fragment;
+      target.fragment = relative2.fragment;
       return target;
     }
     function equal(uriA, uriB, options) {
@@ -4232,7 +4232,7 @@ var require_fast_uri = __commonJS({
       }
       return { parsed, malformedAuthorityOrPort, malformedPercentEncoding, malformedSchemeSpecific, malformedHost, malformedScheme };
     }
-    function parse6(uri, opts) {
+    function parse7(uri, opts) {
       return parseWithStatus(uri, opts).parsed;
     }
     function normalizeString(uri, opts) {
@@ -4264,12 +4264,12 @@ var require_fast_uri = __commonJS({
     }
     var fastUri = {
       SCHEMES,
-      normalize,
-      resolve,
+      normalize: normalize2,
+      resolve: resolve2,
       resolveComponent,
       equal,
       serialize,
-      parse: parse6
+      parse: parse7
     };
     module.exports = fastUri;
     module.exports.default = fastUri;
@@ -7241,12 +7241,12 @@ var require_dist = __commonJS({
         throw new Error(`Unknown format "${name}"`);
       return f3;
     };
-    function addFormats(ajv, list, fs3, exportName) {
+    function addFormats(ajv, list, fs4, exportName) {
       var _a3;
       var _b;
       (_a3 = (_b = ajv.opts.code).formats) !== null && _a3 !== void 0 ? _a3 : _b.formats = (0, codegen_1._)`require("ajv-formats/dist/formats").${exportName}`;
       for (const f3 of list)
-        ajv.addFormat(f3, fs3[f3]);
+        ajv.addFormat(f3, fs4[f3]);
     }
     module.exports = exports = formatsPlugin;
     Object.defineProperty(exports, "__esModule", { value: true });
@@ -10335,14 +10335,14 @@ var require_lib = __commonJS({
         super.checkParams(node2, false, true);
         this.scope.exit();
       }
-      forwardNoArrowParamsConversionAt(node2, parse7) {
+      forwardNoArrowParamsConversionAt(node2, parse8) {
         let result;
         if (this.state.noArrowParamsConversionAt.includes(this.offsetToSourcePos(node2.start))) {
           this.state.noArrowParamsConversionAt.push(this.state.start);
-          result = parse7();
+          result = parse8();
           this.state.noArrowParamsConversionAt.pop();
         } else {
-          result = parse7();
+          result = parse8();
         }
         return result;
       }
@@ -21753,7 +21753,7 @@ var require_lib = __commonJS({
         return result;
       }
     };
-    function parse6(input2, options) {
+    function parse7(input2, options) {
       var _options;
       if (((_options = options) == null ? void 0 : _options.sourceType) === "unambiguous") {
         options = Object.assign({}, options);
@@ -21840,7 +21840,7 @@ var require_lib = __commonJS({
       }
       return cls;
     }
-    exports.parse = parse6;
+    exports.parse = parse7;
     exports.parseExpression = parseExpression;
     exports.tokTypes = tokTypes;
   }
@@ -22666,10 +22666,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema) {
   return mergeDefs(schema._zod.def);
 }
-function getElementAtPath(obj, path3) {
-  if (!path3)
+function getElementAtPath(obj, path4) {
+  if (!path4)
     return obj;
-  return path3.reduce((acc, key) => acc?.[key], obj);
+  return path4.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -23009,11 +23009,11 @@ function explicitlyAborted(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path3, issues) {
+function prefixIssues(path4, issues) {
   return issues.map((iss) => {
     var _a3;
     (_a3 = iss).path ?? (_a3.path = []);
-    iss.path.unshift(path3);
+    iss.path.unshift(path4);
     return iss;
   });
 }
@@ -23475,16 +23475,16 @@ function flattenError(error62, mapper = (issue2) => issue2.message) {
 }
 function formatError(error62, mapper = (issue2) => issue2.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error63, path3 = []) => {
+  const processError = (error63, path4 = []) => {
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path3, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path4, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path3, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path4, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path3, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path4, ...issue2.path]);
       } else {
-        const fullpath = [...path3, ...issue2.path];
+        const fullpath = [...path4, ...issue2.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue2));
         } else {
@@ -23523,17 +23523,17 @@ function formatError(error62, mapper = (issue2) => issue2.message) {
 }
 function treeifyError(error62, mapper = (issue2) => issue2.message) {
   const result = { errors: [] };
-  const processError = (error63, path3 = []) => {
+  const processError = (error63, path4 = []) => {
     var _a3;
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path3, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path4, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path3, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path4, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path3, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path4, ...issue2.path]);
       } else {
-        const fullpath = [...path3, ...issue2.path];
+        const fullpath = [...path4, ...issue2.path];
         if (fullpath.length === 0) {
           result.errors.push(mapper(issue2));
           continue;
@@ -23572,8 +23572,8 @@ function treeifyError(error62, mapper = (issue2) => issue2.message) {
 }
 function toDotPath(_path) {
   const segs = [];
-  const path3 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path3) {
+  const path4 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path4) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -23707,18 +23707,18 @@ var validateAsync = async (schema, value, _ctx) => {
   return result.issues.length === 0;
 };
 var _encode = (_Err) => {
-  const parse6 = _parse(_Err);
+  const parse7 = _parse(_Err);
   const fn5 = (schema, value, _ctx, _params) => {
     const ctx = _ctx ? { ..._ctx, direction: "backward" } : { direction: "backward" };
-    return parse6(schema, value, ctx, finalizeParams(fn5, _params));
+    return parse7(schema, value, ctx, finalizeParams(fn5, _params));
   };
   return fn5;
 };
 var encode = /* @__PURE__ */ _encode($ZodRealError);
 var _decode = (_Err) => {
-  const parse6 = _parse(_Err);
+  const parse7 = _parse(_Err);
   const fn5 = (schema, value, _ctx, _params) => {
-    return parse6(schema, value, _ctx, finalizeParams(fn5, _params));
+    return parse7(schema, value, _ctx, finalizeParams(fn5, _params));
   };
   return fn5;
 };
@@ -25213,7 +25213,7 @@ function capSize(inst, size) {
   if (!caps.length)
     return;
   const cap = Math.min(...caps.map((c2) => c2[0]));
-  const parse6 = inst._zod.parse;
+  const parse7 = inst._zod.parse;
   inst._zod.parse = (payload, ctx) => {
     const n = size(payload.value);
     if (n > cap && !ctx?.skipChecks && ctx?.direction !== "backward") {
@@ -25227,7 +25227,7 @@ function capSize(inst, size) {
         }
       }
     }
-    return parse6(payload, ctx);
+    return parse7(payload, ctx);
   };
 }
 var arraySize = (input2) => Array.isArray(input2) ? input2.length : -1;
@@ -26916,7 +26916,7 @@ var recursive = /* @__PURE__ */ new WeakMap();
 var NONE = 0;
 var ASSUMED = 1;
 var PROVEN = 2;
-function isRecursive(inst, stack, resolve) {
+function isRecursive(inst, stack, resolve2) {
   const cached2 = recursive.get(inst);
   if (cached2 !== void 0)
     return cached2 ? PROVEN : NONE;
@@ -26926,7 +26926,7 @@ function isRecursive(inst, stack, resolve) {
   let result = NONE;
   const check2 = (child) => {
     if (result !== PROVEN && child?._zod) {
-      const answer = isRecursive(child, stack, resolve);
+      const answer = isRecursive(child, stack, resolve2);
       if (answer > result)
         result = answer;
     }
@@ -26937,7 +26937,7 @@ function isRecursive(inst, stack, resolve) {
       const desc = Object.getOwnPropertyDescriptor(sh, key);
       if (spread && !desc.enumerable)
         continue;
-      const child = desc.get ? ASSUMED : desc.value?._zod ? isRecursive(desc.value, stack, resolve) : NONE;
+      const child = desc.get ? ASSUMED : desc.value?._zod ? isRecursive(desc.value, stack, resolve2) : NONE;
       if (child > answer)
         answer = child;
     }
@@ -27001,7 +27001,7 @@ function isRecursive(inst, stack, resolve) {
       break;
     // `$ZodLazy` caches its inner on the def, so a resolved edge is followed exactly
     case "lazy": {
-      const inner = def._cachedInner ?? (resolve ? inst._zod.innerType : void 0);
+      const inner = def._cachedInner ?? (resolve2 ? inst._zod.innerType : void 0);
       merge2(inner ? isRecursive(inner, stack, false) : ASSUMED);
       break;
     }
@@ -40711,13 +40711,13 @@ function resolveRef(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path3 = ref.slice(1).split("/").filter(Boolean);
-  if (path3.length === 0) {
+  const path4 = ref.slice(1).split("/").filter(Boolean);
+  if (path4.length === 0) {
     return ctx.rootSchema;
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path3[0] === defsKey) {
-    const key = path3[1] === void 0 ? void 0 : decodeJSONPointerSegment(path3[1]);
+  if (path4[0] === defsKey) {
+    const key = path4[1] === void 0 ? void 0 : decodeJSONPointerSegment(path4[1]);
     if (!key || !ctx.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -43190,12 +43190,12 @@ var StdioServerTransport = class {
     this.onclose?.();
   }
   send(message) {
-    return new Promise((resolve) => {
+    return new Promise((resolve2) => {
       const json2 = serializeMessage(message);
       if (this._stdout.write(json2)) {
-        resolve();
+        resolve2();
       } else {
-        this._stdout.once("drain", resolve);
+        this._stdout.once("drain", resolve2);
       }
     });
   }
@@ -43575,8 +43575,8 @@ function getErrorMap2() {
 
 // node_modules/zod/v3/helpers/parseUtil.js
 var makeIssue = (params) => {
-  const { data, path: path3, errorMaps, issueData } = params;
-  const fullPath = [...path3, ...issueData.path || []];
+  const { data, path: path4, errorMaps, issueData } = params;
+  const fullPath = [...path4, ...issueData.path || []];
   const fullIssue = {
     ...issueData,
     path: fullPath
@@ -43691,11 +43691,11 @@ var errorUtil;
 
 // node_modules/zod/v3/types.js
 var ParseInputLazyPath = class {
-  constructor(parent, value, path3, key) {
+  constructor(parent, value, path4, key) {
     this._cachedPath = [];
     this.parent = parent;
     this.data = value;
-    this._path = path3;
+    this._path = path4;
     this._key = key;
   }
   get path() {
@@ -47246,11 +47246,11 @@ function normalizeObjectSchema(schema) {
   }
   return void 0;
 }
-function getDotPath(path3) {
-  if (path3.length === 0) {
+function getDotPath(path4) {
+  if (path4.length === 0) {
     return "object root";
   }
-  return path3.reduce((acc, seg, index) => {
+  return path4.reduce((acc, seg, index) => {
     if (index === 0) {
       return String(seg);
     }
@@ -49175,7 +49175,7 @@ var Protocol = class {
           return;
         }
         const pollInterval = task2.pollInterval ?? this._options?.defaultTaskPollInterval ?? 1e3;
-        await new Promise((resolve) => setTimeout(resolve, pollInterval));
+        await new Promise((resolve2) => setTimeout(resolve2, pollInterval));
         options?.signal?.throwIfAborted();
       }
     } catch (error62) {
@@ -49192,7 +49192,7 @@ var Protocol = class {
    */
   request(request, resultSchema, options) {
     const { relatedRequestId, resumptionToken, onresumptiontoken, task, relatedTask } = options ?? {};
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve2, reject) => {
       const earlyReject = (error62) => {
         reject(error62);
       };
@@ -49270,7 +49270,7 @@ var Protocol = class {
           if (!parseResult.success) {
             reject(parseResult.error);
           } else {
-            resolve(parseResult.data);
+            resolve2(parseResult.data);
           }
         } catch (error62) {
           reject(error62);
@@ -49532,12 +49532,12 @@ var Protocol = class {
       }
     } catch {
     }
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve2, reject) => {
       if (signal.aborted) {
         reject(new McpError(ErrorCode.InvalidRequest, "Request cancelled"));
         return;
       }
-      const timeoutId = setTimeout(resolve, interval);
+      const timeoutId = setTimeout(resolve2, interval);
       signal.addEventListener("abort", () => {
         clearTimeout(timeoutId);
         reject(new McpError(ErrorCode.InvalidRequest, "Request cancelled"));
@@ -50668,7 +50668,7 @@ var McpServer = class {
     let task = createTaskResult.task;
     const pollInterval = task.pollInterval ?? 5e3;
     while (task.status !== "completed" && task.status !== "failed" && task.status !== "cancelled") {
-      await new Promise((resolve) => setTimeout(resolve, pollInterval));
+      await new Promise((resolve2) => setTimeout(resolve2, pollInterval));
       const updatedTask = await extra.taskStore.getTask(taskId);
       if (!updatedTask) {
         throw new McpError(ErrorCode.InternalError, `Task ${taskId} not found during polling`);
@@ -51235,6 +51235,9 @@ var EMPTY_COMPLETION_RESULT = {
     hasMore: false
   }
 };
+
+// src/server.ts
+import { fileURLToPath as fileURLToPath2 } from "url";
 
 // node_modules/culori/src/rgb/parseNumber.js
 var parseNumber = (color, len) => {
@@ -55027,14 +55030,14 @@ var KeyStore = class {
   }
 };
 function createKey(key) {
-  let path3 = null;
+  let path4 = null;
   let id = null;
   let src = null;
   let weight = 1;
   let getFn = null;
   if (isString(key) || isArray(key)) {
     src = key;
-    path3 = createKeyPath(key);
+    path4 = createKeyPath(key);
     id = createKeyId(key);
   } else {
     if (!hasOwn.call(key, "name")) throw new Error(MISSING_KEY_PROPERTY("name"));
@@ -55044,12 +55047,12 @@ function createKey(key) {
       weight = key.weight;
       if (weight <= 0) throw new Error(INVALID_KEY_WEIGHT_VALUE(createKeyId(name)));
     }
-    path3 = createKeyPath(name);
+    path4 = createKeyPath(name);
     id = createKeyId(name);
     getFn = key.getFn ?? null;
   }
   return {
-    path: path3,
+    path: path4,
     id,
     weight,
     src,
@@ -55062,29 +55065,29 @@ function createKeyPath(key) {
 function createKeyId(key) {
   return isArray(key) ? key.join(".") : key;
 }
-function get(obj, path3) {
+function get(obj, path4) {
   const list = [];
   let arr = false;
-  const deepGet = (obj2, path4, index, arrayIndex) => {
+  const deepGet = (obj2, path5, index, arrayIndex) => {
     if (!isDefined(obj2)) return;
-    if (!path4[index]) list.push(arrayIndex !== void 0 ? {
+    if (!path5[index]) list.push(arrayIndex !== void 0 ? {
       v: obj2,
       i: arrayIndex
     } : obj2);
     else {
-      const value = obj2[path4[index]];
+      const value = obj2[path5[index]];
       if (!isDefined(value)) return;
-      if (index === path4.length - 1 && (isString(value) || isNumber(value) || isBoolean(value) || typeof value === "bigint")) list.push(arrayIndex !== void 0 ? {
+      if (index === path5.length - 1 && (isString(value) || isNumber(value) || isBoolean(value) || typeof value === "bigint")) list.push(arrayIndex !== void 0 ? {
         v: toString(value),
         i: arrayIndex
       } : toString(value));
       else if (isArray(value)) {
         arr = true;
-        for (let i = 0, len = value.length; i < len; i += 1) deepGet(value[i], path4, index + 1, i);
-      } else if (path4.length) deepGet(value, path4, index + 1, arrayIndex);
+        for (let i = 0, len = value.length; i < len; i += 1) deepGet(value[i], path5, index + 1, i);
+      } else if (path5.length) deepGet(value, path5, index + 1, arrayIndex);
     }
   };
-  deepGet(obj, isString(path3) ? path3.split(".") : path3, 0);
+  deepGet(obj, isString(path4) ? path4.split(".") : path4, 0);
   return arr ? list : list[0];
 }
 var MatchOptions = {
@@ -57873,16 +57876,139 @@ function validateCode(code, opts = {}) {
   };
 }
 
+// src/validate/files.ts
+import * as fs3 from "fs";
+import * as os from "os";
+import * as path3 from "path";
+var MAX_FILES = 20;
+var MAX_FILE_BYTES = 1e6;
+function realpathOrNull(p4) {
+  try {
+    return fs3.realpathSync(p4);
+  } catch {
+    return null;
+  }
+}
+function isInside(root, target) {
+  const rel2 = path3.relative(root, target);
+  return rel2 !== "" && !rel2.startsWith("..") && !path3.isAbsolute(rel2);
+}
+function isTooWide(root) {
+  const home = realpathOrNull(os.homedir()) ?? os.homedir();
+  return root === path3.parse(root).root || root === home || isInside(root, home);
+}
+function resolveProjectRoots(clientRoots) {
+  const candidates = clientRoots && clientRoots.length > 0 ? clientRoots : [process.cwd()];
+  const roots = [];
+  for (const candidate of candidates) {
+    const real = realpathOrNull(candidate);
+    if (real && !isTooWide(real) && !roots.includes(real)) roots.push(real);
+  }
+  return roots;
+}
+function readSourceFile(file2, roots, extensions) {
+  const fail = (reason) => ({ ok: false, file: file2, reason });
+  if (roots.length === 0) {
+    return fail("no project folder to read from (the working folder is the home directory or the filesystem root) \u2014 pass the code instead");
+  }
+  const candidates = path3.isAbsolute(file2) ? [path3.normalize(file2)] : roots.map((root2) => path3.resolve(root2, file2));
+  const lexical = candidates.filter((c2) => roots.some((root2) => isInside(root2, c2)));
+  if (lexical.length === 0) return fail("outside the project folder");
+  const target = lexical.find((c2) => fs3.existsSync(c2));
+  if (!target) return fail("file not found");
+  const real = realpathOrNull(target);
+  if (!real) return fail("file not found");
+  const root = roots.find((r) => isInside(r, real));
+  if (!root) return fail("outside the project folder (symbolic link)");
+  const rel2 = path3.relative(root, real);
+  const segments = rel2.split(path3.sep);
+  if (segments.some((s) => s === "node_modules" || s.startsWith("."))) {
+    return fail("inside node_modules or a hidden folder");
+  }
+  if (!extensions.includes(path3.extname(real).toLowerCase())) {
+    return fail(`unsupported file type (allowed: ${extensions.join(" ")})`);
+  }
+  const stat = fs3.statSync(real);
+  if (!stat.isFile()) return fail("not a file");
+  if (stat.size > MAX_FILE_BYTES) return fail("larger than 1 MB");
+  const code = fs3.readFileSync(real, "utf8");
+  return {
+    ok: true,
+    file: segments.join("/"),
+    code,
+    lines: code.split("\n").length,
+    bytes: stat.size
+  };
+}
+
 // src/tools/validate.ts
+var SOURCE_EXTENSIONS = [".tsx", ".jsx", ".ts", ".js"];
 var validateCodeSchema = {
-  code: external_exports.string().describe("TSX/JSX source to validate (a component, a snippet, or a whole file)"),
+  code: external_exports.string().optional().describe("TSX/JSX source to validate (a component or a snippet). For a file on disk pass `path` \u2014 the whole file is read, nothing is trimmed."),
+  path: external_exports.union([external_exports.string(), external_exports.array(external_exports.string()).min(1).max(MAX_FILES)]).optional().describe(
+    `Project file to validate, or up to ${MAX_FILES} files: a path relative to the project folder (or absolute inside it). Source files only (.tsx .jsx .ts .js), up to 1 MB each. Use this for files instead of pasting code.`
+  ),
   locale: external_exports.enum(LOCALES).optional().describe("Language for violation messages and fixes (default: en)")
 };
-function validateCodeTool(args) {
-  const result = validateCode(args.code, { locale: args.locale });
+var NOTE_VALID = "Design and code stay in sync \u2014 tokens are the bridge between the Figma source and this code.";
+var NOTE_INVALID = "Fix the errors, then validate again. A value the design needs that no token has stays with a /* ds-ignore(rule-id): reason */ comment on that line \u2014 after the user agreed, or, with nobody to ask, reported as a token candidate.";
+var lineCount = (code) => code.split("\n").length;
+async function validateCodeTool(args, context = {}) {
+  const hasCode = typeof args.code === "string";
+  const hasPath = args.path !== void 0;
+  if (hasCode === hasPath) {
+    return {
+      valid: false,
+      errors: 0,
+      warnings: 0,
+      violations: [],
+      summary: "Nothing was validated: pass either `code` or `path`, not both and not neither.",
+      checked: [],
+      note: "Pass `path` for a file on disk, `code` for a snippet."
+    };
+  }
+  if (hasCode) {
+    const code = args.code;
+    const result = validateCode(code, { locale: args.locale });
+    return {
+      ...result,
+      // What was actually checked — a snippet shorter than the file it came from shows here.
+      checked: [{ lines: lineCount(code), bytes: Buffer.byteLength(code, "utf8") }],
+      note: result.valid ? NOTE_VALID : NOTE_INVALID
+    };
+  }
+  const files = Array.isArray(args.path) ? args.path : [args.path];
+  const roots = resolveProjectRoots(context.clientRoots ? await context.clientRoots() : null);
+  const violations = [];
+  const checked = [];
+  const skipped = [];
+  let errors = 0;
+  let warnings = 0;
+  let singleSummary = "";
+  for (const file2 of files) {
+    const read = readSourceFile(file2, roots, SOURCE_EXTENSIONS);
+    if (!read.ok) {
+      skipped.push({ file: read.file, reason: read.reason });
+      continue;
+    }
+    const result = validateCode(read.code, { locale: args.locale });
+    errors += result.errors;
+    warnings += result.warnings;
+    singleSummary = result.summary;
+    for (const v of result.violations) violations.push({ ...v, file: read.file });
+    checked.push({ file: read.file, lines: read.lines, bytes: read.bytes });
+  }
+  const valid = errors === 0 && skipped.length === 0;
+  const summary = files.length === 1 && skipped.length === 0 ? singleSummary : `${checked.length} file(s) checked \u2014 ${errors} error(s), ${warnings} warning(s)` + (skipped.length > 0 ? `; ${skipped.length} file(s) not read (see skipped)` : "");
   return {
-    ...result,
-    note: result.valid ? "Design and code stay in sync \u2014 tokens are the bridge between the Figma source and this code." : "Fix the errors, then validate again. A value the design needs that no token has stays with a /* ds-ignore(rule-id): reason */ comment on that line \u2014 after the user agreed, or, with nobody to ask, reported as a token candidate."
+    valid,
+    errors,
+    warnings,
+    violations,
+    summary,
+    checked,
+    ...skipped.length > 0 ? { skipped } : {},
+    note: valid ? NOTE_VALID : skipped.length > 0 && errors === 0 ? "Some files were not read, so this is not a pass. Fix the path (see skipped) or pass the code." : NOTE_INVALID
   };
 }
 var TOPICS = [
@@ -58074,7 +58200,7 @@ function buildInstructions() {
       "2. Tokens for everything visual \u2014 search_tokens / get_token. Token NAMES are the API; values are user-configurable. Never hardcode a value.",
       "3. About to write a raw value (hex, px, ms)? Call suggest_tokens \u2014 the tokens hold every value a design needs. A value no token has: with a user to ask, relay the prompt it returns; with nobody to ask (autonomous agent), use the value, leave /* ds-ignore(rule-id): reason */ on that line and report it as a token candidate.",
       "4. Layout \u2014 get_layout_pattern (4/8/12 column grid, token gaps, items-center for icon/text rows).",
-      "5. ALWAYS validate_code on the generated TSX before returning it; fix every error and re-validate. Guidance by topic: get_guidelines.",
+      "5. ALWAYS validate_code on the generated TSX before returning it; fix every error and re-validate. For a file on disk pass `path` (one path or a list) so the whole file is read \u2014 a trimmed copy in `code` is not a check of the file. Guidance by topic: get_guidelines.",
       "",
       `## Allowed classes (whitelist): ${whitelist}.`,
       "This list is the whole vocabulary \u2014 the tokens hold every value a design needs: semantic colors in place of",
@@ -58105,7 +58231,7 @@ function createPrototypePrompt(brief, locale) {
     "   (brand hex, specific px), call suggest_tokens and follow its guidance \u2014 ask the user",
     "   when there is one; otherwise keep the value with a ds-ignore comment and list it as a",
     "   token candidate.",
-    "5. Run validate_code on the finished TSX. Fix every error, re-run until valid, and only",
+    "5. Run validate_code on the finished TSX (pass `path` for files on disk). Fix every error, re-run until valid, and only",
     "   then return the code. Mention any warnings you intentionally kept.",
     "",
     "Prototype quality bar: responsive (mobile-first, md:/lg: variants), dark-mode safe",
@@ -58155,7 +58281,7 @@ var TOOLS = [
   },
   {
     name: "validate_code",
-    description: "REQUIRED before returning generated TSX/JSX: checks the code against the 7onic design-system rules (token whitelist, semantic-first colors, no arbitrary values, no dark: prefix, components over raw HTML, no visual overrides). Returns violations with line numbers and locale-aware fixes (en/ja/ko).",
+    description: "REQUIRED before returning generated TSX/JSX: checks the code against the 7onic design-system rules (token whitelist, semantic-first colors, token classes in place of arbitrary values, components over raw HTML). Pass `path` for a file on disk (one path or a list) \u2014 the server reads the whole file, so a long file is never checked from a trimmed copy; pass `code` for a snippet. Returns violations with line numbers and locale-aware fixes (en/ja/ko), plus `checked` (lines and bytes actually validated).",
     inputSchema: validateCodeSchema,
     handler: validateCodeTool
   },
@@ -58180,6 +58306,15 @@ function createServer() {
     { name: SERVER_NAME, version: SERVER_VERSION },
     { instructions: buildInstructions() }
   );
+  const clientRoots = async () => {
+    try {
+      if (!server.server.getClientCapabilities()?.roots) return null;
+      const { roots } = await server.server.listRoots();
+      return roots.filter((r) => r.uri.startsWith("file://")).map((r) => fileURLToPath2(r.uri));
+    } catch {
+      return null;
+    }
+  };
   server.registerPrompt(
     "create_prototype",
     {
@@ -58203,7 +58338,7 @@ function createServer() {
     server.registerTool(
       tool.name,
       { description: tool.description, inputSchema: tool.inputSchema },
-      async (args) => asText(tool.handler(args))
+      async (args) => asText(await tool.handler(args, { clientRoots }))
     );
   }
   for (const res of RESOURCES) {

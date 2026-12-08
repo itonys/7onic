@@ -3,6 +3,10 @@
 // verified llms examples (false-positive sweep). Run: npm run verify-validate.
 import { validateCode } from '../src/validate/engine.js'
 import { loadComponents } from '../src/data/artifacts.js'
+import { validateCodeTool } from '../src/tools/validate.js'
+import * as fs from 'node:fs'
+import * as os from 'node:os'
+import * as path from 'node:path'
 
 let failed = false
 function check(label: string, ok: boolean, detail: string) {
@@ -220,6 +224,92 @@ check(`llms examples: ${total} checked, errors in ${errorExamples}`, errorExampl
 // Warnings are informational (not gated) — review that each one is intended.
 console.log(`INFO  llms example warnings: ${warningCount}`)
 for (const w of warningDetails.slice(0, 20)) console.log(`      ${w}`)
+
+// --- (d) path input: the server reads project source files, and only those ---
+console.log('=== (d) path input ===')
+{
+  const base = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'validate-path-')))
+  const project = path.join(base, 'project')
+  const outside = path.join(base, 'outside')
+  fs.mkdirSync(path.join(project, 'src'), { recursive: true })
+  fs.mkdirSync(path.join(project, 'node_modules', 'pkg'), { recursive: true })
+  fs.mkdirSync(path.join(project, '.cache'), { recursive: true })
+  fs.mkdirSync(outside, { recursive: true })
+  const clean = `export const A = () => <div className="bg-background text-foreground p-4">ok</div>\n`
+  const dirty = `export const B = () => (\n  <div className="bg-blue-500 p-[17px]">x</div>\n)\n`
+  fs.writeFileSync(path.join(project, 'src', 'clean.tsx'), clean)
+  fs.writeFileSync(path.join(project, 'src', 'dirty.tsx'), dirty)
+  fs.writeFileSync(path.join(project, '.env'), 'SECRET=1\n')
+  fs.writeFileSync(path.join(project, 'config.json'), '{}\n')
+  fs.writeFileSync(path.join(project, 'node_modules', 'pkg', 'index.js'), 'module.exports = 1\n')
+  fs.writeFileSync(path.join(project, '.cache', 'x.tsx'), clean)
+  fs.writeFileSync(path.join(project, 'src', 'big.tsx'), '// x\n'.repeat(260_000))
+  fs.writeFileSync(path.join(outside, 'secret.tsx'), clean)
+  fs.symlinkSync(path.join(outside, 'secret.tsx'), path.join(project, 'src', 'link.tsx'))
+
+  const ctx = { clientRoots: async () => [project] }
+  const run = (p: string | string[], context: { clientRoots?: () => Promise<string[] | null> } = ctx) =>
+    validateCodeTool({ path: p }, context) as Promise<any>
+
+  const one = await run('src/clean.tsx')
+  check('relative path is read whole', one.valid === true && one.checked.length === 1 &&
+    one.checked[0].file === 'src/clean.tsx' && one.checked[0].lines === clean.split('\n').length &&
+    one.checked[0].bytes === Buffer.byteLength(clean), JSON.stringify(one.checked))
+
+  const abs = await run(path.join(project, 'src', 'dirty.tsx'))
+  check('absolute path inside the project reports with file + line',
+    abs.valid === false && abs.errors >= 2 && abs.violations.every((v: any) => v.file === 'src/dirty.tsx') &&
+    abs.violations.some((v: any) => v.rule === 'raw-color' && v.line === 2), JSON.stringify(abs.violations.map((v: any) => [v.rule, v.line, v.file])))
+
+  const many = await run(['src/clean.tsx', 'src/dirty.tsx'])
+  check('several files: totals and per-file entries', many.checked.length === 2 && many.errors === abs.errors &&
+    many.valid === false && /2 file\(s\) checked/.test(many.summary), many.summary)
+
+  const refused: Array<[string, string, RegExp]> = [
+    ['file outside the project (absolute)', path.join(outside, 'secret.tsx'), /outside the project folder/],
+    ['parent traversal', '../outside/secret.tsx', /outside the project folder/],
+    ['symbolic link pointing outside', 'src/link.tsx', /symbolic link/],
+    ['.env', '.env', /hidden folder|unsupported/],
+    ['non-source file', 'config.json', /unsupported file type/],
+    ['node_modules', 'node_modules/pkg/index.js', /node_modules/],
+    ['hidden folder', '.cache/x.tsx', /hidden folder/],
+    ['file larger than 1 MB', 'src/big.tsx', /larger than 1 MB/],
+    ['missing file', 'src/nope.tsx', /not found/],
+    ['directory', 'src', /unsupported|not a file/],
+  ]
+  for (const [label, target, reason] of refused) {
+    const r = await run(target)
+    check(`refused: ${label}`, r.valid === false && r.checked.length === 0 && r.skipped?.length === 1 &&
+      reason.test(r.skipped[0].reason) && r.violations.length === 0, JSON.stringify(r.skipped ?? r))
+  }
+
+  const mixed = await run(['src/clean.tsx', '.env'])
+  check('a skipped file makes the result not valid', mixed.valid === false && mixed.checked.length === 1 &&
+    mixed.skipped.length === 1 && mixed.errors === 0, JSON.stringify(mixed))
+
+  const wide = await run('src/clean.tsx', { clientRoots: async () => [os.homedir()] })
+  check('home directory as the project folder is refused', wide.valid === false && wide.checked.length === 0 &&
+    /home directory/.test(wide.skipped[0].reason), JSON.stringify(wide.skipped))
+
+  const cwdBefore = process.cwd()
+  process.chdir(project)
+  const fallback = await run('src/clean.tsx', {})
+  process.chdir(cwdBefore)
+  check('without client roots the working directory is the project', fallback.valid === true &&
+    fallback.checked[0]?.file === 'src/clean.tsx', JSON.stringify(fallback))
+
+  const snippet = await validateCodeTool({ code: dirty }) as any
+  check('code input reports what was checked', snippet.checked.length === 1 &&
+    snippet.checked[0].lines === dirty.split('\n').length && snippet.checked[0].bytes === Buffer.byteLength(dirty) &&
+    snippet.violations.every((v: any) => v.file === undefined), JSON.stringify(snippet.checked))
+
+  const both = await validateCodeTool({ code: clean, path: 'src/clean.tsx' }, ctx) as any
+  const neither = await validateCodeTool({}, ctx) as any
+  check('code and path together, or neither, validates nothing', both.valid === false && neither.valid === false &&
+    both.checked.length === 0 && neither.checked.length === 0, JSON.stringify([both.summary, neither.summary]))
+
+  fs.rmSync(base, { recursive: true, force: true })
+}
 
 console.log(failed ? 'RESULT: FAIL' : 'RESULT: OK')
 process.exit(failed ? 1 : 0)

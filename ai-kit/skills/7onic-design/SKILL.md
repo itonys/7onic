@@ -56,7 +56,11 @@ is 4/8/12 columns (mobile/tablet/desktop); icon+text rows always use
 
 ## Step 4 — Write, then validate (non-negotiable)
 
-Write the code, then run `validate_code` on every file you produced:
+Write the code, then run `validate_code` on every file you produced.
+Pass the file as `path` (one path or a list of up to 20) — the server
+reads the whole file. Do not paste a shortened copy as `code`: a check of
+a trimmed copy is not a check of the file, and the `checked` field in the
+result (lines and bytes validated) shows the difference.
 
 1. errors > 0 → fix using the per-violation `fix` guidance and re-run.
    Repeat until `valid: true`.

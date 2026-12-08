@@ -32,7 +32,8 @@ blocker instead of improvising from memory.
    and list it as a token candidate in your report.
 4. **Layout via `get_layout_pattern`** — 4/8/12 column grid, token gaps,
    `items-center` for icon+text rows.
-5. **Validate before returning.** Run `validate_code` on every file you
+5. **Validate before returning.** Pass each file as `path` (the server
+   reads the whole file — never a trimmed copy as `code`). Run `validate_code` on every file you
    wrote; fix and re-run until `valid: true`. Code that fails validation
    must not appear in your final answer. Report remaining warnings with
    one-line justifications.

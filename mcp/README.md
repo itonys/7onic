@@ -34,7 +34,7 @@ Docs: https://7onic.design/components/mcp
   token for raw hex/px/ms values, with a user-confirmation protocol),
   `list_components` / `get_component` / `get_component_examples` (41 internal
   records; the public catalog counts 42 — charts split into 4, utilities
-  excluded), `get_layout_pattern`, `validate_code` (15 rules, en/ja/ko
+  excluded), `get_layout_pattern`, `validate_code` (15 rules, `code` or project file `path`, en/ja/ko
   messages, `ds-ignore` suppression), `get_guidelines`
 - **Resources (3)** — `design://7onic/{rules/core,tokens/cheatsheet,components/catalog}`
 - **Prompt (1)** — `create_prototype` (guided discovery → tokens → layout → validate loop)
