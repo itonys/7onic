@@ -14,6 +14,10 @@ This project follows [Semantic Versioning](https://semver.org/) and uses synchro
 
 - **MCP `validate_code` reads project files by `path`.** Pass one path or up to 20 and the server reads the whole file itself, so a long file is no longer checked from a pasted, trimmed copy. Only source files (`.tsx` `.jsx` `.ts` `.js`, up to 1 MB) inside the project folder are read — the folder the MCP client reports, or the server's working directory. Paths outside it, symbolic links that lead outside, `node_modules`, hidden folders and other file types are refused, and nothing is read when the working folder is the home directory. The result adds `checked` (file, lines and bytes validated — also for `code` input), `file` on each violation, and `skipped` (file and reason); a file that was not read makes the result not valid. Existing fields are unchanged. Claude Code plugin 0.2.19.
 
+#### Removed
+
+- **`@radix-ui/react-toast` is no longer a dependency.** `Toast` is implemented without Radix and never imported this package; it was listed since the first release. Nothing in the components changes. If your own code imports `@radix-ui/react-toast` and relied on it arriving through this package, add it to your project's dependencies.
+
 ---
 
 ## [0.3.23] — 2026-12-08
