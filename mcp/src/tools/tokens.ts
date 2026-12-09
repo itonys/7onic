@@ -47,7 +47,7 @@ export function searchTokens(args: { query: string; category?: string }) {
     hint:
       results.length === 0
         ? 'No match. Try broader terms (color/spacing/typography) or pass a category.'
-        : 'Use the listed classes as-is. Token values are user-configurable — the NAMES are the API; never hardcode values.',
+        : 'Use the listed classes as-is — a class name can differ from its CSS variable (--color-primary-text is painted by text-primary-foreground), so never build a class from cssVar. Token values are user-configurable — the NAMES are the API; never hardcode values.',
   }
 }
 
@@ -67,6 +67,21 @@ export function getToken(args: { name: string }) {
       e.cssVar.replace(/^--/, '').toLowerCase() === q ||
       e.classes.some((c) => c.toLowerCase() === q),
   )
+  // A theme variable name without its prefix ("primary-text" for
+  // --color-primary-text). Its class may be named differently
+  // (text-primary-foreground), so say which class paints it.
+  if (matches.length === 0) {
+    const byVar = entries.filter(
+      (e) => e.category === 'colors' && e.cssVar.replace(/^--color-/, '').toLowerCase() === q,
+    )
+    if (byVar.length > 0) {
+      return {
+        found: true,
+        matches: byVar.map(publicEntry),
+        note: `"${args.name}" is the CSS variable --color-${q}, not a class name. Use the classes listed in matches (e.g. ${byVar[0].classes.find((c) => c.startsWith('text-')) ?? byVar[0].classes[0] ?? byVar[0].name}).`,
+      }
+    }
+  }
   if (matches.length === 0) {
     const near = searchWords(fuse, args.name, 3).map((e) => e.name)
     return { found: false, name: args.name, didYouMean: near }

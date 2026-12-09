@@ -105,6 +105,25 @@ for (const f of FIXTURES) {
   check(f.group, hit, `expected rule "${f.rule}", got [${r.violations.map((v) => v.rule).join(', ') || 'none'}]`)
 }
 
+// A class built from a theme variable name (text-primary-text) is not a class;
+// the fix names the class that paints that variable.
+console.log('=== (a0) variable-named color classes ===')
+{
+  const cases: Array<[string, string, string]> = [
+    ['text-primary-text', 'text-primary-foreground', 'primary foreground'],
+    ['hover:text-error-text', 'text-error-foreground', 'with a state prefix'],
+    ['border-focus-ring/50', 'border-ring', 'with an opacity modifier'],
+    ['bg-disabled-text', 'bg-disabled-foreground', 'background utility'],
+  ]
+  for (const [cls, want, label] of cases) {
+    const r = validateCode(`export const A = () => <div className="${cls}">x</div>`)
+    const v = r.violations.find((x) => x.rule === 'not-in-whitelist')
+    check(`variable-named class names its class: ${label}`, Boolean(v && v.fix.includes(want)), JSON.stringify(r.violations))
+  }
+  const plain = validateCode(`export const A = () => <div className="bg-violet-500">x</div>`)
+  check('other unknown classes keep the plain fix', plain.violations.every((v) => !v.fix.includes('--color-')), JSON.stringify(plain.violations))
+}
+
 // inline-style boundaries: sizes computed from data pass, everything else reports.
 console.log('=== (a1) inline style boundaries ===')
 {

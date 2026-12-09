@@ -6,6 +6,16 @@ This project follows [Semantic Versioning](https://semver.org/) and uses synchro
 
 ---
 
+## [Unreleased]
+
+### @7onic-ui/react
+
+#### Changed
+
+- **MCP: class names built from a CSS variable name point to the right class.** Some colors are painted by a class named differently from their variable (`--color-primary-text` → `text-primary-foreground`, `--color-focus-ring` → `ring`). `validate_code` already reported a class such as `text-primary-text` as `not-in-whitelist`; its fix now names the class to use. `get_token` finds a token by its variable name (`primary-text`) and says which class paints it, and the `search_tokens` hint says not to build a class from `cssVar`. Claude Code plugin 0.2.21.
+
+---
+
 ## [0.3.24] — 2026-12-08
 
 ### @7onic-ui/react

@@ -56782,7 +56782,7 @@ function searchTokens(args) {
     query: args.query,
     count: results.length,
     results: results.map(publicEntry),
-    hint: results.length === 0 ? "No match. Try broader terms (color/spacing/typography) or pass a category." : "Use the listed classes as-is. Token values are user-configurable \u2014 the NAMES are the API; never hardcode values."
+    hint: results.length === 0 ? "No match. Try broader terms (color/spacing/typography) or pass a category." : "Use the listed classes as-is \u2014 a class name can differ from its CSS variable (--color-primary-text is painted by text-primary-foreground), so never build a class from cssVar. Token values are user-configurable \u2014 the NAMES are the API; never hardcode values."
   };
 }
 var getTokenSchema = {
@@ -56795,6 +56795,18 @@ function getToken(args) {
   const matches = entries.filter(
     (e4) => e4.name.toLowerCase() === q || e4.cssVar.replace(/^--/, "").toLowerCase() === q || e4.classes.some((c2) => c2.toLowerCase() === q)
   );
+  if (matches.length === 0) {
+    const byVar = entries.filter(
+      (e4) => e4.category === "colors" && e4.cssVar.replace(/^--color-/, "").toLowerCase() === q
+    );
+    if (byVar.length > 0) {
+      return {
+        found: true,
+        matches: byVar.map(publicEntry),
+        note: `"${args.name}" is the CSS variable --color-${q}, not a class name. Use the classes listed in matches (e.g. ${byVar[0].classes.find((c2) => c2.startsWith("text-")) ?? byVar[0].classes[0] ?? byVar[0].name}).`
+      };
+    }
+  }
   if (matches.length === 0) {
     const near = searchWords(fuse, args.name, 3).map((e4) => e4.name);
     return { found: false, name: args.name, didYouMean: near };
@@ -57513,7 +57525,26 @@ function checkClass(ctx, hit) {
   if (STRUCTURAL_EXACT.has(noMod) || STRUCTURAL_PREFIX.test(noMod)) return;
   const grad = noMod.match(/^(from|to|via)-(.+)$/);
   if (grad && ctx.colorNames.has(grad[2])) return;
-  report(ctx, "not-in-whitelist", line, cls);
+  report(ctx, "not-in-whitelist", line, cls, variableNamedColorFix(ctx, noMod));
+}
+var COLOR_UTIL = /^(bg|text|border(?:-[trblxy])?|ring|divide|fill|stroke|outline|accent|caret|decoration|placeholder)-(.+)$/;
+function variableNamedColorFix(ctx, cls) {
+  const m = cls.match(COLOR_UTIL);
+  const names = m ? ctx.themeColorVars.get(m[2]) : void 0;
+  if (!m || !names) return "";
+  return names.length > 0 ? `\u2192 ${names.map((n) => `${m[1]}-${n}`).join(" / ")} (--color-${m[2]})` : `(--color-${m[2]})`;
+}
+function themeColorVarClasses(data) {
+  const map2 = /* @__PURE__ */ new Map();
+  for (const key of Object.keys(data.themes.light)) {
+    if (key.startsWith("color-") && !key.endsWith("-rgb")) map2.set(key.slice("color-".length), []);
+  }
+  for (const [name, raw] of Object.entries(data.colorScale)) {
+    const v = raw.match(/var\(--color-([\w-]+?)(?:-rgb)?\)/);
+    const names = v ? map2.get(v[1]) : void 0;
+    if (names && !names.includes(name)) names.push(name);
+  }
+  return map2;
 }
 function checkClassList(ctx, classes, line, owner) {
   const names = classes.map((c2) => c2.cls);
@@ -57726,6 +57757,7 @@ function validateCode(code, opts = {}) {
     whitelist: new Set(data.whitelist.classes),
     componentNames,
     colorNames: new Set(Object.keys(data.colorScale)),
+    themeColorVars: themeColorVarClasses(data),
     iconClasses: Object.keys(data.tokens.iconSize ?? {}).map((k4) => `icon-${k4}`),
     propValues: buildPropValues(artifact.components),
     foreignNames: /* @__PURE__ */ new Set(),

@@ -110,6 +110,9 @@ interface Ctx {
   whitelist: Set<string>
   componentNames: Set<string>
   colorNames: Set<string>
+  /** Theme color variable name without `--color-` → the color names whose
+   *  classes paint it (e.g. "primary-text" → ["primary-foreground"]). */
+  themeColorVars: Map<string, string[]>
   iconClasses: string[]
   /** `Element|prop` -> documented values (+ the prop description for the fix text). */
   propValues: Map<string, { values: string[]; description: string }>
@@ -161,7 +164,33 @@ function checkClass(ctx: Ctx, hit: ClassHit) {
   // from-/to-/via- gradient stops with token colors (rule #4).
   const grad = noMod.match(/^(from|to|via)-(.+)$/)
   if (grad && ctx.colorNames.has(grad[2])) return
-  report(ctx, 'not-in-whitelist', line, cls)
+  report(ctx, 'not-in-whitelist', line, cls, variableNamedColorFix(ctx, noMod))
+}
+
+// Theme CSS variables and class names differ for some colors
+// (--color-primary-text is painted by text-primary-foreground). A class built
+// from the variable name does not exist; name the class that does.
+const COLOR_UTIL = /^(bg|text|border(?:-[trblxy])?|ring|divide|fill|stroke|outline|accent|caret|decoration|placeholder)-(.+)$/
+function variableNamedColorFix(ctx: Ctx, cls: string): string {
+  const m = cls.match(COLOR_UTIL)
+  const names = m ? ctx.themeColorVars.get(m[2]) : undefined
+  if (!m || !names) return ''
+  return names.length > 0
+    ? `→ ${names.map((n) => `${m[1]}-${n}`).join(' / ')} (--color-${m[2]})`
+    : `(--color-${m[2]})`
+}
+
+function themeColorVarClasses(data: ReturnType<typeof loadDesignData>): Map<string, string[]> {
+  const map = new Map<string, string[]>()
+  for (const key of Object.keys(data.themes.light)) {
+    if (key.startsWith('color-') && !key.endsWith('-rgb')) map.set(key.slice('color-'.length), [])
+  }
+  for (const [name, raw] of Object.entries(data.colorScale)) {
+    const v = raw.match(/var\(--color-([\w-]+?)(?:-rgb)?\)/)
+    const names = v ? map.get(v[1]) : undefined
+    if (names && !names.includes(name)) names.push(name)
+  }
+  return map
 }
 
 // Per-className-string rules (need the whole class list together).
@@ -422,6 +451,7 @@ export function validateCode(code: string, opts: { locale?: Locale; jsx?: boolea
     whitelist: new Set(data.whitelist.classes),
     componentNames,
     colorNames: new Set(Object.keys(data.colorScale)),
+    themeColorVars: themeColorVarClasses(data),
     iconClasses: Object.keys(data.tokens.iconSize ?? {}).map((k) => `icon-${k}`),
     propValues: buildPropValues(artifact.components),
     foreignNames: new Set(),

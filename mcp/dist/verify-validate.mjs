@@ -15348,7 +15348,26 @@ function checkClass(ctx, hit) {
   if (STRUCTURAL_EXACT.has(noMod) || STRUCTURAL_PREFIX.test(noMod)) return;
   const grad = noMod.match(/^(from|to|via)-(.+)$/);
   if (grad && ctx.colorNames.has(grad[2])) return;
-  report(ctx, "not-in-whitelist", line, cls);
+  report(ctx, "not-in-whitelist", line, cls, variableNamedColorFix(ctx, noMod));
+}
+var COLOR_UTIL = /^(bg|text|border(?:-[trblxy])?|ring|divide|fill|stroke|outline|accent|caret|decoration|placeholder)-(.+)$/;
+function variableNamedColorFix(ctx, cls) {
+  const m = cls.match(COLOR_UTIL);
+  const names = m ? ctx.themeColorVars.get(m[2]) : void 0;
+  if (!m || !names) return "";
+  return names.length > 0 ? `\u2192 ${names.map((n) => `${m[1]}-${n}`).join(" / ")} (--color-${m[2]})` : `(--color-${m[2]})`;
+}
+function themeColorVarClasses(data) {
+  const map2 = /* @__PURE__ */ new Map();
+  for (const key of Object.keys(data.themes.light)) {
+    if (key.startsWith("color-") && !key.endsWith("-rgb")) map2.set(key.slice("color-".length), []);
+  }
+  for (const [name, raw] of Object.entries(data.colorScale)) {
+    const v = raw.match(/var\(--color-([\w-]+?)(?:-rgb)?\)/);
+    const names = v ? map2.get(v[1]) : void 0;
+    if (names && !names.includes(name)) names.push(name);
+  }
+  return map2;
 }
 function checkClassList(ctx, classes, line, owner) {
   const names = classes.map((c2) => c2.cls);
@@ -15561,6 +15580,7 @@ function validateCode(code, opts = {}) {
     whitelist: new Set(data.whitelist.classes),
     componentNames,
     colorNames: new Set(Object.keys(data.colorScale)),
+    themeColorVars: themeColorVarClasses(data),
     iconClasses: Object.keys(data.tokens.iconSize ?? {}).map((k4) => `icon-${k4}`),
     propValues: buildPropValues(artifact2.components),
     foreignNames: /* @__PURE__ */ new Set(),
@@ -39140,6 +39160,22 @@ for (const f3 of FIXTURES) {
   const r = validateCode(f3.code);
   const hit = r.violations.some((v) => v.rule === f3.rule);
   check2(f3.group, hit, `expected rule "${f3.rule}", got [${r.violations.map((v) => v.rule).join(", ") || "none"}]`);
+}
+console.log("=== (a0) variable-named color classes ===");
+{
+  const cases = [
+    ["text-primary-text", "text-primary-foreground", "primary foreground"],
+    ["hover:text-error-text", "text-error-foreground", "with a state prefix"],
+    ["border-focus-ring/50", "border-ring", "with an opacity modifier"],
+    ["bg-disabled-text", "bg-disabled-foreground", "background utility"]
+  ];
+  for (const [cls, want, label] of cases) {
+    const r = validateCode(`export const A = () => <div className="${cls}">x</div>`);
+    const v = r.violations.find((x) => x.rule === "not-in-whitelist");
+    check2(`variable-named class names its class: ${label}`, Boolean(v && v.fix.includes(want)), JSON.stringify(r.violations));
+  }
+  const plain = validateCode(`export const A = () => <div className="bg-violet-500">x</div>`);
+  check2("other unknown classes keep the plain fix", plain.violations.every((v) => !v.fix.includes("--color-")), JSON.stringify(plain.violations));
 }
 console.log("=== (a1) inline style boundaries ===");
 {
