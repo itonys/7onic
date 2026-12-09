@@ -894,6 +894,19 @@ import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader,
 
 **Sub-components:** CardImage, CardHeader, CardTitle (with `icon`), CardDescription, CardAction, CardContent, CardFooter
 
+**Content only (no CardHeader):** CardContent takes the top padding itself when it is the first child or sits right below CardImage, so a card can start with its content — a small label, a badge row, a figure. For content flush with the top edge, pass `first:pt-0`.
+
+```tsx
+import { Badge, Card, CardContent } from '@7onic-ui/react'
+
+<Card variant="outline" size="sm">
+  <CardContent className="flex flex-col gap-4">
+    <Badge>New</Badge>
+    <p className="text-sm text-text-muted">Main content</p>
+  </CardContent>
+</Card>
+```
+
 ---
 
 ### Table

@@ -4,6 +4,18 @@ All notable changes to the `7onic` CLI package will be documented in this file.
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [0.1.34] — 2026-12-09
+
+### 7onic
+
+#### Fixed
+
+- **`add card` copies the CardContent top-padding fix.** A card that starts with CardContent, or has CardContent right below CardImage, no longer puts its first line against the top edge.
+
+#### Changed
+
+- **`init --claude` installs the updated skill and agent.** They tell the assistant to use `get_layout_pattern`'s `spacingRoles` and `iconTextPairs`, so elements of the same role get the same gap across a screen.
+
 ## [0.1.33] — 2026-12-08
 
 ### 7onic

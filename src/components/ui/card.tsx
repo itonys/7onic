@@ -169,6 +169,15 @@ const sizeLastPbMap = {
   lg: 'last:pb-6 sm:last:pb-8',       // 24px → 32px
 } as const
 
+// Top padding for CardContent when nothing above it gives one: the first
+// child (no CardHeader) or right below a CardImage — same values as CardHeader.
+// After a CardHeader or another CardContent it stays 0 (the header's inner pb).
+const sizeContentTMap = {
+  sm: 'first:pt-5 [[data-card-image]+&]:pt-5',
+  default: 'first:pt-5 sm:first:pt-6 [[data-card-image]+&]:pt-5 sm:[[data-card-image]+&]:pt-6',
+  lg: 'first:pt-6 sm:first:pt-8 [[data-card-image]+&]:pt-6 sm:[[data-card-image]+&]:pt-8',
+} as const
+
 // ── CardImage ──
 // Overlay opacity to Tailwind class mapping
 const overlayOpacityMap: Record<number, string> = {
@@ -206,7 +215,7 @@ const CardImage = React.forwardRef<HTMLImageElement, CardImageProps>(
         : null
 
       return (
-        <div className={cn('relative shrink-0 w-48 overflow-hidden', className)}>
+        <div data-card-image="" className={cn('relative shrink-0 w-48 overflow-hidden', className)}>
           <img
             ref={ref}
             alt={alt}
@@ -225,7 +234,7 @@ const CardImage = React.forwardRef<HTMLImageElement, CardImageProps>(
       const opacityClass = overlayOpacityMap[overlayOpacity] || 'from-black/60'
 
       return (
-        <div className="relative w-full shrink-0 overflow-hidden">
+        <div data-card-image="" className="relative w-full shrink-0 overflow-hidden">
           <img
             ref={ref}
             alt={alt}
@@ -241,6 +250,7 @@ const CardImage = React.forwardRef<HTMLImageElement, CardImageProps>(
       <img
         ref={ref}
         alt={alt}
+        data-card-image=""
         className={cn('w-full object-cover shrink-0', className)}
         {...props}
       />
@@ -364,7 +374,7 @@ const CardContent = React.forwardRef<HTMLDivElement, CardContentProps>(
     return (
       <div
         ref={ref}
-        className={cn(sizePaddingXMap[size], 'pb-0', sizeLastPbMap[size], className)}
+        className={cn(sizePaddingXMap[size], 'pb-0', sizeContentTMap[size], sizeLastPbMap[size], className)}
         {...props}
       />
     )

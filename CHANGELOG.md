@@ -6,12 +6,17 @@ This project follows [Semantic Versioning](https://semver.org/) and uses synchro
 
 ---
 
-## [Unreleased]
+## [0.3.25] — 2026-12-09
 
 ### @7onic-ui/react
 
+#### Fixed
+
+- **CardContent gets top padding when nothing above it gives one.** A card that starts with CardContent (no CardHeader) or has CardContent right below CardImage put its first line against the top edge or the image. CardContent now takes the same top padding as CardHeader in those two places (sm 20px · default 20 → 24px · lg 24 → 32px). After a CardHeader or another CardContent it stays 0, so cards with a header look the same. If you added your own top spacing there (`mt-3`, `pt-4`), remove it; to keep content flush with the top, pass `first:pt-0`.
+
 #### Changed
 
+- **MCP: one spacing value per role.** `get_layout_pattern` now returns `spacingRoles` (page padding, between sections, blocks in a section, elements in a card, form fields, button row in a card `gap-2`, dialog footer buttons `gap-3`, card padding from `Card size`) and `iconTextPairs` (icon size and gap for `text-xs` → `text-lg`), with the rule that elements of the same role use the same gap across a screen. The values are the ones the components and the spacing docs page already use. The Card example adds a content-only card. Claude Code plugin 0.2.22.
 - **MCP: class names built from a CSS variable name point to the right class.** Some colors are painted by a class named differently from their variable (`--color-primary-text` → `text-primary-foreground`, `--color-focus-ring` → `ring`). `validate_code` already reported a class such as `text-primary-text` as `not-in-whitelist`; its fix now names the class to use. `get_token` finds a token by its variable name (`primary-text`) and says which class paints it, and the `search_tokens` hint says not to build a class from `cssVar`. Claude Code plugin 0.2.21.
 
 ---

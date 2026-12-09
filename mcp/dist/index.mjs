@@ -57066,7 +57066,7 @@ var PATTERNS = {
     description: "Component-level composition (always items-center for icon/text rows).",
     recipes: [
       { label: "vertical stack", classes: "flex flex-col gap-2", usage: "Label + control + helper" },
-      { label: "horizontal row", classes: "flex items-center gap-2", usage: "Icon + text, button rows \u2014 NEVER items-start with manual mt-* nudges" },
+      { label: "horizontal row", classes: "flex items-center gap-2", usage: "Icon + text (gap follows iconTextPairs), button row in a card \u2014 items-center aligns them, so no mt-* nudges" },
       { label: "form field", classes: "flex flex-col gap-1.5", usage: "Use the Field component when label/error handling is needed" },
       { label: "space-between row", classes: "flex items-center justify-between gap-4", usage: "Card header with action" }
     ]
@@ -57079,12 +57079,29 @@ var PATTERNS = {
     ]
   }
 };
+var SPACING_ROLES = [
+  { label: "page padding", classes: "p-4 md:p-6 lg:p-8", usage: "Outer padding of a page" },
+  { label: "between sections", classes: "gap-6 md:gap-8", usage: "Top-level sections of a page" },
+  { label: "between blocks in a section", classes: "gap-6", usage: "Cards, tables, charts inside one section" },
+  { label: "between elements in a card", classes: "gap-4", usage: "Content stacked inside CardContent" },
+  { label: "between form fields", classes: "gap-3", usage: "Field after Field in a form" },
+  { label: "button row in a card or section", classes: "gap-2", usage: "CardFooter already applies it" },
+  { label: "dialog footer buttons", classes: "gap-3", usage: "ModalFooter / DrawerFooter already apply it" },
+  { label: "card padding", classes: "", usage: "Card size prop (sm / default / lg) sets it \u2014 CardHeader, CardContent and CardFooter carry the padding" }
+];
+var ICON_TEXT_PAIRS = [
+  { label: "text-xs", classes: "icon-xs gap-1", usage: "flex items-center" },
+  { label: "text-sm", classes: "icon-xs gap-2", usage: "flex items-center" },
+  { label: "text-md / text-base", classes: "icon-sm gap-2", usage: "flex items-center" },
+  { label: "text-lg", classes: "icon-md gap-3", usage: "flex items-center" }
+];
 function validateRecipes(whitelist) {
   const tokenScale = /^(-?(p|px|py|pt|pr|pb|pl|m|mx|my|gap|gap-x|gap-y|space-x|space-y)-|text-|rounded|shadow-|duration-|icon-)/;
   const invalid = [];
-  for (const { recipes } of Object.values(PATTERNS)) {
+  const groups = [...Object.values(PATTERNS).map((p4) => p4.recipes), SPACING_ROLES, ICON_TEXT_PAIRS];
+  for (const recipes of groups) {
     for (const r of recipes) {
-      for (const cls of r.classes.split(/\s+/)) {
+      for (const cls of r.classes.split(/\s+/).filter(Boolean)) {
         const bare = cls.replace(/^(sm|md|lg|xl|2xl):/, "");
         if (bare.endsWith("-auto")) continue;
         if (tokenScale.test(bare) && !whitelist.has(bare)) invalid.push(cls);
@@ -57106,8 +57123,10 @@ function getLayoutPattern(args) {
     ...args.context ? { context: args.context } : {},
     description: pattern.description,
     recipes: pattern.recipes,
+    spacingRoles: SPACING_ROLES,
+    iconTextPairs: ICON_TEXT_PAIRS,
     grid: "Column system: 4 (mobile) / 8 (tablet, md:) / 12 (desktop, lg:). Breakpoints are token-defined: sm 640 / md 768 / lg 1024 / xl 1280 / 2xl 1536.",
-    rules: "Structural utilities only + token spacing (gap-*, p-*, space-y-*). No arbitrary values except h-[]/w-[] layout dimensions. Icon/text rows always use items-center.",
+    rules: "Structural utilities only + token spacing (gap-*, p-*, space-y-*). No arbitrary values except h-[]/w-[] layout dimensions. Icon/text rows always use items-center. One role, one value: use spacingRoles and iconTextPairs, and give every element of the same role the same gap across the screen; a role not listed gets one value chosen once and reused.",
     ...invalid.length > 0 ? { warning: `Recipe classes missing from the current token whitelist: ${invalid.join(", ")} \u2014 tokens may have been renamed.` } : {}
   };
 }

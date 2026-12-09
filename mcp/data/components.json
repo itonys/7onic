@@ -1,6 +1,6 @@
 {
   "generatedFrom": "public/llms-full.txt",
-  "sourceHash": "a147dbc52f3b0469c8403eb140a82655fe799a0ce9d4b94c9ac5590889e264aa",
+  "sourceHash": "931614feeaeb9455a6dd157221e01d7cdc97e597ef71f3ed66d60b15114efc8e",
   "count": 41,
   "components": [
     {
@@ -2827,7 +2827,8 @@
         "CardHeader",
         "CardImage",
         "CardTitle",
-        "IconButton"
+        "IconButton",
+        "Badge"
       ],
       "compound": true,
       "subComponents": [
@@ -2974,7 +2975,9 @@
           "description": "Padding scale"
         }
       ],
-      "notes": [],
+      "notes": [
+        "**Content only (no CardHeader):** CardContent takes the top padding itself when it is the first child or sits right below CardImage, so a card can start with its content — a small label, a badge row, a figure. For content flush with the top edge, pass `first:pt-0`."
+      ],
       "a11y": [],
       "related": [
         "Avatar",
@@ -2985,7 +2988,8 @@
         "/components/card"
       ],
       "examples": [
-        "import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardImage, CardTitle, IconButton } from '@7onic-ui/react'\n\n<Card variant=\"default\" interactive>\n  <CardImage src=\"/cover.jpg\" overlay overlayOpacity={40} />\n  <CardHeader>\n    <CardTitle icon={<StarIcon />}>Featured</CardTitle>\n    <CardDescription>Card description</CardDescription>\n    <CardAction><IconButton variant=\"ghost\"><MoreIcon /></IconButton></CardAction>\n  </CardHeader>\n  <CardContent>Main content</CardContent>\n  <CardFooter>Footer actions</CardFooter>\n</Card>"
+        "import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardImage, CardTitle, IconButton } from '@7onic-ui/react'\n\n<Card variant=\"default\" interactive>\n  <CardImage src=\"/cover.jpg\" overlay overlayOpacity={40} />\n  <CardHeader>\n    <CardTitle icon={<StarIcon />}>Featured</CardTitle>\n    <CardDescription>Card description</CardDescription>\n    <CardAction><IconButton variant=\"ghost\"><MoreIcon /></IconButton></CardAction>\n  </CardHeader>\n  <CardContent>Main content</CardContent>\n  <CardFooter>Footer actions</CardFooter>\n</Card>",
+        "import { Badge, Card, CardContent } from '@7onic-ui/react'\n\n<Card variant=\"outline\" size=\"sm\">\n  <CardContent className=\"flex flex-col gap-4\">\n    <Badge>New</Badge>\n    <p className=\"text-sm text-text-muted\">Main content</p>\n  </CardContent>\n</Card>"
       ]
     },
     {
