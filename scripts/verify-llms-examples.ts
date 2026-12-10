@@ -19,7 +19,7 @@
  * Run: npx tsx scripts/verify-llms-examples.ts
  */
 
-import { readFileSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { resolve, join } from 'node:path'
 
@@ -374,17 +374,26 @@ const staleCopies = LLMS_COPIES.filter(
 for (const [src, copy] of staleCopies) console.log(`COPY OUT OF DATE: ${copy} differs from ${src} — run: cp ${src} ${copy}`)
 if (staleCopies.length === 0) console.log(`llms copies: ${LLMS_COPIES.length} identical to their source`)
 
-// llms-cli.txt is generated from llms-full.txt — a stale one fails
+// llms-cli.txt is generated from llms-full.txt — a stale one fails.
+// Only where the generator exists: the public repo does not ship
+// scripts/generate-llms-cli.ts (sync-public-repo.sh excludes it), and the publish
+// workflow runs this check there (verify:release). Calling a missing generator made
+// the check fail in the public repo (2026-12-11, caught before publishing).
+const CLI_GENERATOR = resolve(ROOT, 'scripts/generate-llms-cli.ts')
 let cliStale = false
-try {
-  const out = execFileSync('npx', ['tsx', 'scripts/generate-llms-cli.ts', '--check'], {
-    cwd: ROOT, encoding: 'utf-8', env: { ...process.env, NO_COLOR: '1', FORCE_COLOR: '0' },
-  })
-  console.log(out.trim().split('\n').pop())
-} catch (e) {
-  cliStale = true
-  const err = e as { stdout?: string; stderr?: string }
-  console.log(((err.stdout ?? '') + (err.stderr ?? '')).trim().split('\n').slice(-3).join('\n'))
+if (existsSync(CLI_GENERATOR)) {
+  try {
+    const out = execFileSync('npx', ['tsx', 'scripts/generate-llms-cli.ts', '--check'], {
+      cwd: ROOT, encoding: 'utf-8', env: { ...process.env, NO_COLOR: '1', FORCE_COLOR: '0' },
+    })
+    console.log(out.trim().split('\n').pop())
+  } catch (e) {
+    cliStale = true
+    const err = e as { stdout?: string; stderr?: string }
+    console.log(((err.stdout ?? '') + (err.stderr ?? '')).trim().split('\n').slice(-3).join('\n'))
+  }
+} else {
+  console.log('llms-cli: freshness check skipped — scripts/generate-llms-cli.ts is not in this repository')
 }
 
 process.exit(allFindings.length > 0 || staleCopies.length > 0 || cliStale ? 1 : 0)
