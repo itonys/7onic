@@ -170,6 +170,9 @@ const SelectTrigger = React.forwardRef<
     <SelectPrimitive.Trigger
       ref={ref}
       id={id ?? fieldContext?.id}
+      // Only when the Field asks for it: an aria-required={undefined} here would
+      // overwrite the value Radix sets from <Select required>.
+      {...(!id && fieldContext?.required ? { 'aria-required': true } : {})}
       className={cn(
         'flex w-full items-center justify-between bg-background text-foreground hover:bg-background-muted',
         'border border-border',

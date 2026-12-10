@@ -255,6 +255,7 @@
      ============================================= */
   --radius-none: 0px;
   --radius-sm: 2px;
+  --radius-base: 4px;
   --radius-DEFAULT: 4px;
   --radius-md: 6px;
   --radius-lg: 8px;
@@ -323,9 +324,13 @@
      ============================================= */
   --ease-linear: var(--easing-linear);
   --ease-DEFAULT: var(--easing-ease);
+  --ease-ease: var(--easing-ease);
   --ease-in: var(--easing-ease-in);
+  --ease-ease-in: var(--easing-ease-in);
   --ease-out: var(--easing-ease-out);
+  --ease-ease-out: var(--easing-ease-out);
   --ease-in-out: var(--easing-ease-in-out);
+  --ease-ease-in-out: var(--easing-ease-in-out);
 
   /* =============================================
      Animation

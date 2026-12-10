@@ -15,7 +15,10 @@ interface FieldContextValue {
   hasLabel: boolean
   /** The Field holds labelled checkboxes / switches / a radio group and no single input */
   isGroup: boolean
+  /** The FieldLabel is marked required; single controls set aria-required */
+  required: boolean
   registerLabel: () => () => void
+  registerRequired: () => () => void
   registerControl: (kind: FieldControlKind) => () => void
 }
 
@@ -72,10 +75,15 @@ const Field = React.forwardRef<HTMLDivElement, FieldProps>(
     const labelId = `${id}-label`
     const [labelCount, setLabelCount] = React.useState(0)
     const [counts, setCounts] = React.useState({ single: 0, group: 0, labelled: 0 })
+    const [requiredCount, setRequiredCount] = React.useState(0)
 
     const registerLabel = React.useCallback(() => {
       setLabelCount((n) => n + 1)
       return () => setLabelCount((n) => n - 1)
+    }, [])
+    const registerRequired = React.useCallback(() => {
+      setRequiredCount((n) => n + 1)
+      return () => setRequiredCount((n) => n - 1)
     }, [])
     const registerControl = React.useCallback((kind: FieldControlKind) => {
       setCounts((c) => ({ ...c, [kind]: c[kind] + 1 }))
@@ -85,9 +93,10 @@ const Field = React.forwardRef<HTMLDivElement, FieldProps>(
     const hasLabel = labelCount > 0
     const isGroup = counts.single === 0 && (counts.group > 0 || counts.labelled > 0)
     const asGroup = counts.single === 0 && counts.group > 0
+    const required = requiredCount > 0
     const contextValue = React.useMemo(
-      () => ({ id, labelId, error, disabled, hasLabel, isGroup, registerLabel, registerControl }),
-      [id, labelId, error, disabled, hasLabel, isGroup, registerLabel, registerControl]
+      () => ({ id, labelId, error, disabled, hasLabel, isGroup, required, registerLabel, registerRequired, registerControl }),
+      [id, labelId, error, disabled, hasLabel, isGroup, required, registerLabel, registerRequired, registerControl]
     )
 
     return (
@@ -119,6 +128,8 @@ const FieldLabel = React.forwardRef<HTMLLabelElement, FieldLabelProps>(
     const context = useFieldContext()
     const registerLabel = context?.registerLabel
     React.useEffect(() => registerLabel?.(), [registerLabel])
+    const registerRequired = context?.registerRequired
+    React.useEffect(() => (required ? registerRequired?.() : undefined), [required, registerRequired])
 
     return (
       <label
@@ -134,7 +145,11 @@ const FieldLabel = React.forwardRef<HTMLLabelElement, FieldLabelProps>(
         {...props}
       >
         {children}
-        {required && <span className="text-error ml-0.5">*</span>}
+        {required && (
+          // Inside a Field the single control carries aria-required, so the mark is hidden
+          // from assistive technology there to avoid announcing "required" twice.
+          <span aria-hidden={context && !context.isGroup ? true : undefined} className="text-error ml-0.5">*</span>
+        )}
       </label>
     )
   }

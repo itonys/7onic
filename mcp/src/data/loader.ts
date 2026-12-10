@@ -6,6 +6,7 @@
 //   2. tokens/css/themes/{light,dark}.css — semantic CSS variables per theme
 //   3. tokens/tailwind/v3-preset.js       — class↔token mapping + plugins
 import * as fs from 'node:fs'
+import { TOKEN_UTILITIES } from './token-utilities.generated.js'
 import * as path from 'node:path'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
@@ -193,13 +194,14 @@ const COLOR_UTILS = [
   'from', 'via', 'to',
 ]
 
-// Families fed by the spacing scale.
-const SPACING_UTILS = [
-  'p', 'px', 'py', 'pt', 'pr', 'pb', 'pl', 'ps', 'pe',
-  'm', 'mx', 'my', 'mt', 'mr', 'mb', 'ml', 'ms', 'me',
-  'gap', 'gap-x', 'gap-y', 'space-x', 'space-y',
-  'inset', 'inset-x', 'inset-y', 'top', 'right', 'bottom', 'left', 'start', 'end',
-  'w', 'h', 'size', 'basis', 'translate-x', 'translate-y',
+// Utility families fed by the spacing scale: every utility the compiled table
+// lists (token-utilities.generated.ts), plus the ones whose rules are not a
+// plain `.class { prop: var(--spacing-*) }` (child selectors, transforms).
+export const SPACING_UTILS: readonly string[] = [
+  ...new Set([
+    ...Object.values(TOKEN_UTILITIES.spacing),
+    'space-x', 'space-y', 'translate-x', 'translate-y',
+  ]),
 ]
 
 const NEGATIVE_SPACING_UTILS = new Set([
@@ -208,8 +210,9 @@ const NEGATIVE_SPACING_UTILS = new Set([
   'translate-x', 'translate-y',
 ])
 
-const ROUNDED_SIDES = ['', '-t', '-r', '-b', '-l', '-tl', '-tr', '-br', '-bl', '-s', '-e']
-const BORDER_SIDES = ['border', 'border-t', 'border-r', 'border-b', 'border-l', 'border-x', 'border-y']
+// Side / corner variants come from the same compiled table.
+const ROUNDED_SIDES = Object.values(TOKEN_UTILITIES.radius).map((p) => p.replace(/^rounded/, ''))
+const BORDER_SIDES = Object.values(TOKEN_UTILITIES['border-width'])
 
 // Responsive prefixes come from tokens.json breakpoints; states are the
 // llms.txt whitelist's state-prefix set plus common Radix data attributes.

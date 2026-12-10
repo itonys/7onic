@@ -54667,6 +54667,111 @@ var yiq = useMode(definition_default28);
 
 // src/data/loader.ts
 import * as fs from "fs";
+
+// src/data/token-utilities.generated.ts
+var TOKEN_UTILITIES = {
+  "spacing": {
+    "bottom": "bottom",
+    "bottom+top": "inset-y",
+    "column-gap": "gap-x",
+    "flex-basis": "basis",
+    "gap": "gap",
+    "height": "h",
+    "height+width": "size",
+    "inset": "inset",
+    "inset-inline-end": "end",
+    "inset-inline-start": "start",
+    "left": "left",
+    "left+right": "inset-x",
+    "margin": "m",
+    "margin-bottom": "mb",
+    "margin-bottom+margin-top": "my",
+    "margin-inline-end": "me",
+    "margin-inline-start": "ms",
+    "margin-left": "ml",
+    "margin-left+margin-right": "mx",
+    "margin-right": "mr",
+    "margin-top": "mt",
+    "max-height": "max-h",
+    "max-width": "max-w",
+    "min-height": "min-h",
+    "min-width": "min-w",
+    "padding": "p",
+    "padding-bottom": "pb",
+    "padding-bottom+padding-top": "py",
+    "padding-inline-end": "pe",
+    "padding-inline-start": "ps",
+    "padding-left": "pl",
+    "padding-left+padding-right": "px",
+    "padding-right": "pr",
+    "padding-top": "pt",
+    "right": "right",
+    "row-gap": "gap-y",
+    "scroll-margin": "scroll-m",
+    "scroll-margin-bottom": "scroll-mb",
+    "scroll-margin-bottom+scroll-margin-top": "scroll-my",
+    "scroll-margin-inline-end": "scroll-me",
+    "scroll-margin-inline-start": "scroll-ms",
+    "scroll-margin-left": "scroll-ml",
+    "scroll-margin-left+scroll-margin-right": "scroll-mx",
+    "scroll-margin-right": "scroll-mr",
+    "scroll-margin-top": "scroll-mt",
+    "scroll-padding": "scroll-p",
+    "scroll-padding-bottom": "scroll-pb",
+    "scroll-padding-bottom+scroll-padding-top": "scroll-py",
+    "scroll-padding-inline-end": "scroll-pe",
+    "scroll-padding-inline-start": "scroll-ps",
+    "scroll-padding-left": "scroll-pl",
+    "scroll-padding-left+scroll-padding-right": "scroll-px",
+    "scroll-padding-right": "scroll-pr",
+    "scroll-padding-top": "scroll-pt",
+    "text-indent": "indent",
+    "top": "top",
+    "width": "w"
+  },
+  "radius": {
+    "border-bottom-left-radius": "rounded-bl",
+    "border-bottom-left-radius+border-bottom-right-radius": "rounded-b",
+    "border-bottom-left-radius+border-top-left-radius": "rounded-l",
+    "border-bottom-right-radius": "rounded-br",
+    "border-bottom-right-radius+border-top-right-radius": "rounded-r",
+    "border-end-end-radius": "rounded-ee",
+    "border-end-end-radius+border-start-end-radius": "rounded-e",
+    "border-end-start-radius": "rounded-es",
+    "border-end-start-radius+border-start-start-radius": "rounded-s",
+    "border-radius": "rounded",
+    "border-start-end-radius": "rounded-se",
+    "border-start-start-radius": "rounded-ss",
+    "border-top-left-radius": "rounded-tl",
+    "border-top-left-radius+border-top-right-radius": "rounded-t",
+    "border-top-right-radius": "rounded-tr"
+  },
+  "z-index": {
+    "z-index": "z"
+  },
+  "opacity": {
+    "opacity": "opacity"
+  },
+  "duration": {
+    "transition-duration": "duration"
+  },
+  "icon-sizes": {
+    "height+width": "icon"
+  },
+  "border-width": {
+    "border-bottom-width": "border-b",
+    "border-bottom-width+border-top-width": "border-y",
+    "border-inline-end-width": "border-e",
+    "border-inline-start-width": "border-s",
+    "border-left-width": "border-l",
+    "border-left-width+border-right-width": "border-x",
+    "border-right-width": "border-r",
+    "border-top-width": "border-t",
+    "border-width": "border"
+  }
+};
+
+// src/data/loader.ts
 import * as path from "path";
 import { createRequire } from "module";
 import { fileURLToPath } from "url";
@@ -54773,44 +54878,13 @@ var COLOR_UTILS = [
   "to"
 ];
 var SPACING_UTILS = [
-  "p",
-  "px",
-  "py",
-  "pt",
-  "pr",
-  "pb",
-  "pl",
-  "ps",
-  "pe",
-  "m",
-  "mx",
-  "my",
-  "mt",
-  "mr",
-  "mb",
-  "ml",
-  "ms",
-  "me",
-  "gap",
-  "gap-x",
-  "gap-y",
-  "space-x",
-  "space-y",
-  "inset",
-  "inset-x",
-  "inset-y",
-  "top",
-  "right",
-  "bottom",
-  "left",
-  "start",
-  "end",
-  "w",
-  "h",
-  "size",
-  "basis",
-  "translate-x",
-  "translate-y"
+  .../* @__PURE__ */ new Set([
+    ...Object.values(TOKEN_UTILITIES.spacing),
+    "space-x",
+    "space-y",
+    "translate-x",
+    "translate-y"
+  ])
 ];
 var NEGATIVE_SPACING_UTILS = /* @__PURE__ */ new Set([
   "m",
@@ -54834,8 +54908,8 @@ var NEGATIVE_SPACING_UTILS = /* @__PURE__ */ new Set([
   "translate-x",
   "translate-y"
 ]);
-var ROUNDED_SIDES = ["", "-t", "-r", "-b", "-l", "-tl", "-tr", "-br", "-bl", "-s", "-e"];
-var BORDER_SIDES = ["border", "border-t", "border-r", "border-b", "border-l", "border-x", "border-y"];
+var ROUNDED_SIDES = Object.values(TOKEN_UTILITIES.radius).map((p4) => p4.replace(/^rounded/, ""));
+var BORDER_SIDES = Object.values(TOKEN_UTILITIES["border-width"]);
 var STATE_PREFIXES = [
   "hover",
   "focus",
@@ -56600,7 +56674,9 @@ function buildTokenEntries(data) {
       category: "easing",
       cssVar: `--easing-${kebabName}`,
       value,
-      classes: inWhitelist([`ease-${kebabName}`, `ease-${name}`], wl),
+      // Short name first (ease-out) — the one the docs and components use; the
+      // long one (ease-ease-out) stays valid. `ease` has only the long name.
+      classes: [...new Set(inWhitelist([`ease-${kebabName.replace(/^ease-/, "")}`, `ease-${kebabName}`], wl))],
       keywords: ["easing", "timing", "transition", "motion"]
     });
   }
@@ -56761,6 +56837,7 @@ var TOKEN_CATEGORIES = [
   "animation"
 ];
 var LOCALES = ["en", "ja", "ko"];
+var NO_SUGGESTION = { en: "none", ja: "\u306A\u3057", ko: "\uC5C6\uC74C" };
 var CUSTOM_VALUE_PROMPT = {
   en: 'This value is not a token yet. With a user to ask, ask: "This value is not in the design tokens. Use a close token ({suggestions}), or apply this value?" With nobody to ask (autonomous agent) and the design needs it: use the value, leave /* ds-ignore(rule-id): reason */ on that line, and report it as a token candidate.',
   ja: "\u3053\u306E\u5024\u306F\u307E\u3060\u30C8\u30FC\u30AF\u30F3\u306B\u3042\u308A\u307E\u305B\u3093\u3002\u78BA\u8A8D\u3067\u304D\u308B\u30E6\u30FC\u30B6\u30FC\u304C\u3044\u308C\u3070\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044:\u300C\u3053\u306E\u5024\u306F\u30C7\u30B6\u30A4\u30F3\u30C8\u30FC\u30AF\u30F3\u306B\u3042\u308A\u307E\u305B\u3093\u3002\u8FD1\u3044\u30C8\u30FC\u30AF\u30F3({suggestions})\u3092\u4F7F\u3044\u307E\u3059\u304B? \u305D\u308C\u3068\u3082\u3053\u306E\u5024\u3092\u9069\u7528\u3057\u307E\u3059\u304B?\u300D\u78BA\u8A8D\u3067\u304D\u308B\u76F8\u624B\u304C\u3044\u306A\u3044\u5834\u5408(\u81EA\u52D5\u5B9F\u884C\u306E\u30A8\u30FC\u30B8\u30A7\u30F3\u30C8)\u3067\u30C7\u30B6\u30A4\u30F3\u306B\u5FC5\u8981\u306A\u3089\u3001\u305D\u306E\u5024\u3092\u4F7F\u3063\u3066\u8A72\u5F53\u884C\u306B /* ds-ignore(rule-id): \u7406\u7531 */ \u3092\u6B8B\u3057\u3001\u300C\u30C8\u30FC\u30AF\u30F3\u8FFD\u52A0\u5019\u88DC\u300D\u3068\u3057\u3066\u5831\u544A\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
@@ -56769,6 +56846,81 @@ var CUSTOM_VALUE_PROMPT = {
 function publicEntry(e4) {
   const { keywords: _k, ...rest } = e4;
   return rest;
+}
+var whitelistCache = null;
+function whitelistSet(data) {
+  if (!whitelistCache || whitelistCache.data !== data) {
+    whitelistCache = { data, set: new Set(data.whitelist.classes) };
+  }
+  return whitelistCache.set;
+}
+function withClassFirst(e4, cls) {
+  return { ...e4, classes: [cls, ...e4.classes.filter((c2) => c2 !== cls)] };
+}
+var SPACING_UTILS_BY_LENGTH = [...SPACING_UTILS].sort((a, b) => b.length - a.length);
+function parseSpacingClass(cls) {
+  const bare = cls.replace(/^-/, "");
+  for (const util2 of SPACING_UTILS_BY_LENGTH) {
+    if (bare.startsWith(`${util2}-`)) return { util: util2, name: bare.slice(util2.length + 1) };
+  }
+  return null;
+}
+function normalizeProperty(property) {
+  return property.trim().replace(/([a-z])([A-Z])/g, "$1-$2").replace(/[\s_]+/g, "-").toLowerCase();
+}
+var PROPERTY_ALIASES = {
+  "padding-inline": "padding-left+padding-right",
+  "padding-x": "padding-left+padding-right",
+  "padding-block": "padding-bottom+padding-top",
+  "padding-y": "padding-bottom+padding-top",
+  "margin-inline": "margin-left+margin-right",
+  "margin-x": "margin-left+margin-right",
+  "margin-block": "margin-bottom+margin-top",
+  "margin-y": "margin-bottom+margin-top",
+  "inset-inline": "left+right",
+  "inset-x": "left+right",
+  "inset-block": "bottom+top",
+  "inset-y": "bottom+top",
+  size: "height+width",
+  "grid-gap": "gap",
+  "grid-row-gap": "row-gap",
+  "grid-column-gap": "column-gap",
+  radius: "border-radius",
+  corner: "border-radius",
+  "corner-radius": "border-radius",
+  border: "border-width",
+  duration: "transition-duration",
+  "z": "z-index",
+  zindex: "z-index",
+  layer: "z-index",
+  alpha: "opacity",
+  leading: "line-height",
+  tracking: "letter-spacing",
+  text: "font-size",
+  font: "font-size",
+  "text-size": "font-size",
+  shadow: "box-shadow",
+  elevation: "box-shadow"
+};
+function resolveProperty(property) {
+  const raw = normalizeProperty(property);
+  if (raw === "icon" || raw === "icon-size") return { kind: "utility", category: "icon-sizes", prefix: "icon" };
+  if (raw === "spacing" || raw === "space") return { kind: "spacing-unspecified" };
+  const p4 = PROPERTY_ALIASES[raw] ?? raw;
+  if (p4 === "line-height") return { kind: "line-height" };
+  if (p4 === "font-size" || p4 === "font-weight" || p4 === "font-family") return { kind: "category", categories: ["typography"] };
+  if (p4 === "box-shadow") return { kind: "category", categories: ["shadows"] };
+  for (const [category, rows] of Object.entries(TOKEN_UTILITIES)) {
+    if (category === "icon-sizes") continue;
+    const prefix = rows[p4];
+    if (prefix) return { kind: "utility", category, prefix };
+  }
+  return { kind: "none" };
+}
+function utilityClass(category, prefix, tokenName) {
+  if (category === "radius" && tokenName === "base") return prefix;
+  if (category === "border-width" && tokenName === "1") return prefix;
+  return `${prefix}-${tokenName}`;
 }
 var searchTokensSchema = {
   query: external_exports.string().describe('Search text (English/Japanese/Korean): token name, class, or purpose e.g. "main text color", "\u4F59\u767D", "\uADF8\uB9BC\uC790"'),
@@ -56792,9 +56944,16 @@ function getToken(args) {
   const data = loadDesignData();
   const { entries, fuse } = tokenIndex(data);
   const q = args.name.trim().replace(/^--/, "").toLowerCase();
-  const matches = entries.filter(
-    (e4) => e4.name.toLowerCase() === q || e4.cssVar.replace(/^--/, "").toLowerCase() === q || e4.classes.some((c2) => c2.toLowerCase() === q)
+  const qVar = q.replace(/\./g, "-");
+  let matches = entries.filter(
+    (e4) => e4.name.toLowerCase() === q || e4.cssVar.replace(/^--/, "").toLowerCase() === q || e4.cssVar.replace(/^--/, "").toLowerCase() === qVar || e4.classes.some((c2) => c2.toLowerCase() === q)
   );
+  if (matches.length === 0 && whitelistSet(data).has(q)) {
+    const parsed = parseSpacingClass(q);
+    if (parsed) {
+      matches = entries.filter((e4) => e4.category === "spacing" && e4.name === parsed.name).map((e4) => withClassFirst(e4, q));
+    }
+  }
   if (matches.length === 0) {
     const byVar = entries.filter(
       (e4) => e4.category === "colors" && e4.cssVar.replace(/^--color-/, "").toLowerCase() === q
@@ -56822,18 +56981,11 @@ var suggestTokensSchema = {
   property: external_exports.string().optional().describe('CSS property context (e.g. "font-size", "padding", "border-radius", "z-index") to narrow the category'),
   locale: external_exports.enum(LOCALES).optional().describe("Language for the user-facing confirmation prompt (default: en)")
 };
-var PROPERTY_CATEGORIES = [
-  [/font|text/i, ["typography"]],
-  [/padding|margin|gap|inset|space/i, ["spacing"]],
-  [/radius|corner/i, ["radius"]],
-  [/icon/i, ["icon-sizes"]],
-  [/width|height|size/i, ["spacing", "icon-sizes"]],
-  [/z-?index|layer/i, ["z-index"]],
-  [/shadow|elevation/i, ["shadows"]],
-  [/duration|transition|animation/i, ["duration"]],
-  [/opacity|alpha/i, ["opacity"]],
-  [/border/i, ["border-width", "radius"]]
-];
+function entryLineHeightPx(e4) {
+  const m = e4.value.match(/line-height\s+([\d.]+)(rem|px)/);
+  if (!m) return null;
+  return m[2] === "rem" ? parseFloat(m[1]) * 16 : parseFloat(m[1]);
+}
 function entryPx(e4) {
   const m = e4.value.match(/^([\d.]+)(rem|px|ms)/);
   if (!m) return null;
@@ -56850,18 +57002,18 @@ function suggestTokens(args) {
   const parsed = looksColor ? parse_default(value) : void 0;
   if (parsed) {
     const delta = differenceEuclidean("oklab");
-    const ranked2 = entries.filter((e4) => e4.category === "colors").map((e4) => {
+    const ranked = entries.filter((e4) => e4.category === "colors").map((e4) => {
       const c2 = parse_default(e4.value);
       return c2 ? { entry: e4, delta: delta(parsed, c2) } : null;
     }).filter((x) => x !== null).sort((a, b) => a.delta - b.delta).slice(0, 3);
-    const exact2 = ranked2.length > 0 && ranked2[0].delta < 0.01;
-    const names2 = ranked2.map((r) => r.entry.name).join(", ");
+    const exact2 = ranked.length > 0 && ranked[0].delta < 0.01;
+    const names2 = ranked.map((r) => r.entry.name).join(", ");
     return {
       input: value,
       interpreted: "color",
       exact: exact2,
-      matches: ranked2.map((r) => ({ ...publicEntry(r.entry), deltaEOK: Number(r.delta.toFixed(4)) })),
-      guidance: exact2 ? `Exact token match \u2014 use ${ranked2[0].entry.classes[0] ?? ranked2[0].entry.name} instead of the raw value.` : "This exact color is NOT in the token system. Do not apply it on your own \u2014 confirm with the user first.",
+      matches: ranked.map((r) => ({ ...publicEntry(r.entry), deltaEOK: Number(r.delta.toFixed(4)) })),
+      guidance: exact2 ? `Exact token match \u2014 use ${ranked[0].entry.classes[0] ?? ranked[0].entry.name} instead of the raw value.` : "This exact color is NOT in the token system. Do not apply it on your own \u2014 confirm with the user first.",
       ...exact2 ? {} : { userPrompt: prompt(names2) }
     };
   }
@@ -56876,34 +57028,70 @@ function suggestTokens(args) {
   const n = parseFloat(dim[1]);
   const unit = dim[2] ?? "";
   let categories;
-  let target;
+  let targetPx;
   if (unit === "ms" || unit === "s") {
     categories = ["duration"];
-    target = unit === "s" ? n * 1e3 : n;
+    targetPx = unit === "s" ? n * 1e3 : n;
   } else if (unit === "") {
     categories = n <= 1 ? ["opacity", "scale"] : ["z-index", "opacity"];
-    target = n;
+    targetPx = n;
   } else {
-    target = unit === "rem" ? n * 16 : n;
+    targetPx = unit === "rem" ? n * 16 : n;
     categories = ["typography", "spacing", "radius", "icon-sizes", "border-width"];
   }
-  if (args.property) {
-    const hinted = PROPERTY_CATEGORIES.find(([re]) => re.test(args.property));
-    if (hinted) categories = hinted[1];
+  const prop = args.property ? normalizeProperty(args.property) : "";
+  const target = prop ? resolveProperty(prop) : null;
+  if (target?.kind === "utility") categories = [target.category];
+  else if (target?.kind === "category") categories = target.categories;
+  else if (target?.kind === "spacing-unspecified") categories = ["spacing"];
+  if (target?.kind === "none") {
+    return {
+      input: value,
+      interpreted: unit === "ms" || unit === "s" ? "duration" : unit === "" ? "number" : "dimension",
+      exact: false,
+      matches: [],
+      guidance: `No token utility sets ${prop}. If the design needs this value, follow userPrompt (ask the user, or with nobody to ask use it with a ds-ignore comment and report it as a token candidate).`,
+      userPrompt: prompt(NO_SUGGESTION[locale])
+    };
   }
-  const ranked = entries.filter((e4) => categories.includes(e4.category) && e4.classes.length > 0).map((e4) => {
+  if (target?.kind === "line-height") {
+    const pairs = entries.filter((e4) => e4.category === "typography" && e4.classes.length > 0 && entryLineHeightPx(e4) !== null).map((e4) => `${e4.classes[0]} ${entryPx(e4)}px / ${entryLineHeightPx(e4)}px`).join(" \xB7 ");
+    const wl = whitelistSet(data);
+    const spacing = entries.filter((e4) => e4.category === "spacing" && e4.classes.length > 0).map((e4) => ({ entry: e4, px: entryPx(e4) })).filter((x) => x.px !== null).map((x) => ({ entry: x.entry, diff: Math.abs(x.px - targetPx) })).sort((a, b) => a.diff - b.diff).slice(0, 3).map((s) => {
+      const between = [`gap-${s.entry.name}`, `py-${s.entry.name}`, `space-y-${s.entry.name}`].filter((c2) => wl.has(c2));
+      return { ...s, entry: { ...s.entry, classes: [...between, ...s.entry.classes.filter((c2) => !between.includes(c2))] } };
+    });
+    const exactSpacing = spacing.length > 0 && spacing[0].diff === 0;
+    const textPart = `Line-height is set by the text size token, not on its own: ${pairs}. Use the text token of the size you need.`;
+    return {
+      input: value,
+      interpreted: "dimension",
+      exact: exactSpacing,
+      matches: spacing.map((s) => ({ ...publicEntry(s.entry), difference: s.diff })),
+      guidance: exactSpacing ? `${textPart} To put room between lines, rows or elements, use spacing \u2014 ${value} is ${spacing[0].entry.classes.slice(0, 3).join(" / ")}.` : `${textPart} To put room between lines, rows or elements, use spacing \u2014 no spacing token is ${value}; the closest ones are listed. If the design needs this exact value, follow userPrompt (ask the user, or with nobody to ask use it with a ds-ignore comment and report it as a token candidate).`,
+      ...exactSpacing ? {} : { userPrompt: prompt(spacing.map((s) => s.entry.classes[0]).join(", ")) }
+    };
+  }
+  const scored = entries.filter((e4) => categories.includes(e4.category) && e4.classes.length > 0).map((e4) => {
     const raw = parseFloat(e4.value);
     const px = unit === "" ? Number.isNaN(raw) ? null : raw : entryPx(e4);
-    return px === null ? null : { entry: e4, diff: Math.abs(px - target) };
+    return px === null ? null : { entry: e4, diff: Math.abs(px - targetPx) };
   }).filter((x) => x !== null).sort((a, b) => a.diff - b.diff).slice(0, 3);
-  const exact = ranked.length > 0 && ranked[0].diff === 0;
-  const names = ranked.map((r) => r.entry.classes[0] ?? r.entry.name).join(", ");
+  const whitelist = whitelistSet(data);
+  const shown = scored.map((s) => {
+    if (target?.kind !== "utility" || s.entry.category !== target.category) return s;
+    const cls = utilityClass(target.category, target.prefix, s.entry.name);
+    return whitelist.has(cls) ? { ...s, entry: withClassFirst(s.entry, cls) } : s;
+  });
+  const unknownUtil = target?.kind === "spacing-unspecified" && shown.length > 0;
+  const exact = shown.length > 0 && shown[0].diff === 0;
+  const names = shown.map((s) => s.entry.classes[0] ?? s.entry.name).join(", ");
   return {
     input: value,
     interpreted: unit === "ms" || unit === "s" ? "duration" : unit === "" ? "number" : "dimension",
     exact,
-    matches: ranked.map((r) => ({ ...publicEntry(r.entry), difference: r.diff })),
-    guidance: exact ? `Exact token match \u2014 use ${ranked[0].entry.classes[0] ?? ranked[0].entry.name} instead of the arbitrary value.` : "No exact token \u2014 the closest ones are listed. If the design needs this exact value, follow userPrompt (ask the user, or with nobody to ask use it with a ds-ignore comment and report it as a token candidate).",
+    matches: shown.map((s) => ({ ...publicEntry(s.entry), difference: s.diff })),
+    guidance: exact ? unknownUtil ? `Exact token match \u2014 spacing ${shown[0].entry.name} (${shown[0].entry.value}). Write it with the utility of the property you are setting (h-, w-, gap-, p-, m-, ...); the listed classes are utilities of the same token.` : `Exact token match \u2014 use ${shown[0].entry.classes[0] ?? shown[0].entry.name} instead of the arbitrary value.` : "No exact token \u2014 the closest ones are listed. If the design needs this exact value, follow userPrompt (ask the user, or with nobody to ask use it with a ds-ignore comment and report it as a token candidate).",
     ...exact ? {} : { userPrompt: prompt(names) }
   };
 }
@@ -56997,7 +57185,7 @@ function getComponent(args) {
     );
     return { found: false, name: args.name, didYouMean: near };
   }
-  const { examples: _e, symbols: _s, variants: _v, sizeSpec: _z, related: _r, props, ...rest } = rec;
+  const { examples: _e, symbols: _s, variants: _v, sizeSpec: _z, related: _r, a11y: _a3, props, ...rest } = rec;
   return {
     found: true,
     ...dropEmpty(rest),
@@ -57040,68 +57228,43 @@ function getComponentExamples(args) {
 var LAYOUT_TYPES = ["symmetric", "reading", "section", "element", "inline"];
 var PATTERNS = {
   symmetric: {
-    description: "Equal-weight columns that stack on mobile (mobile-first, token gaps).",
+    description: "Page padding, the same on X and Y \u2014 dashboards and apps (the default).",
     recipes: [
-      { label: "2-column", classes: "grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6", usage: "Two cards / form halves" },
-      { label: "3-column", classes: "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6", usage: "Card grid, feature list" },
-      { label: "12-column canvas", classes: "grid grid-cols-4 md:grid-cols-8 lg:grid-cols-12 gap-4", usage: "Dashboard canvas \u2014 place children with col-span-* (4 mobile / 8 tablet / 12 desktop)" }
+      { label: "page padding", classes: "p-4 md:p-6 lg:p-8 xl:p-10", usage: "16px mobile / 24px tablet (md) / 32px desktop (lg) / 40px large (xl)" }
     ]
   },
   reading: {
-    description: "Single centered prose column with a comfortable measure.",
+    description: "Page padding with more room on Y than X \u2014 documents and blogs.",
     recipes: [
-      { label: "prose column", classes: "mx-auto w-full max-w-3xl px-4 md:px-6", usage: "Article, docs page body" },
-      { label: "prose flow", classes: "space-y-4", usage: "Paragraph rhythm inside the column" }
+      { label: "page padding X", classes: "px-4 md:px-6 lg:px-8 xl:px-10", usage: "16px mobile / 24px tablet (md) / 32px desktop (lg) / 40px large (xl)" },
+      { label: "page padding Y", classes: "py-5 md:py-8 lg:py-10 xl:py-12", usage: "20px mobile / 32px tablet (md) / 40px desktop (lg) / 48px large (xl)" }
     ]
   },
   section: {
-    description: "Page-level section wrapper with vertical rhythm.",
+    description: "Gap between the large sections of a page (responsive).",
     recipes: [
-      { label: "section padding", classes: "py-12 md:py-16", usage: "Top-level page section" },
-      { label: "section content", classes: "space-y-6", usage: "Blocks inside a section" },
-      { label: "section heading", classes: "space-y-2", usage: "Title + description pair" }
+      { label: "gap between sections", classes: "gap-4 md:gap-6 lg:gap-8", usage: "16px mobile / 24px tablet (md) / 32px desktop (lg)" }
     ]
   },
   element: {
-    description: "Component-level composition (always items-center for icon/text rows).",
+    description: "Gap between the elements inside a section.",
     recipes: [
-      { label: "vertical stack", classes: "flex flex-col gap-2", usage: "Label + control + helper" },
-      { label: "horizontal row", classes: "flex items-center gap-2", usage: "Icon + text (gap follows iconTextPairs), button row in a card \u2014 items-center aligns them, so no mt-* nudges" },
-      { label: "form field", classes: "flex flex-col gap-1.5", usage: "Use the Field component when label/error handling is needed" },
-      { label: "space-between row", classes: "flex items-center justify-between gap-4", usage: "Card header with action" }
+      { label: "gap between elements", classes: "gap-4", usage: "16px" }
     ]
   },
   inline: {
-    description: "Inline-level grouping inside text or table cells.",
+    description: "Gap between elements placed side by side.",
     recipes: [
-      { label: "badge + text", classes: "inline-flex items-center gap-1", usage: "Status badge next to a label" },
-      { label: "icon + label", classes: "inline-flex items-center gap-2", usage: "Inline icon with text (icon-sm/icon-xs sizing)" }
+      { label: "gap between inline elements", classes: "gap-2", usage: "8px \u2014 with flex items-center for icon / text rows" }
     ]
   }
 };
-var SPACING_ROLES = [
-  { label: "page padding", classes: "p-4 md:p-6 lg:p-8", usage: "Outer padding of a page" },
-  { label: "between sections", classes: "gap-6 md:gap-8", usage: "Top-level sections of a page" },
-  { label: "between blocks in a section", classes: "gap-6", usage: "Cards, tables, charts inside one section" },
-  { label: "between elements in a card", classes: "gap-4", usage: "Content stacked inside CardContent" },
-  { label: "between form fields", classes: "gap-3", usage: "Field after Field in a form" },
-  { label: "button row in a card or section", classes: "gap-2", usage: "CardFooter already applies it" },
-  { label: "dialog footer buttons", classes: "gap-3", usage: "ModalFooter / DrawerFooter already apply it" },
-  { label: "card padding", classes: "", usage: "Card size prop (sm / default / lg) sets it \u2014 CardHeader, CardContent and CardFooter carry the padding" }
-];
-var ICON_TEXT_PAIRS = [
-  { label: "text-xs", classes: "icon-xs gap-1", usage: "flex items-center" },
-  { label: "text-sm", classes: "icon-xs gap-2", usage: "flex items-center" },
-  { label: "text-md / text-base", classes: "icon-sm gap-2", usage: "flex items-center" },
-  { label: "text-lg", classes: "icon-md gap-3", usage: "flex items-center" }
-];
 function validateRecipes(whitelist) {
   const tokenScale = /^(-?(p|px|py|pt|pr|pb|pl|m|mx|my|gap|gap-x|gap-y|space-x|space-y)-|text-|rounded|shadow-|duration-|icon-)/;
   const invalid = [];
-  const groups = [...Object.values(PATTERNS).map((p4) => p4.recipes), SPACING_ROLES, ICON_TEXT_PAIRS];
-  for (const recipes of groups) {
+  for (const { recipes } of Object.values(PATTERNS)) {
     for (const r of recipes) {
-      for (const cls of r.classes.split(/\s+/).filter(Boolean)) {
+      for (const cls of r.classes.split(/\s+/)) {
         const bare = cls.replace(/^(sm|md|lg|xl|2xl):/, "");
         if (bare.endsWith("-auto")) continue;
         if (tokenScale.test(bare) && !whitelist.has(bare)) invalid.push(cls);
@@ -57111,7 +57274,7 @@ function validateRecipes(whitelist) {
   return invalid;
 }
 var getLayoutPatternSchema = {
-  type: external_exports.enum(LAYOUT_TYPES).describe("Layout archetype: symmetric (equal columns) / reading (prose column) / section (page rhythm) / element (component composition) / inline (in-text grouping)"),
+  type: external_exports.enum(LAYOUT_TYPES).describe("Layout spacing type: symmetric (page padding, X = Y \u2014 dashboards, apps) / reading (page padding, Y > X \u2014 documents, blogs) / section (gap between page sections) / element (gap between elements in a section) / inline (gap between side-by-side elements)"),
   context: external_exports.string().optional().describe('What is being laid out, e.g. "dashboard cards", "login form"')
 };
 function getLayoutPattern(args) {
@@ -57123,11 +57286,9 @@ function getLayoutPattern(args) {
     ...args.context ? { context: args.context } : {},
     description: pattern.description,
     recipes: pattern.recipes,
-    spacingRoles: SPACING_ROLES,
-    iconTextPairs: ICON_TEXT_PAIRS,
     grid: "Column system: 4 (mobile) / 8 (tablet, md:) / 12 (desktop, lg:). Breakpoints are token-defined: sm 640 / md 768 / lg 1024 / xl 1280 / 2xl 1536.",
-    rules: "Structural utilities only + token spacing (gap-*, p-*, space-y-*). No arbitrary values except h-[]/w-[] layout dimensions. Icon/text rows always use items-center. One role, one value: use spacingRoles and iconTextPairs, and give every element of the same role the same gap across the screen; a role not listed gets one value chosen once and reused.",
-    ...invalid.length > 0 ? { warning: `Recipe classes missing from the current token whitelist: ${invalid.join(", ")} \u2014 tokens may have been renamed.` } : {}
+    rules: "Structural utilities only + token spacing (gap-*, p-*, space-y-*). No arbitrary values except h-[]/w-[] layout dimensions. Icon/text rows always use items-center.",
+    ...invalid.length > 0 ? { warning: `Recipe classes missing from current token whitelist: ${invalid.join(", ")} \u2014 tokens may have been renamed.` } : {}
   };
 }
 
@@ -57372,7 +57533,7 @@ function formatMessage(rule, locale, found, suggestion = "") {
 
 // src/validate/engine.ts
 var ALLOWED_VARIANT = new RegExp(
-  "^(sm|md|lg|xl|2xl|hover|focus|focus-visible|focus-within|active|disabled|visited|checked|required|invalid|first|last|odd|even|only|empty|placeholder|file|marker|selection|before|after|motion-safe|motion-reduce|ltr|rtl|open|enabled|read-only|group(-[\\w/[\\]-]+)?|peer(-[\\w/[\\]-]+)?|data-\\[[^\\]]*\\]|aria-\\[[^\\]]*\\])$"
+  "^(sm|md|lg|xl|2xl|hover|focus|focus-visible|focus-within|active|disabled|visited|checked|required|invalid|first|last|odd|even|only|empty|placeholder|file|marker|selection|before|after|motion-safe|motion-reduce|ltr|rtl|open|enabled|read-only|group(-[\\w/[\\]-]+)?|peer(-[\\w/[\\]-]+)?|data-\\[[^\\]]*\\]|aria-\\[[^\\]]*\\]|(group|peer)-(data|aria)-\\[[^\\]]*\\](\\/[\\w-]+)?|\\[[^\\]]+\\])$"
 );
 var ARBITRARY_ALLOWED = /^(h|w|min-h|min-w|max-h|max-w|size|basis)-\[/;
 var RAW_COLOR = /^(bg|text|border|ring|divide|fill|stroke|from|to|via|outline|accent|caret|decoration|shadow)-((gray-dark|gray|blue|green|yellow|red)-\d+|white|black)(\/\d+)?$/;
@@ -57453,7 +57614,30 @@ var STRUCTURAL_EXACT = /* @__PURE__ */ new Set([
   "stroke-current",
   "border-none",
   "shadow-none",
-  "rounded-none"
+  "rounded-none",
+  // Whitelist #3 names these: group / peer markers and the stock animations.
+  "group",
+  "peer",
+  "animate-pulse",
+  "animate-bounce",
+  // Border style and table layout — no token value.
+  "border-solid",
+  "border-dashed",
+  "border-dotted",
+  "border-double",
+  "border-hidden",
+  "border-collapse",
+  "border-separate",
+  // Number rendering (font-variant-numeric).
+  "normal-nums",
+  "ordinal",
+  "slashed-zero",
+  "lining-nums",
+  "oldstyle-nums",
+  "proportional-nums",
+  "tabular-nums",
+  "diagonal-fractions",
+  "stacked-fractions"
 ]);
 var STRUCTURAL_PREFIX = new RegExp(
   "^(" + [
@@ -57469,6 +57653,11 @@ var STRUCTURAL_PREFIX = new RegExp(
     "col-",
     "row-",
     "order-",
+    "auto-cols-",
+    "auto-rows-",
+    "flex-shrink-",
+    "flex-grow-",
+    "(group|peer)/[\\w-]+$",
     "object-",
     "overflow-",
     "overscroll-",
@@ -57524,7 +57713,7 @@ function checkClass(ctx, hit) {
   const { cls, line } = hit;
   if (!cls) return;
   const parts = cls.split(/:(?![^[]*\])/);
-  const base = parts.pop();
+  const base = parts.pop().replace(/^!/, "").replace(/!$/, "");
   for (const prefix of parts) {
     if (prefix === "dark") return report(ctx, "dark-prefix", line, cls);
     if (!ALLOWED_VARIANT.test(prefix)) return report(ctx, "not-in-whitelist", line, cls, "");
@@ -58273,10 +58462,10 @@ function buildInstructions() {
       "## Workflow (always in this order)",
       `1. Components first \u2014 list_components / get_component / get_component_examples (${count} components; queries accept English, Japanese, Korean).`,
       "   Size names are per component: omit `size` for the standard size and never assume `md` \u2014 many components (Input, Select, \u2026) have no `md`, and where both exist `md` is one step smaller than `default`. Check the size row in get_component.",
-      "   Same row, same height \u2014 match by height, not name: 36px = Button/IconButton/Toggle/ToggleGroup/Segmented `md` + Input/Select `xs` \xB7 40px = `default` + Input/Select `sm` \xB7 48px = `lg` on both. Default sizes do not match (Button 40px, Input/Select 44px).",
+      "   Same row, same height \u2014 match by height, not name: 36px = Button/IconButton/Toggle/ToggleGroup/Segmented/TabsList `md` + Input/Select `xs` \xB7 40px = `default` + Input/Select `sm` \xB7 48px = `lg` on both. Default sizes do not match (Button 40px, Input/Select 44px).",
       "2. Tokens for everything visual \u2014 search_tokens / get_token. Token NAMES are the API; values are user-configurable. Never hardcode a value.",
       "3. About to write a raw value (hex, px, ms)? Call suggest_tokens \u2014 the tokens hold every value a design needs. A value no token has: with a user to ask, relay the prompt it returns; with nobody to ask (autonomous agent), use the value, leave /* ds-ignore(rule-id): reason */ on that line and report it as a token candidate.",
-      "4. Layout \u2014 get_layout_pattern (4/8/12 column grid, token gaps, items-center for icon/text rows).",
+      "4. Layout \u2014 get_layout_pattern (page padding, gaps between sections / elements / inline items, the 4/8/12 column grid; items-center for icon/text rows).",
       "5. ALWAYS validate_code on the generated TSX before returning it; fix every error and re-validate. For a file on disk pass `path` (one path or a list) so the whole file is read \u2014 a trimmed copy in `code` is not a check of the file. Guidance by topic: get_guidelines.",
       "",
       `## Allowed classes (whitelist): ${whitelist}.`,
@@ -58346,7 +58535,7 @@ var TOOLS = [
   },
   {
     name: "get_component",
-    description: "Get one 7onic component: props, variants, sizes, sub-components, import path, accessibility notes, and docs URLs. Call this before writing JSX that uses the component.",
+    description: "Full spec for one 7onic component: props of the component and its sub-components (enum values, sizes, defaults), import statement (Named exports, chart subpath), peer deps, notes, docs URLs. Call this before writing JSX that uses the component.",
     inputSchema: getComponentSchema,
     handler: getComponent
   },
@@ -58370,7 +58559,7 @@ var TOOLS = [
   },
   {
     name: "get_layout_pattern",
-    description: "Get a whitelist-compliant responsive layout recipe: symmetric (equal columns), reading (prose column), section (page rhythm), element (component composition), inline. Grid system: 4/8/12 columns (mobile/tablet/desktop).",
+    description: "Layout spacing from the docs-site spacing page, as token classes: symmetric (page padding, X = Y), reading (page padding, Y > X), section (gap between page sections), element (gap between elements), inline (gap between elements side by side). Grid system: 4/8/12 columns (mobile/tablet/desktop).",
     inputSchema: getLayoutPatternSchema,
     handler: getLayoutPattern
   }

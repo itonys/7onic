@@ -2392,7 +2392,7 @@ function generateV3Preset(tokens: FigmaTokens): string {
   lines.push(` * \`\`\`js`)
   lines.push(` * // tailwind.config.js`)
   lines.push(` * module.exports = {`)
-  lines.push(` *   presets: [require('@7onic-ui/react/tailwind-preset')],`)
+  lines.push(` *   presets: [require('@7onic-ui/tokens/tailwind/v3-preset')],`)
   lines.push(` * }`)
   lines.push(` * \`\`\``)
   lines.push(` */`)
@@ -2610,6 +2610,13 @@ function generateV3Preset(tokens: FigmaTokens): string {
     const token = easingData[name]
     if (!token) continue
     lines.push(`        '${camelToKebab(name)}': 'var(--easing-${camelToKebab(name)})',`)
+  }
+  // Short keys: `ease-in` / `ease-out` / `ease-in-out` are the names the docs
+  // and the components use, and the names Tailwind v4 generates. Without these
+  // keys v3 resolves them to Tailwind's default curves instead of the tokens.
+  for (const name of orderedKeys(easingData, { type: 'known', order: KNOWN_ORDERS.easing }, 'primitive.easing')) {
+    if (!easingData[name] || !/^ease[A-Z]/.test(name)) continue
+    lines.push(`        '${camelToKebab(name.replace(/^ease/, ''))}': 'var(--easing-${camelToKebab(name)})',`)
   }
   lines.push(`      },`)
   lines.push(``)
@@ -2975,12 +2982,14 @@ function generateV4Theme(tokens: FigmaTokens): string {
   lines.push(`     ============================================= */`)
 
   const radiusData = p.borderRadius as Record<string, TokenValue>
-  // In v4 @theme, 'base' is replaced by 'DEFAULT' (Tailwind convention)
+  // 'base' is emitted under both names: --radius-base registers `rounded-base`
+  // (the class the docs and llms name, same as the v3 preset), --radius-DEFAULT
+  // is kept for projects already using it.
   for (const name of orderedKeys(radiusData, { type: 'known', order: KNOWN_ORDERS.borderRadius }, 'primitive.borderRadius')) {
     const token = radiusData[name]
     if (!token) continue
     if (name === 'base') {
-      // Replace 'base' with 'DEFAULT' for Tailwind v4
+      lines.push(`  --radius-base: ${radiusData['base'].value}px;`)
       lines.push(`  --radius-DEFAULT: ${radiusData['base'].value}px;`)
     } else {
       lines.push(`  --radius-${name}: ${formatValue(String(token.value), 'borderRadius')};`)
@@ -3069,6 +3078,9 @@ function generateV4Theme(tokens: FigmaTokens): string {
         v4Suffix = camelToKebab(name.replace(/^ease/, ''))
       }
       lines.push(`  --ease-${v4Suffix}: var(--easing-${cssVarSuffix});`)
+      // Long names too (`ease-ease`, `ease-ease-out`): the classes the v3 preset
+      // has always generated, so one name works under both Tailwind versions.
+      if (cssVarSuffix !== v4Suffix) lines.push(`  --ease-${cssVarSuffix}: var(--easing-${cssVarSuffix});`)
     }
     lines.push(``)
   }

@@ -289,6 +289,111 @@ function parseRules(llmsFull) {
 
 // src/data/loader.ts
 import * as fs from "fs";
+
+// src/data/token-utilities.generated.ts
+var TOKEN_UTILITIES = {
+  "spacing": {
+    "bottom": "bottom",
+    "bottom+top": "inset-y",
+    "column-gap": "gap-x",
+    "flex-basis": "basis",
+    "gap": "gap",
+    "height": "h",
+    "height+width": "size",
+    "inset": "inset",
+    "inset-inline-end": "end",
+    "inset-inline-start": "start",
+    "left": "left",
+    "left+right": "inset-x",
+    "margin": "m",
+    "margin-bottom": "mb",
+    "margin-bottom+margin-top": "my",
+    "margin-inline-end": "me",
+    "margin-inline-start": "ms",
+    "margin-left": "ml",
+    "margin-left+margin-right": "mx",
+    "margin-right": "mr",
+    "margin-top": "mt",
+    "max-height": "max-h",
+    "max-width": "max-w",
+    "min-height": "min-h",
+    "min-width": "min-w",
+    "padding": "p",
+    "padding-bottom": "pb",
+    "padding-bottom+padding-top": "py",
+    "padding-inline-end": "pe",
+    "padding-inline-start": "ps",
+    "padding-left": "pl",
+    "padding-left+padding-right": "px",
+    "padding-right": "pr",
+    "padding-top": "pt",
+    "right": "right",
+    "row-gap": "gap-y",
+    "scroll-margin": "scroll-m",
+    "scroll-margin-bottom": "scroll-mb",
+    "scroll-margin-bottom+scroll-margin-top": "scroll-my",
+    "scroll-margin-inline-end": "scroll-me",
+    "scroll-margin-inline-start": "scroll-ms",
+    "scroll-margin-left": "scroll-ml",
+    "scroll-margin-left+scroll-margin-right": "scroll-mx",
+    "scroll-margin-right": "scroll-mr",
+    "scroll-margin-top": "scroll-mt",
+    "scroll-padding": "scroll-p",
+    "scroll-padding-bottom": "scroll-pb",
+    "scroll-padding-bottom+scroll-padding-top": "scroll-py",
+    "scroll-padding-inline-end": "scroll-pe",
+    "scroll-padding-inline-start": "scroll-ps",
+    "scroll-padding-left": "scroll-pl",
+    "scroll-padding-left+scroll-padding-right": "scroll-px",
+    "scroll-padding-right": "scroll-pr",
+    "scroll-padding-top": "scroll-pt",
+    "text-indent": "indent",
+    "top": "top",
+    "width": "w"
+  },
+  "radius": {
+    "border-bottom-left-radius": "rounded-bl",
+    "border-bottom-left-radius+border-bottom-right-radius": "rounded-b",
+    "border-bottom-left-radius+border-top-left-radius": "rounded-l",
+    "border-bottom-right-radius": "rounded-br",
+    "border-bottom-right-radius+border-top-right-radius": "rounded-r",
+    "border-end-end-radius": "rounded-ee",
+    "border-end-end-radius+border-start-end-radius": "rounded-e",
+    "border-end-start-radius": "rounded-es",
+    "border-end-start-radius+border-start-start-radius": "rounded-s",
+    "border-radius": "rounded",
+    "border-start-end-radius": "rounded-se",
+    "border-start-start-radius": "rounded-ss",
+    "border-top-left-radius": "rounded-tl",
+    "border-top-left-radius+border-top-right-radius": "rounded-t",
+    "border-top-right-radius": "rounded-tr"
+  },
+  "z-index": {
+    "z-index": "z"
+  },
+  "opacity": {
+    "opacity": "opacity"
+  },
+  "duration": {
+    "transition-duration": "duration"
+  },
+  "icon-sizes": {
+    "height+width": "icon"
+  },
+  "border-width": {
+    "border-bottom-width": "border-b",
+    "border-bottom-width+border-top-width": "border-y",
+    "border-inline-end-width": "border-e",
+    "border-inline-start-width": "border-s",
+    "border-left-width": "border-l",
+    "border-left-width+border-right-width": "border-x",
+    "border-right-width": "border-r",
+    "border-top-width": "border-t",
+    "border-width": "border"
+  }
+};
+
+// src/data/loader.ts
 import * as path from "path";
 import { createRequire } from "module";
 import { fileURLToPath } from "url";
@@ -305,6 +410,17 @@ function findRepoRoot(startDir) {
     `Could not locate repo root (tokens/json/tokens.json) above ${startDir ?? import.meta.url}`
   );
 }
+var SPACING_UTILS = [
+  .../* @__PURE__ */ new Set([
+    ...Object.values(TOKEN_UTILITIES.spacing),
+    "space-x",
+    "space-y",
+    "translate-x",
+    "translate-y"
+  ])
+];
+var ROUNDED_SIDES = Object.values(TOKEN_UTILITIES.radius).map((p) => p.replace(/^rounded/, ""));
+var BORDER_SIDES = Object.values(TOKEN_UTILITIES["border-width"]);
 
 // scripts/build-data.ts
 var EXPECTED_COMPONENT_COUNT = 41;

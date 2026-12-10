@@ -4,6 +4,21 @@ All notable changes to the `7onic` CLI package will be documented in this file.
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### 7onic
+
+#### Fixed
+
+- **`add input`, `add textarea`, `add select`, `add radio-group`, `add checkbox`, `add switch` and `add field` copy the `aria-required` fix:** inside a Field with `<FieldLabel required>` the control announces "required" (a single Checkbox / Switch too), and `<Select required>` / `<RadioGroup required>` keep the `aria-required` Radix sets.
+- **`add chart` copies the series-color fix:** keys in Japanese or Korean get their config color when `fill` / `stroke` is left out.
+- **`add tooltip` copies the Tooltip fix:** a `delayDuration` set on `TooltipProvider` now applies (the 200ms default moved from `Tooltip` to `TooltipProvider`).
+
+#### Changed
+
+- **`init --claude` installs the skill and agent without the spacing-role guidance.** `get_layout_pattern` no longer returns `spacingRoles` / `iconTextPairs`; the skill and the agent describe what it returns now (page padding, section / element / inline gaps, the 4/8/12 grid).
+- **`llms.txt` shipped with the CLI lists every docs prop** (regenerated from the full document: 525 props, corrected defaults, the `className` rule).
+
 ## [0.1.34] — 2026-12-09
 
 ### 7onic

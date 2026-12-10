@@ -47,18 +47,23 @@ const ARROW_FILL: Record<string, string> = {
 // Tooltip
 // ═══════════════════════════════════════════════════════════════
 
-// ─── TooltipProvider ─────────────────────────────────────────
-const TooltipProvider = TooltipPrimitive.Provider
+// ─── TooltipProvider — default delay 200ms (Radix: 700) for every tooltip inside ──
+function TooltipProvider({
+  delayDuration = 200,
+  ...props
+}: React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Provider>) {
+  return <TooltipPrimitive.Provider delayDuration={delayDuration} {...props} />
+}
 
 // ─── Tooltip (Root) — Props type ──
 export interface TooltipRootProps extends React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Root> {
-  /** Delay in ms before tooltip appears */
+  /** Delay in ms before tooltip appears. Not set: the TooltipProvider's delayDuration (200 by default) */
   delayDuration?: number
 }
 
-// ─── Tooltip (Root) — thin wrapper to expose as named export with default delayDuration ──
-function Tooltip({ delayDuration = 200, ...props }: TooltipRootProps) {
-  return <TooltipPrimitive.Root delayDuration={delayDuration} {...props} />
+// ─── Tooltip (Root) — passes delayDuration only when set, so the Provider's value applies otherwise ──
+function Tooltip(props: TooltipRootProps) {
+  return <TooltipPrimitive.Root {...props} />
 }
 
 // ─── TooltipTrigger ──────────────────────────────────────────

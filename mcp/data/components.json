@@ -1,6 +1,6 @@
 {
   "generatedFrom": "public/llms-full.txt",
-  "sourceHash": "931614feeaeb9455a6dd157221e01d7cdc97e597ef71f3ed66d60b15114efc8e",
+  "sourceHash": "6ac471fc8afafa4dd01c403af4e281bdfd536b9578bee2b44562415be0dde55d",
   "count": 41,
   "components": [
     {
@@ -111,7 +111,7 @@
           "target": null,
           "name": "selected",
           "type": "`boolean`",
-          "default": "—",
+          "default": "`false`",
           "description": "Selected state (outline/ghost)",
           "enumValues": null
         },
@@ -119,8 +119,8 @@
           "target": null,
           "name": "fontWeight",
           "type": "`'normal' \\| 'semibold'`",
-          "default": "per variant",
-          "description": "Override font weight",
+          "default": "`undefined`",
+          "description": "Override font weight (not set: the variant's weight, or the parent ButtonGroup's)",
           "enumValues": [
             "normal",
             "semibold"
@@ -146,8 +146,8 @@
           "target": null,
           "name": "disabled",
           "type": "`boolean`",
-          "default": "`false`",
-          "description": "Disabled state",
+          "default": "`undefined`",
+          "description": "Disabled state (not set: follows the parent ButtonGroup)",
           "enumValues": null
         }
       ],
@@ -333,6 +333,22 @@
           "default": "`false`",
           "description": "Slot pattern",
           "enumValues": null
+        },
+        {
+          "target": null,
+          "name": "disabled",
+          "type": "`boolean`",
+          "default": "`undefined`",
+          "description": "Disabled state (not set: follows the parent ButtonGroup)",
+          "enumValues": null
+        },
+        {
+          "target": null,
+          "name": "aria-label",
+          "type": "`string`",
+          "default": "—",
+          "description": "Accessibility label (required)",
+          "enumValues": null
         }
       ],
       "variants": [
@@ -486,7 +502,7 @@
           "target": null,
           "name": "disabled",
           "type": "`boolean`",
-          "default": "`false`",
+          "default": "`undefined`",
           "description": "Disable all children",
           "enumValues": null
         }
@@ -613,8 +629,8 @@
           "target": null,
           "name": "error",
           "type": "`boolean`",
-          "default": "`false`",
-          "description": "Error border state",
+          "default": "`undefined`",
+          "description": "Error border state (not set: follows the parent Field)",
           "enumValues": null
         },
         {
@@ -639,6 +655,30 @@
           "type": "`ReactNode`",
           "default": "—",
           "description": "Right icon",
+          "enumValues": null
+        },
+        {
+          "target": null,
+          "name": "disabled",
+          "type": "`boolean`",
+          "default": "`undefined`",
+          "description": "Disabled state (not set: follows the parent Field)",
+          "enumValues": null
+        },
+        {
+          "target": null,
+          "name": "placeholder",
+          "type": "`string`",
+          "default": "—",
+          "description": "Placeholder text",
+          "enumValues": null
+        },
+        {
+          "target": null,
+          "name": "type",
+          "type": "`string`",
+          "default": "—",
+          "description": "Input type (text, email, password, etc.). HTML default: text",
           "enumValues": null
         }
       ],
@@ -778,8 +818,8 @@
           "target": null,
           "name": "error",
           "type": "`boolean`",
-          "default": "`false`",
-          "description": "Error state",
+          "default": "`undefined`",
+          "description": "Error state (not set: follows the parent Field)",
           "enumValues": null
         },
         {
@@ -796,6 +836,22 @@
           "type": "`number`",
           "default": "`4`",
           "description": "Initial row count",
+          "enumValues": null
+        },
+        {
+          "target": null,
+          "name": "disabled",
+          "type": "`boolean`",
+          "default": "—",
+          "description": "Disabled state",
+          "enumValues": null
+        },
+        {
+          "target": null,
+          "name": "placeholder",
+          "type": "`string`",
+          "default": "—",
+          "description": "Placeholder text",
           "enumValues": null
         }
       ],
@@ -934,6 +990,126 @@
           "default": "—",
           "description": "Change handler",
           "enumValues": null
+        },
+        {
+          "target": "Root",
+          "name": "name",
+          "type": "`string`",
+          "default": "—",
+          "description": "Name for form submission",
+          "enumValues": null
+        },
+        {
+          "target": "Root",
+          "name": "required",
+          "type": "`boolean`",
+          "default": "—",
+          "description": "Mark as required field",
+          "enumValues": null
+        },
+        {
+          "target": "Root",
+          "name": "disabled",
+          "type": "`boolean`",
+          "default": "—",
+          "description": "Disable the entire select",
+          "enumValues": null
+        },
+        {
+          "target": "Root",
+          "name": "open",
+          "type": "`boolean`",
+          "default": "—",
+          "description": "Open state for controlled mode",
+          "enumValues": null
+        },
+        {
+          "target": "Root",
+          "name": "onOpenChange",
+          "type": "`(open: boolean) => void`",
+          "default": "—",
+          "description": "Callback when open state changes",
+          "enumValues": null
+        },
+        {
+          "target": "Trigger",
+          "name": "disabled",
+          "type": "`boolean`",
+          "default": "—",
+          "description": "Disable the trigger button",
+          "enumValues": null
+        },
+        {
+          "target": "Trigger",
+          "name": "asChild",
+          "type": "`boolean`",
+          "default": "`false`",
+          "description": "Render child element as trigger",
+          "enumValues": null
+        },
+        {
+          "target": "Content",
+          "name": "position",
+          "type": "`'item-aligned' \\| 'popper'`",
+          "default": "`'popper'`",
+          "description": "Dropdown positioning method",
+          "enumValues": [
+            "item-aligned",
+            "popper"
+          ]
+        },
+        {
+          "target": "Content",
+          "name": "flush",
+          "type": "`boolean`",
+          "default": "`false`",
+          "description": "Display items full-width (no padding)",
+          "enumValues": null
+        },
+        {
+          "target": "Content",
+          "name": "side",
+          "type": "`'top' \\| 'right' \\| 'bottom' \\| 'left'`",
+          "default": "`'bottom'`",
+          "description": "Dropdown display direction (popper only)",
+          "enumValues": [
+            "top",
+            "right",
+            "bottom",
+            "left"
+          ]
+        },
+        {
+          "target": "Content",
+          "name": "sideOffset",
+          "type": "`number`",
+          "default": "`1`",
+          "description": "Distance from trigger (px)",
+          "enumValues": null
+        },
+        {
+          "target": "Item",
+          "name": "value",
+          "type": "`string`",
+          "default": "—",
+          "description": "Item value (required)",
+          "enumValues": null
+        },
+        {
+          "target": "Item",
+          "name": "disabled",
+          "type": "`boolean`",
+          "default": "—",
+          "description": "Make item unselectable",
+          "enumValues": null
+        },
+        {
+          "target": "Item",
+          "name": "textValue",
+          "type": "`string`",
+          "default": "—",
+          "description": "Text value for typeahead",
+          "enumValues": null
         }
       ],
       "variants": [
@@ -946,6 +1122,24 @@
             "default",
             "lg",
             "xl"
+          ]
+        },
+        {
+          "target": "Content",
+          "prop": "position",
+          "values": [
+            "item-aligned",
+            "popper"
+          ]
+        },
+        {
+          "target": "Content",
+          "prop": "side",
+          "values": [
+            "top",
+            "right",
+            "bottom",
+            "left"
           ]
         }
       ],
@@ -1058,6 +1252,111 @@
           "default": "`4`",
           "description": "Gap from trigger",
           "enumValues": null
+        },
+        {
+          "target": "Content",
+          "name": "side",
+          "type": "`'top' \\| 'right' \\| 'bottom' \\| 'left'`",
+          "default": "`'bottom'`",
+          "description": "Menu display direction",
+          "enumValues": [
+            "top",
+            "right",
+            "bottom",
+            "left"
+          ]
+        },
+        {
+          "target": "Content",
+          "name": "align",
+          "type": "`'start' \\| 'center' \\| 'end'`",
+          "default": "`'center'`",
+          "description": "Alignment relative to trigger",
+          "enumValues": [
+            "start",
+            "center",
+            "end"
+          ]
+        },
+        {
+          "target": "Content",
+          "name": "alignOffset",
+          "type": "`number`",
+          "default": "`0`",
+          "description": "Alignment offset (px)",
+          "enumValues": null
+        },
+        {
+          "target": "Content",
+          "name": "loop",
+          "type": "`boolean`",
+          "default": "`false`",
+          "description": "Keyboard navigation loop",
+          "enumValues": null
+        },
+        {
+          "target": "Item",
+          "name": "disabled",
+          "type": "`boolean`",
+          "default": "—",
+          "description": "Disabled state",
+          "enumValues": null
+        },
+        {
+          "target": "Item",
+          "name": "onSelect",
+          "type": "`(event: Event) => void`",
+          "default": "—",
+          "description": "Callback on selection",
+          "enumValues": null
+        },
+        {
+          "target": "Item",
+          "name": "inset",
+          "type": "`boolean`",
+          "default": "—",
+          "description": "Add left padding (for icon alignment)",
+          "enumValues": null
+        },
+        {
+          "target": "CheckboxItem",
+          "name": "checked",
+          "type": "`boolean`",
+          "default": "—",
+          "description": "Checked state (controlled mode)",
+          "enumValues": null
+        },
+        {
+          "target": "CheckboxItem",
+          "name": "onCheckedChange",
+          "type": "`(checked: boolean) => void`",
+          "default": "—",
+          "description": "Callback on check change",
+          "enumValues": null
+        },
+        {
+          "target": "CheckboxItem",
+          "name": "disabled",
+          "type": "`boolean`",
+          "default": "—",
+          "description": "Disabled state",
+          "enumValues": null
+        },
+        {
+          "target": "RadioItem",
+          "name": "value",
+          "type": "`string`",
+          "default": "—",
+          "description": "Radio value (required)",
+          "enumValues": null
+        },
+        {
+          "target": "RadioItem",
+          "name": "disabled",
+          "type": "`boolean`",
+          "default": "—",
+          "description": "Disabled state",
+          "enumValues": null
         }
       ],
       "variants": [
@@ -1077,6 +1376,25 @@
             "sm",
             "md",
             "lg"
+          ]
+        },
+        {
+          "target": "Content",
+          "prop": "side",
+          "values": [
+            "top",
+            "right",
+            "bottom",
+            "left"
+          ]
+        },
+        {
+          "target": "Content",
+          "prop": "align",
+          "values": [
+            "start",
+            "center",
+            "end"
           ]
         }
       ],
@@ -1211,8 +1529,32 @@
           "target": null,
           "name": "disabled",
           "type": "`boolean`",
-          "default": "`false`",
-          "description": "Disabled state",
+          "default": "`undefined`",
+          "description": "Disabled state (not set: follows the parent Field)",
+          "enumValues": null
+        },
+        {
+          "target": null,
+          "name": "required",
+          "type": "`boolean`",
+          "default": "—",
+          "description": "Required field",
+          "enumValues": null
+        },
+        {
+          "target": null,
+          "name": "name",
+          "type": "`string`",
+          "default": "—",
+          "description": "Form name attribute",
+          "enumValues": null
+        },
+        {
+          "target": null,
+          "name": "value",
+          "type": "`string`",
+          "default": "`'on'`",
+          "description": "Form value attribute",
           "enumValues": null
         }
       ],
@@ -1371,6 +1713,62 @@
           "type": "`(value: string) => void`",
           "default": "—",
           "description": "Change handler",
+          "enumValues": null
+        },
+        {
+          "target": "Root",
+          "name": "disabled",
+          "type": "`boolean`",
+          "default": "—",
+          "description": "Disabled state",
+          "enumValues": null
+        },
+        {
+          "target": "Root",
+          "name": "required",
+          "type": "`boolean`",
+          "default": "—",
+          "description": "Required field",
+          "enumValues": null
+        },
+        {
+          "target": "Root",
+          "name": "name",
+          "type": "`string`",
+          "default": "—",
+          "description": "Form name attribute",
+          "enumValues": null
+        },
+        {
+          "target": "Root",
+          "name": "loop",
+          "type": "`boolean`",
+          "default": "`true`",
+          "description": "Keyboard navigation loop",
+          "enumValues": null
+        },
+        {
+          "target": "Item",
+          "name": "value",
+          "type": "`string`",
+          "default": "—",
+          "description": "This item's value (required)",
+          "enumValues": null
+        },
+        {
+          "target": "Item",
+          "name": "label",
+          "type": "`string`",
+          "default": "—",
+          "description": "Radio button label text",
+          "enumValues": null
+        },
+        {
+          "target": "Item",
+          "name": "disabled",
+          "type": "`boolean`",
+          "default": "—",
+          "description": "Individual disabled state",
           "enumValues": null
         }
       ],
@@ -1565,8 +1963,32 @@
           "target": null,
           "name": "disabled",
           "type": "`boolean`",
-          "default": "`false`",
-          "description": "Disabled state",
+          "default": "`undefined`",
+          "description": "Disabled state (not set: follows the parent Field)",
+          "enumValues": null
+        },
+        {
+          "target": null,
+          "name": "required",
+          "type": "`boolean`",
+          "default": "—",
+          "description": "Required field",
+          "enumValues": null
+        },
+        {
+          "target": null,
+          "name": "name",
+          "type": "`string`",
+          "default": "—",
+          "description": "Form name attribute",
+          "enumValues": null
+        },
+        {
+          "target": null,
+          "name": "value",
+          "type": "`string`",
+          "default": "—",
+          "description": "Form value attribute. Radix default: \"on\"",
           "enumValues": null
         }
       ],
@@ -1701,7 +2123,7 @@
           "target": null,
           "name": "iconOnly",
           "type": "`boolean`",
-          "default": "`false`",
+          "default": "`undefined`",
           "description": "Square mode (no text padding)",
           "enumValues": null
         },
@@ -1725,7 +2147,7 @@
           "target": null,
           "name": "defaultPressed",
           "type": "`boolean`",
-          "default": "—",
+          "default": "`false`",
           "description": "Uncontrolled default",
           "enumValues": null
         },
@@ -1735,6 +2157,22 @@
           "type": "`(pressed: boolean) => void`",
           "default": "—",
           "description": "Change handler",
+          "enumValues": null
+        },
+        {
+          "target": null,
+          "name": "disabled",
+          "type": "`boolean`",
+          "default": "`false`",
+          "description": "Disabled state",
+          "enumValues": null
+        },
+        {
+          "target": null,
+          "name": "asChild",
+          "type": "`boolean`",
+          "default": "`false`",
+          "description": "Render as Slot",
           "enumValues": null
         }
       ],
@@ -1827,8 +2265,8 @@
           "target": "Root",
           "name": "type",
           "type": "`'single' \\| 'multiple'`",
-          "default": "required",
-          "description": "Selection mode",
+          "default": "—",
+          "description": "Required. Selection mode",
           "enumValues": [
             "single",
             "multiple"
@@ -1912,6 +2350,84 @@
           "default": "—",
           "description": "Change handler",
           "enumValues": null
+        },
+        {
+          "target": "Root",
+          "name": "disabled",
+          "type": "`boolean`",
+          "default": "`false`",
+          "description": "Disables all items",
+          "enumValues": null
+        },
+        {
+          "target": "Item",
+          "name": "value",
+          "type": "`string`",
+          "default": "—",
+          "description": "Unique value for this item",
+          "enumValues": null
+        },
+        {
+          "target": "Item",
+          "name": "disabled",
+          "type": "`boolean`",
+          "default": "`false`",
+          "description": "Disables this individual item",
+          "enumValues": null
+        },
+        {
+          "target": "Item",
+          "name": "variant",
+          "type": "`'default' \\| 'outline'`",
+          "default": "inherit",
+          "description": "Overrides variant for this item",
+          "enumValues": [
+            "default",
+            "outline"
+          ]
+        },
+        {
+          "target": "Item",
+          "name": "size",
+          "type": "`'xs' \\| 'sm' \\| 'md' \\| 'default' \\| 'lg'`",
+          "default": "inherit",
+          "description": "Overrides size for this item",
+          "enumValues": [
+            "xs",
+            "sm",
+            "md",
+            "default",
+            "lg"
+          ]
+        },
+        {
+          "target": "Item",
+          "name": "radius",
+          "type": "`'default' \\| 'sm' \\| 'lg' \\| 'base' \\| 'none' \\| 'xl' \\| '2xl' \\| '3xl' \\| 'full'`",
+          "default": "inherit",
+          "description": "Overrides radius for this item",
+          "enumValues": [
+            "default",
+            "sm",
+            "lg",
+            "base",
+            "none",
+            "xl",
+            "2xl",
+            "3xl",
+            "full"
+          ]
+        },
+        {
+          "target": "Item",
+          "name": "fontWeight",
+          "type": "`'normal' \\| 'semibold'`",
+          "default": "inherit",
+          "description": "Overrides font weight for this item",
+          "enumValues": [
+            "normal",
+            "semibold"
+          ]
         }
       ],
       "variants": [
@@ -1957,6 +2473,48 @@
             "horizontal",
             "vertical"
           ]
+        },
+        {
+          "target": "Item",
+          "prop": "variant",
+          "values": [
+            "default",
+            "outline"
+          ]
+        },
+        {
+          "target": "Item",
+          "prop": "size",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "default",
+            "lg"
+          ]
+        },
+        {
+          "target": "Item",
+          "prop": "radius",
+          "values": [
+            "default",
+            "sm",
+            "lg",
+            "base",
+            "none",
+            "xl",
+            "2xl",
+            "3xl",
+            "full"
+          ]
+        },
+        {
+          "target": "Item",
+          "prop": "fontWeight",
+          "values": [
+            "normal",
+            "semibold"
+          ]
         }
       ],
       "sizeSpec": [
@@ -1970,6 +2528,17 @@
             "lg"
           ],
           "description": "Item size"
+        },
+        {
+          "target": "Item",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "default",
+            "lg"
+          ],
+          "description": "Overrides size for this item"
         }
       ],
       "notes": [],
@@ -2081,6 +2650,73 @@
           "default": "—",
           "description": "Change handler",
           "enumValues": null
+        },
+        {
+          "target": "Root",
+          "name": "disabled",
+          "type": "`boolean`",
+          "default": "`false`",
+          "description": "Disables all items",
+          "enumValues": null
+        },
+        {
+          "target": "Item",
+          "name": "value",
+          "type": "`string`",
+          "default": "—",
+          "description": "Unique value for the item",
+          "enumValues": null
+        },
+        {
+          "target": "Item",
+          "name": "disabled",
+          "type": "`boolean`",
+          "default": "`false`",
+          "description": "Disables this item individually",
+          "enumValues": null
+        },
+        {
+          "target": "Item",
+          "name": "size",
+          "type": "`'sm' \\| 'md' \\| 'default' \\| 'lg'`",
+          "default": "inherit",
+          "description": "Override size for this item",
+          "enumValues": [
+            "sm",
+            "md",
+            "default",
+            "lg"
+          ]
+        },
+        {
+          "target": "Item",
+          "name": "radius",
+          "type": "`'default' \\| 'sm' \\| 'lg' \\| 'base' \\| 'none' \\| 'xl' \\| '2xl' \\| '3xl' \\| 'full'`",
+          "default": "inherit",
+          "description": "Override radius for this item",
+          "enumValues": [
+            "default",
+            "sm",
+            "lg",
+            "base",
+            "none",
+            "xl",
+            "2xl",
+            "3xl",
+            "full"
+          ]
+        },
+        {
+          "target": "Item",
+          "name": "contentType",
+          "type": "`'text' \\| 'icon-text' \\| 'icon'`",
+          "default": "`'text'`",
+          "description": "Content type (icon: square, icon-text: with gap, text: standard)",
+          "enumValues": [
+            "text",
+            "icon-text",
+            "icon"
+          ]
         }
       ],
       "variants": [
@@ -2111,6 +2747,40 @@
             "normal",
             "semibold"
           ]
+        },
+        {
+          "target": "Item",
+          "prop": "size",
+          "values": [
+            "sm",
+            "md",
+            "default",
+            "lg"
+          ]
+        },
+        {
+          "target": "Item",
+          "prop": "radius",
+          "values": [
+            "default",
+            "sm",
+            "lg",
+            "base",
+            "none",
+            "xl",
+            "2xl",
+            "3xl",
+            "full"
+          ]
+        },
+        {
+          "target": "Item",
+          "prop": "contentType",
+          "values": [
+            "text",
+            "icon-text",
+            "icon"
+          ]
         }
       ],
       "sizeSpec": [
@@ -2123,6 +2793,16 @@
             "lg"
           ],
           "description": "32/36/40/48px (no xs)"
+        },
+        {
+          "target": "Item",
+          "values": [
+            "sm",
+            "md",
+            "default",
+            "lg"
+          ],
+          "description": "Override size for this item"
         }
       ],
       "notes": [
@@ -2282,6 +2962,46 @@
           "default": "`1`",
           "description": "Step increment",
           "enumValues": null
+        },
+        {
+          "target": null,
+          "name": "onValueCommit",
+          "type": "`(value: number[]) => void`",
+          "default": "—",
+          "description": "Callback when drag is complete",
+          "enumValues": null
+        },
+        {
+          "target": null,
+          "name": "minStepsBetweenThumbs",
+          "type": "`number`",
+          "default": "`0`",
+          "description": "Minimum steps between thumbs in range mode",
+          "enumValues": null
+        },
+        {
+          "target": null,
+          "name": "disabled",
+          "type": "`boolean`",
+          "default": "`false`",
+          "description": "Disabled state",
+          "enumValues": null
+        },
+        {
+          "target": null,
+          "name": "inverted",
+          "type": "`boolean`",
+          "default": "`false`",
+          "description": "Invert the value direction",
+          "enumValues": null
+        },
+        {
+          "target": null,
+          "name": "name",
+          "type": "`string`",
+          "default": "—",
+          "description": "Form name attribute",
+          "enumValues": null
         }
       ],
       "variants": [
@@ -2400,7 +3120,7 @@
           "target": "Root",
           "name": "error",
           "type": "`boolean`",
-          "default": "—",
+          "default": "`false`",
           "description": "Error state (passed to Input / Textarea via context). Put the message text in `<FieldError>` as children — it renders nothing when empty",
           "enumValues": null
         },
@@ -2410,6 +3130,14 @@
           "type": "`boolean`",
           "default": "`false`",
           "description": "Disabled state (passed to children via context)",
+          "enumValues": null
+        },
+        {
+          "target": "Label",
+          "name": "required",
+          "type": "`boolean`",
+          "default": "`false`",
+          "description": "Show required mark (*) at end of label and set `aria-required` on the control inside the Field",
           "enumValues": null
         }
       ],
@@ -2539,6 +3267,29 @@
           ]
         },
         {
+          "target": "Fallback",
+          "name": "size",
+          "type": "`'xs' \\| 'sm' \\| 'default' \\| 'lg' \\| 'xl' \\| '2xl'`",
+          "default": "`'default'`",
+          "description": "For font size scaling",
+          "enumValues": [
+            "xs",
+            "sm",
+            "default",
+            "lg",
+            "xl",
+            "2xl"
+          ]
+        },
+        {
+          "target": "Fallback",
+          "name": "delayMs",
+          "type": "`number`",
+          "default": "—",
+          "description": "Delay before showing fallback (ms)",
+          "enumValues": null
+        },
+        {
           "target": "Group",
           "name": "max",
           "type": "`number`",
@@ -2550,7 +3301,7 @@
           "target": "Group",
           "name": "size",
           "type": "Same as Root",
-          "default": "—",
+          "default": "`'default'`",
           "description": "Override all children",
           "enumValues": null
         },
@@ -2558,8 +3309,32 @@
           "target": "Group",
           "name": "shape",
           "type": "Same as Root",
-          "default": "—",
+          "default": "`'circle'`",
           "description": "Override all children",
+          "enumValues": null
+        },
+        {
+          "target": "Image",
+          "name": "src",
+          "type": "`string`",
+          "default": "—",
+          "description": "Image URL",
+          "enumValues": null
+        },
+        {
+          "target": "Image",
+          "name": "alt",
+          "type": "`string`",
+          "default": "—",
+          "description": "Alternative text for the image",
+          "enumValues": null
+        },
+        {
+          "target": "Image",
+          "name": "onLoadingStatusChange",
+          "type": "`(status: 'idle' \\| 'loading' \\| 'loaded' \\| 'error') => void`",
+          "default": "—",
+          "description": "Callback for loading status changes",
           "enumValues": null
         }
       ],
@@ -2601,6 +3376,18 @@
             "vivid",
             "soft"
           ]
+        },
+        {
+          "target": "Fallback",
+          "prop": "size",
+          "values": [
+            "xs",
+            "sm",
+            "default",
+            "lg",
+            "xl",
+            "2xl"
+          ]
         }
       ],
       "sizeSpec": [
@@ -2615,6 +3402,18 @@
             "2xl"
           ],
           "description": "Avatar size"
+        },
+        {
+          "target": "Fallback",
+          "values": [
+            "xs",
+            "sm",
+            "default",
+            "lg",
+            "xl",
+            "2xl"
+          ],
+          "description": "For font size scaling"
         },
         {
           "target": "Group",
@@ -2922,6 +3721,30 @@
           "default": "`60`",
           "description": "Overlay darkness",
           "enumValues": null
+        },
+        {
+          "target": "Image",
+          "name": "overlayClassName",
+          "type": "`string`",
+          "default": "—",
+          "description": "Custom class for overlay (takes precedence over overlayOpacity)",
+          "enumValues": null
+        },
+        {
+          "target": "Image",
+          "name": "alt",
+          "type": "`string`",
+          "default": "`''`",
+          "description": "Alternative text for the image",
+          "enumValues": null
+        },
+        {
+          "target": "Title",
+          "name": "icon",
+          "type": "`ReactNode`",
+          "default": "—",
+          "description": "Icon displayed before the title",
+          "enumValues": null
         }
       ],
       "variants": [
@@ -2976,7 +3799,7 @@
         }
       ],
       "notes": [
-        "**Content only (no CardHeader):** CardContent takes the top padding itself when it is the first child or sits right below CardImage, so a card can start with its content — a small label, a badge row, a figure. For content flush with the top edge, pass `first:pt-0`."
+        "**Content only (no CardHeader):** CardContent takes the top padding itself when it is the first child or sits right below CardImage, so a card can start with its content — a small label, a badge row, a figure. For content flush with the top edge of a card without CardHeader, pass `first:pt-0 sm:first:pt-0` — both are needed, because the `default` and `lg` sizes add more top padding from `sm` up."
       ],
       "a11y": [],
       "related": [
@@ -3051,6 +3874,14 @@
           "enumValues": null
         },
         {
+          "target": "Root",
+          "name": "wrapperClassName",
+          "type": "`string`",
+          "default": "—",
+          "description": "className added to the scroll wrapper (e.g., \"max-h-[400px]\"). Use with stickyHeader",
+          "enumValues": null
+        },
+        {
           "target": "Head",
           "name": "align",
           "type": "`'left' \\| 'center' \\| 'right'`",
@@ -3074,7 +3905,7 @@
           "target": "Head",
           "name": "sortDirection",
           "type": "`'asc' \\| 'desc' \\| null`",
-          "default": "—",
+          "default": "`null`",
           "description": "Current sort state",
           "enumValues": null
         },
@@ -3084,6 +3915,14 @@
           "type": "`() => void`",
           "default": "—",
           "description": "Sort handler",
+          "enumValues": null
+        },
+        {
+          "target": "Head",
+          "name": "sortIcon",
+          "type": "`{ asc?: ReactNode, desc?: ReactNode, default?: ReactNode }`",
+          "default": "Built-in SVG",
+          "description": "Customize sort icons (partial override supported)",
           "enumValues": null
         },
         {
@@ -3259,6 +4098,84 @@
             "3xl",
             "full"
           ]
+        },
+        {
+          "target": "Root",
+          "name": "defaultValue",
+          "type": "`string`",
+          "default": "—",
+          "description": "Default selected tab value (uncontrolled)",
+          "enumValues": null
+        },
+        {
+          "target": "Root",
+          "name": "value",
+          "type": "`string`",
+          "default": "—",
+          "description": "Selected tab value (controlled)",
+          "enumValues": null
+        },
+        {
+          "target": "Root",
+          "name": "onValueChange",
+          "type": "`(value: string) => void`",
+          "default": "—",
+          "description": "Callback fired on tab change",
+          "enumValues": null
+        },
+        {
+          "target": "Root",
+          "name": "orientation",
+          "type": "`'horizontal' \\| 'vertical'`",
+          "default": "`'horizontal'`",
+          "description": "Orientation of the tab list",
+          "enumValues": [
+            "horizontal",
+            "vertical"
+          ]
+        },
+        {
+          "target": "Root",
+          "name": "activationMode",
+          "type": "`'automatic' \\| 'manual'`",
+          "default": "`'automatic'`",
+          "description": "Tab activation mode — automatic switches on focus, manual requires Enter/Space",
+          "enumValues": [
+            "automatic",
+            "manual"
+          ]
+        },
+        {
+          "target": "Trigger",
+          "name": "value",
+          "type": "`string`",
+          "default": "—",
+          "description": "Unique identifier for the tab (required)",
+          "enumValues": null
+        },
+        {
+          "target": "Trigger",
+          "name": "disabled",
+          "type": "`boolean`",
+          "default": "`false`",
+          "description": "Disable the tab",
+          "enumValues": null
+        },
+        {
+          "target": "Content",
+          "name": "value",
+          "type": "`string`",
+          "default": "—",
+          "description": "Matching tab value (required)",
+          "enumValues": null
+        },
+        {
+          "target": "Content",
+          "name": "forceMount",
+          "type": "`boolean`",
+          "default": "—",
+          "description": "Keep in DOM when inactive — for animations",
+          "enumValues": null
         }
       ],
       "variants": [
@@ -3302,6 +4219,22 @@
             "2xl",
             "3xl",
             "full"
+          ]
+        },
+        {
+          "target": "Root",
+          "prop": "orientation",
+          "values": [
+            "horizontal",
+            "vertical"
+          ]
+        },
+        {
+          "target": "Root",
+          "prop": "activationMode",
+          "values": [
+            "automatic",
+            "manual"
           ]
         }
       ],
@@ -3402,6 +4335,62 @@
           "type": "`boolean`",
           "default": "`true`",
           "description": "Allow all closed (single only)",
+          "enumValues": null
+        },
+        {
+          "target": "Root",
+          "name": "defaultValue",
+          "type": "`string \\| string[]`",
+          "default": "—",
+          "description": "Default expanded item (uncontrolled)",
+          "enumValues": null
+        },
+        {
+          "target": "Root",
+          "name": "value",
+          "type": "`string \\| string[]`",
+          "default": "—",
+          "description": "Expanded item (controlled)",
+          "enumValues": null
+        },
+        {
+          "target": "Root",
+          "name": "onValueChange",
+          "type": "`(value: string \\| string[]) => void`",
+          "default": "—",
+          "description": "Callback fired on expand state change",
+          "enumValues": null
+        },
+        {
+          "target": "Root",
+          "name": "disabled",
+          "type": "`boolean`",
+          "default": "—",
+          "description": "Disable all items",
+          "enumValues": null
+        },
+        {
+          "target": "Item",
+          "name": "value",
+          "type": "`string`",
+          "default": "—",
+          "description": "Unique identifier for the item (required)",
+          "enumValues": null
+        },
+        {
+          "target": "Item",
+          "name": "disabled",
+          "type": "`boolean`",
+          "default": "—",
+          "description": "Disable this item",
+          "enumValues": null
+        },
+        {
+          "target": "Trigger",
+          "name": "icon",
+          "type": "`ReactNode`",
+          "default": "built-in SVG (ChevronDown)",
+          "description": "Custom indicator icon",
           "enumValues": null
         }
       ],
@@ -3545,6 +4534,14 @@
             "center",
             "right"
           ]
+        },
+        {
+          "target": null,
+          "name": "decorative",
+          "type": "`boolean`",
+          "default": "`true`",
+          "description": "Decorative separator — role=\"none\" when true",
+          "enumValues": null
         }
       ],
       "variants": [
@@ -3683,6 +4680,22 @@
           "type": "`string`",
           "default": "`'Close'`",
           "description": "Screen-reader label of the X button — pass the page language (e.g. `t('close')`)",
+          "enumValues": null
+        },
+        {
+          "target": "Content",
+          "name": "closeIcon",
+          "type": "`ReactNode`",
+          "default": "Built-in SVG icon",
+          "description": "Custom close icon",
+          "enumValues": null
+        },
+        {
+          "target": "Close",
+          "name": "asChild",
+          "type": "`boolean`",
+          "default": "`false`",
+          "description": "Use child element as the trigger",
           "enumValues": null
         }
       ],
@@ -3903,6 +4916,22 @@
           "default": "`'Close'`",
           "description": "Screen-reader label of the X button — pass the page language (e.g. `t('close')`)",
           "enumValues": null
+        },
+        {
+          "target": "Content",
+          "name": "closeIcon",
+          "type": "`ReactNode`",
+          "default": "Built-in SVG icon",
+          "description": "Custom close icon",
+          "enumValues": null
+        },
+        {
+          "target": "Close",
+          "name": "asChild",
+          "type": "`boolean`",
+          "default": "`false`",
+          "description": "Use child element as the trigger",
+          "enumValues": null
         }
       ],
       "variants": [
@@ -3985,8 +5014,40 @@
           "target": "Root",
           "name": "delayDuration",
           "type": "`number`",
-          "default": "`200`",
-          "description": "Hover delay (ms)",
+          "default": "—",
+          "description": "Hover delay (ms). Not set: the TooltipProvider value (200 by default)",
+          "enumValues": null
+        },
+        {
+          "target": "Root",
+          "name": "open",
+          "type": "`boolean`",
+          "default": "—",
+          "description": "Tooltip visibility state (controlled mode)",
+          "enumValues": null
+        },
+        {
+          "target": "Root",
+          "name": "defaultOpen",
+          "type": "`boolean`",
+          "default": "`false`",
+          "description": "Initial visibility state (uncontrolled mode)",
+          "enumValues": null
+        },
+        {
+          "target": "Root",
+          "name": "onOpenChange",
+          "type": "`(open: boolean) => void`",
+          "default": "—",
+          "description": "Callback when visibility state changes",
+          "enumValues": null
+        },
+        {
+          "target": "Root",
+          "name": "disableHoverableContent",
+          "type": "`boolean`",
+          "default": "—",
+          "description": "Don't maintain visibility on content hover. Not set: the TooltipProvider value (false by default)",
           "enumValues": null
         },
         {
@@ -4039,6 +5100,42 @@
           "default": "`6`",
           "description": "Gap from trigger",
           "enumValues": null
+        },
+        {
+          "target": "Content",
+          "name": "align",
+          "type": "`'start' \\| 'center' \\| 'end'`",
+          "default": "`'center'`",
+          "description": "Alignment relative to trigger",
+          "enumValues": [
+            "start",
+            "center",
+            "end"
+          ]
+        },
+        {
+          "target": "Provider",
+          "name": "delayDuration",
+          "type": "`number`",
+          "default": "`200`",
+          "description": "Hover delay for every tooltip inside (ms). A Tooltip with its own delayDuration overrides it",
+          "enumValues": null
+        },
+        {
+          "target": "Provider",
+          "name": "skipDelayDuration",
+          "type": "`number`",
+          "default": "`300`",
+          "description": "Delay skip duration for continuous hover (ms)",
+          "enumValues": null
+        },
+        {
+          "target": "Provider",
+          "name": "disableHoverableContent",
+          "type": "`boolean`",
+          "default": "`false`",
+          "description": "Globally disable content hover persistence",
+          "enumValues": null
         }
       ],
       "variants": [
@@ -4066,6 +5163,15 @@
             "right",
             "bottom",
             "left"
+          ]
+        },
+        {
+          "target": "Content",
+          "prop": "align",
+          "values": [
+            "start",
+            "center",
+            "end"
           ]
         }
       ],
@@ -4180,6 +5286,66 @@
           "default": "`'Close'`",
           "description": "Screen-reader label of the X button — pass the page language (e.g. `t('close')`)",
           "enumValues": null
+        },
+        {
+          "target": "Content",
+          "name": "sideOffset",
+          "type": "`number`",
+          "default": "`auto (12 with arrow on the default variant, otherwise 6)`",
+          "description": "Distance from trigger (auto: 12px with an arrow on the default variant, otherwise 6px)",
+          "enumValues": null
+        },
+        {
+          "target": "Content",
+          "name": "align",
+          "type": "`'start' \\| 'center' \\| 'end'`",
+          "default": "`'center'`",
+          "description": "Alignment relative to trigger",
+          "enumValues": [
+            "start",
+            "center",
+            "end"
+          ]
+        },
+        {
+          "target": "Content",
+          "name": "closeIcon",
+          "type": "`ReactNode`",
+          "default": "—",
+          "description": "Custom icon for the close button",
+          "enumValues": null
+        },
+        {
+          "target": "Root",
+          "name": "open",
+          "type": "`boolean`",
+          "default": "—",
+          "description": "Controlled open state",
+          "enumValues": null
+        },
+        {
+          "target": "Root",
+          "name": "defaultOpen",
+          "type": "`boolean`",
+          "default": "`false`",
+          "description": "Initial open state (uncontrolled)",
+          "enumValues": null
+        },
+        {
+          "target": "Root",
+          "name": "onOpenChange",
+          "type": "`(open: boolean) => void`",
+          "default": "—",
+          "description": "Callback when open state changes",
+          "enumValues": null
+        },
+        {
+          "target": "Root",
+          "name": "modal",
+          "type": "`boolean`",
+          "default": "`false`",
+          "description": "Block background interaction and apply focus trap",
+          "enumValues": null
         }
       ],
       "variants": [
@@ -4209,6 +5375,15 @@
             "bottom",
             "left"
           ]
+        },
+        {
+          "target": "Content",
+          "prop": "align",
+          "values": [
+            "start",
+            "center",
+            "end"
+          ]
         }
       ],
       "sizeSpec": [
@@ -4223,7 +5398,7 @@
         }
       ],
       "notes": [
-        "**Height:** PopoverContent never grows past the space left in the viewport; taller content scrolls inside it. Put layout classes (`flex`, `grid`, `gap-*`) on your own child element, not on `PopoverContent`."
+        "**Height:** PopoverContent never grows past the space left in the viewport; taller content scrolls inside it. Put layout classes (`flex`, `grid`, `gap-*`, `space-y-*`) on your own child element, not on `PopoverContent`."
       ],
       "a11y": [],
       "related": [
@@ -4340,7 +5515,7 @@
           "target": "Root",
           "name": "icon",
           "type": "`ReactNode`",
-          "default": "auto",
+          "default": "auto (by color)",
           "description": "Custom icon (auto-selects by color)",
           "enumValues": null
         },
@@ -4350,6 +5525,46 @@
           "type": "`boolean`",
           "default": "`false`",
           "description": "Hide icon",
+          "enumValues": null
+        },
+        {
+          "target": "Root",
+          "name": "closeIcon",
+          "type": "`ReactNode`",
+          "default": "—",
+          "description": "Custom close icon",
+          "enumValues": null
+        },
+        {
+          "target": "Title",
+          "name": "children",
+          "type": "`ReactNode`",
+          "default": "—",
+          "description": "Title text",
+          "enumValues": null
+        },
+        {
+          "target": "Title",
+          "name": "className",
+          "type": "`string`",
+          "default": "—",
+          "description": "Additional CSS class",
+          "enumValues": null
+        },
+        {
+          "target": "Description",
+          "name": "children",
+          "type": "`ReactNode`",
+          "default": "—",
+          "description": "Description text",
+          "enumValues": null
+        },
+        {
+          "target": "Description",
+          "name": "className",
+          "type": "`string`",
+          "default": "—",
+          "description": "Additional CSS class",
           "enumValues": null
         }
       ],
@@ -4512,6 +5727,118 @@
           "default": "`5`",
           "description": "Max visible at once",
           "enumValues": null
+        },
+        {
+          "target": "Toaster",
+          "name": "offset",
+          "type": "`number`",
+          "default": "`24`",
+          "description": "Offset from the screen edge (px)",
+          "enumValues": null
+        },
+        {
+          "target": "Toaster",
+          "name": "gap",
+          "type": "`number`",
+          "default": "`8`",
+          "description": "Gap between toasts (px)",
+          "enumValues": null
+        },
+        {
+          "target": "Toaster",
+          "name": "className",
+          "type": "`string`",
+          "default": "—",
+          "description": "Additional CSS class for the container",
+          "enumValues": null
+        },
+        {
+          "target": "toast() options",
+          "name": "description",
+          "type": "`ReactNode`",
+          "default": "—",
+          "description": "Supporting description text",
+          "enumValues": null
+        },
+        {
+          "target": "toast() options",
+          "name": "duration",
+          "type": "`number`",
+          "default": "—",
+          "description": "Per-toast auto-dismiss delay (ms). Not set: the Toaster value (4000 by default)",
+          "enumValues": null
+        },
+        {
+          "target": "toast() options",
+          "name": "dismissible",
+          "type": "`boolean`",
+          "default": "`true`",
+          "description": "Whether the toast can be dismissed",
+          "enumValues": null
+        },
+        {
+          "target": "toast() options",
+          "name": "closeButton",
+          "type": "`boolean`",
+          "default": "—",
+          "description": "Show a close button on this toast. Not set: the Toaster value (false by default)",
+          "enumValues": null
+        },
+        {
+          "target": "toast() options",
+          "name": "icon",
+          "type": "`ReactNode`",
+          "default": "auto (by type)",
+          "description": "Custom icon",
+          "enumValues": null
+        },
+        {
+          "target": "toast() options",
+          "name": "action",
+          "type": "`{ label: string; onClick: () => void }`",
+          "default": "—",
+          "description": "Action button",
+          "enumValues": null
+        },
+        {
+          "target": "toast() options",
+          "name": "cancel",
+          "type": "`{ label: string; onClick: () => void }`",
+          "default": "—",
+          "description": "Cancel button",
+          "enumValues": null
+        },
+        {
+          "target": "toast() options",
+          "name": "onDismiss",
+          "type": "`(toast) => void`",
+          "default": "—",
+          "description": "Callback when the toast is dismissed",
+          "enumValues": null
+        },
+        {
+          "target": "toast() options",
+          "name": "onAutoClose",
+          "type": "`(toast) => void`",
+          "default": "—",
+          "description": "Callback when auto-dismissed",
+          "enumValues": null
+        },
+        {
+          "target": "toast() options",
+          "name": "id",
+          "type": "`string`",
+          "default": "auto",
+          "description": "Toast identifier for updates and dismiss",
+          "enumValues": null
+        },
+        {
+          "target": "toast() options",
+          "name": "className",
+          "type": "`string`",
+          "default": "—",
+          "description": "Additional CSS class for this toast",
+          "enumValues": null
         }
       ],
       "variants": [
@@ -4662,6 +5989,38 @@
           "default": "`false`",
           "description": "Animate stripes",
           "enumValues": null
+        },
+        {
+          "target": null,
+          "name": "indicatorClassName",
+          "type": "`string`",
+          "default": "—",
+          "description": "Custom class for the indicator (overrides color)",
+          "enumValues": null
+        },
+        {
+          "target": null,
+          "name": "thickness",
+          "type": "`number`",
+          "default": "—",
+          "description": "Stroke width for circular (circular only)",
+          "enumValues": null
+        },
+        {
+          "target": null,
+          "name": "label",
+          "type": "`string`",
+          "default": "—",
+          "description": "Accessibility label",
+          "enumValues": null
+        },
+        {
+          "target": null,
+          "name": "className",
+          "type": "`string`",
+          "default": "—",
+          "description": "Additional CSS class",
+          "enumValues": null
         }
       ],
       "variants": [
@@ -4808,6 +6167,14 @@
           "default": "`'Loading'`",
           "description": "aria-label text",
           "enumValues": null
+        },
+        {
+          "target": null,
+          "name": "className",
+          "type": "`string`",
+          "default": "—",
+          "description": "Additional CSS classes",
+          "enumValues": null
         }
       ],
       "variants": [
@@ -4947,7 +6314,7 @@
           "target": null,
           "name": "count",
           "type": "`number`",
-          "default": "`1`",
+          "default": "`undefined`",
           "description": "Multi-line count",
           "enumValues": null
         },
@@ -4965,6 +6332,14 @@
           "type": "`ReactNode`",
           "default": "—",
           "description": "Content (shown when loading=false)",
+          "enumValues": null
+        },
+        {
+          "target": null,
+          "name": "className",
+          "type": "`string`",
+          "default": "—",
+          "description": "Additional CSS classes",
           "enumValues": null
         }
       ],
@@ -5024,7 +6399,7 @@
           "target": "Root",
           "name": "separator",
           "type": "`ReactNode`",
-          "default": "`<ChevronRightIcon />`",
+          "default": "ChevronRight icon",
           "description": "Custom separator (default: chevron right icon)",
           "enumValues": null
         },
@@ -5062,6 +6437,22 @@
           "type": "`number`",
           "default": "`1`",
           "description": "Items after ellipsis",
+          "enumValues": null
+        },
+        {
+          "target": "Link",
+          "name": "asChild",
+          "type": "`boolean`",
+          "default": "`false`",
+          "description": "Compose with a custom link component (Radix Slot)",
+          "enumValues": null
+        },
+        {
+          "target": "Link",
+          "name": "href",
+          "type": "`string`",
+          "default": "—",
+          "description": "Link destination URL",
           "enumValues": null
         }
       ],
@@ -5259,6 +6650,54 @@
           "default": "`false`",
           "description": "Disabled state",
           "enumValues": null
+        },
+        {
+          "target": "Link",
+          "name": "page",
+          "type": "`number`",
+          "default": "—",
+          "description": "Target page number",
+          "enumValues": null
+        },
+        {
+          "target": "Link",
+          "name": "isActive",
+          "type": "`boolean`",
+          "default": "auto",
+          "description": "Active state (auto-detected from context if omitted)",
+          "enumValues": null
+        },
+        {
+          "target": "Previous",
+          "name": "icon",
+          "type": "`ReactNode`",
+          "default": "Built-in SVG icon",
+          "description": "Custom icon",
+          "enumValues": null
+        },
+        {
+          "target": "Next",
+          "name": "icon",
+          "type": "`ReactNode`",
+          "default": "Built-in SVG icon",
+          "description": "Custom icon",
+          "enumValues": null
+        },
+        {
+          "target": "First",
+          "name": "icon",
+          "type": "`ReactNode`",
+          "default": "Built-in SVG icon",
+          "description": "Custom icon",
+          "enumValues": null
+        },
+        {
+          "target": "Last",
+          "name": "icon",
+          "type": "`ReactNode`",
+          "default": "Built-in SVG icon",
+          "description": "Custom icon",
+          "enumValues": null
         }
       ],
       "variants": [
@@ -5316,7 +6755,9 @@
           "description": "Button size"
         }
       ],
-      "notes": [],
+      "notes": [
+        "**PaginationItems** takes no props — it renders the page `<li>` items straight into PaginationContent's list. Put `className` on PaginationContent."
+      ],
       "a11y": [],
       "related": [
         "Breadcrumb",
@@ -5402,7 +6843,7 @@
           "target": "Root",
           "name": "collapsedWidth",
           "type": "`number \\| string`",
-          "default": "sm 56 / md 60 / default 64 / lg 72",
+          "default": "sm:56 / md:60 / default:64 / lg:72",
           "description": "Vertical width while `collapsed`",
           "enumValues": null
         },
@@ -5447,6 +6888,30 @@
           "enumValues": null
         },
         {
+          "target": "Root",
+          "name": "value",
+          "type": "`string`",
+          "default": "—",
+          "description": "Active menu item value (controlled mode)",
+          "enumValues": null
+        },
+        {
+          "target": "Root",
+          "name": "defaultValue",
+          "type": "`string`",
+          "default": "—",
+          "description": "Default active value (uncontrolled mode)",
+          "enumValues": null
+        },
+        {
+          "target": "Root",
+          "name": "onValueChange",
+          "type": "`(value: string) => void`",
+          "default": "—",
+          "description": "Callback when active item changes",
+          "enumValues": null
+        },
+        {
           "target": "Link",
           "name": "active",
           "type": "`boolean`",
@@ -5468,6 +6933,14 @@
           "type": "`boolean`",
           "default": "`false`",
           "description": "Slot pattern",
+          "enumValues": null
+        },
+        {
+          "target": "Link",
+          "name": "href",
+          "type": "`string`",
+          "default": "—",
+          "description": "Link URL",
           "enumValues": null
         },
         {
@@ -5496,6 +6969,30 @@
             "default",
             "primary"
           ]
+        },
+        {
+          "target": "Trigger",
+          "name": "icon",
+          "type": "`ReactNode`",
+          "default": "—",
+          "description": "Icon displayed before the label",
+          "enumValues": null
+        },
+        {
+          "target": "Trigger",
+          "name": "chevronIcon",
+          "type": "`ReactNode`",
+          "default": "Built-in SVG icon",
+          "description": "Customize the chevron icon (horizontal: ▼, vertical: ▶)",
+          "enumValues": null
+        },
+        {
+          "target": "Group",
+          "name": "label",
+          "type": "`string`",
+          "default": "—",
+          "description": "Group header label",
+          "enumValues": null
         }
       ],
       "variants": [
@@ -5591,15 +7088,26 @@
         "ChartXAxis",
         "ChartYAxis"
       ],
-      "compound": false,
-      "subComponents": [],
+      "compound": true,
+      "subComponents": [
+        "ChartBar",
+        "ChartLine",
+        "ChartArea",
+        "ChartPie",
+        "ChartTooltip",
+        "ChartTooltipContent",
+        "ChartLegend",
+        "ChartLegendContent",
+        "ChartXAxis",
+        "ChartYAxis"
+      ],
       "props": [
         {
           "target": "Container",
           "name": "config",
           "type": "`ChartConfig`",
-          "default": "required",
-          "description": "Data key → label/color mapping",
+          "default": "—",
+          "description": "Required. Data key → label/color mapping",
           "enumValues": null
         },
         {
@@ -5608,6 +7116,22 @@
           "type": "`boolean`",
           "default": "`false`",
           "description": "Fade non-hovered elements (Bar / Line / Area only — ChartPie highlights with its own `activeShape`)",
+          "enumValues": null
+        },
+        {
+          "target": "Container",
+          "name": "children",
+          "type": "`ReactElement`",
+          "default": "—",
+          "description": "Recharts chart component",
+          "enumValues": null
+        },
+        {
+          "target": "Container",
+          "name": "id",
+          "type": "`string`",
+          "default": "—",
+          "description": "Unique chart ID — used for CSS variable scoping",
           "enumValues": null
         },
         {
@@ -5730,6 +7254,22 @@
           "enumValues": null
         },
         {
+          "target": "Area",
+          "name": "dot",
+          "type": "`boolean`",
+          "default": "`true`",
+          "description": "Show dots at data points",
+          "enumValues": null
+        },
+        {
+          "target": "Area",
+          "name": "activeDot",
+          "type": "`boolean`",
+          "default": "`true`",
+          "description": "Show highlighted dot on hover",
+          "enumValues": null
+        },
+        {
           "target": "Pie",
           "name": "variant",
           "type": "`'pie' \\| 'donut'`",
@@ -5807,8 +7347,159 @@
           "target": "Pie",
           "name": "innerRadius",
           "type": "`number`",
-          "default": "—",
+          "default": "0 (pie) / 60 (donut)",
           "description": "Override donut inner radius (default auto by variant)",
+          "enumValues": null
+        },
+        {
+          "target": "TooltipContent",
+          "name": "indicator",
+          "type": "`'dot' \\| 'line' \\| 'dashed'`",
+          "default": "`'dot'`",
+          "description": "Indicator shape",
+          "enumValues": [
+            "dot",
+            "line",
+            "dashed"
+          ]
+        },
+        {
+          "target": "TooltipContent",
+          "name": "hideLabel",
+          "type": "`boolean`",
+          "default": "`false`",
+          "description": "Hide the label",
+          "enumValues": null
+        },
+        {
+          "target": "TooltipContent",
+          "name": "hideIndicator",
+          "type": "`boolean`",
+          "default": "`false`",
+          "description": "Hide the indicator",
+          "enumValues": null
+        },
+        {
+          "target": "TooltipContent",
+          "name": "color",
+          "type": "`string`",
+          "default": "—",
+          "description": "Directly sets indicator color — falls back to payload color if not set",
+          "enumValues": null
+        },
+        {
+          "target": "TooltipContent",
+          "name": "labelClassName",
+          "type": "`string`",
+          "default": "—",
+          "description": "CSS class added to the label element",
+          "enumValues": null
+        },
+        {
+          "target": "TooltipContent",
+          "name": "nameKey",
+          "type": "`string`",
+          "default": "—",
+          "description": "Name mapping for data key",
+          "enumValues": null
+        },
+        {
+          "target": "TooltipContent",
+          "name": "labelKey",
+          "type": "`string`",
+          "default": "—",
+          "description": "Mapping for label key",
+          "enumValues": null
+        },
+        {
+          "target": "TooltipContent",
+          "name": "labelFormatter",
+          "type": "`(value, payload) => ReactNode`",
+          "default": "—",
+          "description": "Custom label formatter",
+          "enumValues": null
+        },
+        {
+          "target": "TooltipContent",
+          "name": "formatter",
+          "type": "`(value, name, item, index, payload) => ReactNode`",
+          "default": "—",
+          "description": "Custom value formatter",
+          "enumValues": null
+        },
+        {
+          "target": "LegendContent",
+          "name": "hideIcon",
+          "type": "`boolean`",
+          "default": "`false`",
+          "description": "Hide the icon",
+          "enumValues": null
+        },
+        {
+          "target": "LegendContent",
+          "name": "nameKey",
+          "type": "`string`",
+          "default": "—",
+          "description": "Name mapping for data key",
+          "enumValues": null
+        },
+        {
+          "target": "LegendContent",
+          "name": "verticalAlign",
+          "type": "`'top' \\| 'middle' \\| 'bottom'`",
+          "default": "`'bottom'`",
+          "description": "Vertical position — auto-injected from Recharts Legend",
+          "enumValues": [
+            "top",
+            "middle",
+            "bottom"
+          ]
+        },
+        {
+          "target": "LegendContent",
+          "name": "align",
+          "type": "`'left' \\| 'center' \\| 'right'`",
+          "default": "`'center'`",
+          "description": "Horizontal position — auto-injected from Recharts Legend",
+          "enumValues": [
+            "left",
+            "center",
+            "right"
+          ]
+        },
+        {
+          "target": "LegendContent",
+          "name": "layout",
+          "type": "`'horizontal' \\| 'vertical'`",
+          "default": "`'horizontal'`",
+          "description": "Layout direction — auto-injected from Recharts Legend",
+          "enumValues": [
+            "horizontal",
+            "vertical"
+          ]
+        },
+        {
+          "target": "XAxis",
+          "name": "tick",
+          "type": "`object`",
+          "default": "`{ style: { fontSize, fill } }`",
+          "description": "Axis label style — applies design tokens by default (--font-size-2xs below 640px, --font-size-xs from sm; --color-text-subtle). Override with a custom object",
+          "enumValues": null
+        },
+        {
+          "target": "YAxis",
+          "name": "tick",
+          "type": "`object`",
+          "default": "`{ style: { fontSize, fill } }`",
+          "description": "Axis label style — applies design tokens by default (--font-size-2xs below 640px, --font-size-xs from sm; --color-text-subtle). Override with a custom object",
+          "enumValues": null
+        },
+        {
+          "target": "YAxis",
+          "name": "width",
+          "type": "`number \\| 'auto'`",
+          "default": "`'auto'`",
+          "description": "Y-axis width — \"auto\" adjusts to data. Pass a number for fixed width",
           "enumValues": null
         }
       ],
@@ -5908,19 +7599,54 @@
             "value",
             "percent"
           ]
+        },
+        {
+          "target": "TooltipContent",
+          "prop": "indicator",
+          "values": [
+            "dot",
+            "line",
+            "dashed"
+          ]
+        },
+        {
+          "target": "LegendContent",
+          "prop": "verticalAlign",
+          "values": [
+            "top",
+            "middle",
+            "bottom"
+          ]
+        },
+        {
+          "target": "LegendContent",
+          "prop": "align",
+          "values": [
+            "left",
+            "center",
+            "right"
+          ]
+        },
+        {
+          "target": "LegendContent",
+          "prop": "layout",
+          "values": [
+            "horizontal",
+            "vertical"
+          ]
         }
       ],
       "sizeSpec": [],
       "notes": [
         "**⚠️ chartConfig is REQUIRED.** It maps data keys to labels and colors.",
-        "**Series color:** each config key becomes a CSS variable `--color-<key>` inside the chart. Point every series at it — `fill=\"var(--color-<key>)\"` on ChartBar, `stroke=\"var(--color-<key>)\"` on ChartLine / ChartArea. A bar with no color renders black. For ChartPie, set the color per slice in the data: `{ name: 'Chrome', value: 275, fill: 'var(--color-chrome)' }`.",
+        "**Series color:** each config key becomes a CSS variable `--color-<key>` inside the chart. A series points at it with `fill=\"var(--color-<key>)\"` on ChartBar or `stroke=\"var(--color-<key>)\"` on ChartLine / ChartArea; when `fill` / `stroke` is left out, ChartBar / ChartLine / ChartArea use the color of their `dataKey` in `config` by themselves. A key with no color in `config`, or a key with ASCII punctuation or a space (`stats.visits`, `Page Views`, `a/b`), gets no automatic color — a bar then renders black, so pass the color. Keys in Japanese or Korean (`売上`, `매출`) get their color. For ChartPie, set the color per slice in the data: `{ name: 'Chrome', value: 275, fill: 'var(--color-chrome)' }`.",
         "**Chart Colors (CSS variables):**",
         "`--color-chart-1` (blue), `--color-chart-2` (pink), `--color-chart-3` (lavender), `--color-chart-4` (sky), `--color-chart-5` (rose)",
         "Each has light/dark theme variants.",
         "**ChartConfig format:**"
       ],
       "a11y": [
-        "**Series color:** each config key becomes a CSS variable `--color-<key>` inside the chart. Point every series at it — `fill=\"var(--color-<key>)\"` on ChartBar, `stroke=\"var(--color-<key>)\"` on ChartLine / ChartArea. A bar with no color renders black. For ChartPie, set the color per slice in the data: `{ name: 'Chrome', value: 275, fill: 'var(--color-chrome)' }`.",
+        "**Series color:** each config key becomes a CSS variable `--color-<key>` inside the chart. A series points at it with `fill=\"var(--color-<key>)\"` on ChartBar or `stroke=\"var(--color-<key>)\"` on ChartLine / ChartArea; when `fill` / `stroke` is left out, ChartBar / ChartLine / ChartArea use the color of their `dataKey` in `config` by themselves. A key with no color in `config`, or a key with ASCII punctuation or a space (`stats.visits`, `Page Views`, `a/b`), gets no automatic color — a bar then renders black, so pass the color. Keys in Japanese or Korean (`売上`, `매출`) get their color. For ChartPie, set the color per slice in the data: `{ name: 'Chrome', value: 275, fill: 'var(--color-chrome)' }`.",
         "**Chart Colors (CSS variables):**",
         "Each has light/dark theme variants."
       ],
@@ -6030,7 +7756,7 @@
           "target": "Trend",
           "name": "srLabel",
           "type": "`string`",
-          "default": "`'Increased'` / `'Decreased'` / `'No change'`",
+          "default": "`'Increased' \\| 'Decreased' \\| 'No change'`",
           "description": "Screen reader text for the trend — localize per page",
           "enumValues": null
         }
@@ -6177,6 +7903,14 @@
           "default": "`false`",
           "description": "Show text label alongside indicator",
           "enumValues": null
+        },
+        {
+          "target": null,
+          "name": "className",
+          "type": "`string`",
+          "default": "—",
+          "description": "Additional CSS classes",
+          "enumValues": null
         }
       ],
       "variants": [
@@ -6252,11 +7986,13 @@
         "QuickReply",
         "QuickReplyItem"
       ],
-      "compound": false,
-      "subComponents": [],
+      "compound": true,
+      "subComponents": [
+        "QuickReplyItem"
+      ],
       "props": [
         {
-          "target": "QuickReply",
+          "target": "Root",
           "name": "layout",
           "type": "`'scroll' \\| 'wrap'`",
           "default": "`'scroll'`",
@@ -6267,7 +8003,7 @@
           ]
         },
         {
-          "target": "QuickReply",
+          "target": "Root",
           "name": "variant",
           "type": "`'outline' \\| 'filled' \\| 'ghost'`",
           "default": "`'outline'`",
@@ -6279,7 +8015,7 @@
           ]
         },
         {
-          "target": "QuickReply",
+          "target": "Root",
           "name": "color",
           "type": "`'default' \\| 'primary'`",
           "default": "`'default'`",
@@ -6290,7 +8026,7 @@
           ]
         },
         {
-          "target": "QuickReply",
+          "target": "Root",
           "name": "size",
           "type": "`'sm' \\| 'default' \\| 'lg'`",
           "default": "`'default'`",
@@ -6302,7 +8038,7 @@
           ]
         },
         {
-          "target": "QuickReply",
+          "target": "Root",
           "name": "radius",
           "type": "`'md' \\| 'lg' \\| 'full'`",
           "default": "`'full'`",
@@ -6314,7 +8050,7 @@
           ]
         },
         {
-          "target": "QuickReply",
+          "target": "Root",
           "name": "gap",
           "type": "`'sm' \\| 'default' \\| 'lg'`",
           "default": "`'default'`",
@@ -6326,7 +8062,23 @@
           ]
         },
         {
-          "target": "QuickReply.Item",
+          "target": "Root",
+          "name": "aria-label",
+          "type": "`string`",
+          "default": "—",
+          "description": "Accessible label for the group",
+          "enumValues": null
+        },
+        {
+          "target": "Root",
+          "name": "className",
+          "type": "`string`",
+          "default": "—",
+          "description": "Additional CSS classes",
+          "enumValues": null
+        },
+        {
+          "target": "Item",
           "name": "icon",
           "type": "`ReactNode`",
           "default": "—",
@@ -6334,7 +8086,7 @@
           "enumValues": null
         },
         {
-          "target": "QuickReply.Item",
+          "target": "Item",
           "name": "asChild",
           "type": "`boolean`",
           "default": "`false`",
@@ -6342,7 +8094,7 @@
           "enumValues": null
         },
         {
-          "target": "QuickReply.Item",
+          "target": "Item",
           "name": "disabled",
           "type": "`boolean`",
           "default": "`false`",
@@ -6350,17 +8102,25 @@
           "enumValues": null
         },
         {
-          "target": "QuickReply.Item",
+          "target": "Item",
           "name": "onClick",
           "type": "`() => void`",
           "default": "—",
           "description": "Click callback",
           "enumValues": null
+        },
+        {
+          "target": "Item",
+          "name": "className",
+          "type": "`string`",
+          "default": "—",
+          "description": "Additional CSS classes",
+          "enumValues": null
         }
       ],
       "variants": [
         {
-          "target": "QuickReply",
+          "target": "Root",
           "prop": "layout",
           "values": [
             "scroll",
@@ -6368,7 +8128,7 @@
           ]
         },
         {
-          "target": "QuickReply",
+          "target": "Root",
           "prop": "variant",
           "values": [
             "outline",
@@ -6377,7 +8137,7 @@
           ]
         },
         {
-          "target": "QuickReply",
+          "target": "Root",
           "prop": "color",
           "values": [
             "default",
@@ -6385,7 +8145,7 @@
           ]
         },
         {
-          "target": "QuickReply",
+          "target": "Root",
           "prop": "size",
           "values": [
             "sm",
@@ -6394,7 +8154,7 @@
           ]
         },
         {
-          "target": "QuickReply",
+          "target": "Root",
           "prop": "radius",
           "values": [
             "md",
@@ -6403,7 +8163,7 @@
           ]
         },
         {
-          "target": "QuickReply",
+          "target": "Root",
           "prop": "gap",
           "values": [
             "sm",
@@ -6414,7 +8174,7 @@
       ],
       "sizeSpec": [
         {
-          "target": "QuickReply",
+          "target": "Root",
           "values": [
             "sm",
             "default",
@@ -6449,11 +8209,14 @@
         "ChatInputField",
         "ChatInputSubmit"
       ],
-      "compound": false,
-      "subComponents": [],
+      "compound": true,
+      "subComponents": [
+        "ChatInputField",
+        "ChatInputSubmit"
+      ],
       "props": [
         {
-          "target": "ChatInput",
+          "target": "Root",
           "name": "variant",
           "type": "`'outline' \\| 'filled'`",
           "default": "`'outline'`",
@@ -6464,7 +8227,7 @@
           ]
         },
         {
-          "target": "ChatInput",
+          "target": "Root",
           "name": "size",
           "type": "`'sm' \\| 'default' \\| 'lg'`",
           "default": "`'default'`",
@@ -6476,7 +8239,7 @@
           ]
         },
         {
-          "target": "ChatInput",
+          "target": "Root",
           "name": "radius",
           "type": "`'sm' \\| 'md' \\| 'lg' \\| 'xl' \\| '2xl' \\| 'full'`",
           "default": "`'xl'`",
@@ -6491,7 +8254,7 @@
           ]
         },
         {
-          "target": "ChatInput",
+          "target": "Root",
           "name": "color",
           "type": "`'default' \\| 'primary'`",
           "default": "`'default'`",
@@ -6502,7 +8265,7 @@
           ]
         },
         {
-          "target": "ChatInput",
+          "target": "Root",
           "name": "layout",
           "type": "`'default' \\| 'inline'`",
           "default": "`'default'`",
@@ -6513,7 +8276,7 @@
           ]
         },
         {
-          "target": "ChatInput",
+          "target": "Root",
           "name": "disabled",
           "type": "`boolean`",
           "default": "`false`",
@@ -6521,7 +8284,7 @@
           "enumValues": null
         },
         {
-          "target": "ChatInput",
+          "target": "Root",
           "name": "onSubmit",
           "type": "`(value: string) => void`",
           "default": "—",
@@ -6529,7 +8292,15 @@
           "enumValues": null
         },
         {
-          "target": "ChatInput.Field",
+          "target": "Root",
+          "name": "className",
+          "type": "`string`",
+          "default": "—",
+          "description": "Additional CSS classes",
+          "enumValues": null
+        },
+        {
+          "target": "Field",
           "name": "maxRows",
           "type": "`number`",
           "default": "`8`",
@@ -6537,7 +8308,7 @@
           "enumValues": null
         },
         {
-          "target": "ChatInput.Field",
+          "target": "Field",
           "name": "showCount",
           "type": "`boolean`",
           "default": "`false`",
@@ -6545,7 +8316,7 @@
           "enumValues": null
         },
         {
-          "target": "ChatInput.Field",
+          "target": "Field",
           "name": "maxLength",
           "type": "`number`",
           "default": "—",
@@ -6553,7 +8324,7 @@
           "enumValues": null
         },
         {
-          "target": "ChatInput.Field",
+          "target": "Field",
           "name": "placeholder",
           "type": "`string`",
           "default": "—",
@@ -6561,7 +8332,15 @@
           "enumValues": null
         },
         {
-          "target": "ChatInput.Submit",
+          "target": "Field",
+          "name": "className",
+          "type": "`string`",
+          "default": "—",
+          "description": "Additional CSS classes",
+          "enumValues": null
+        },
+        {
+          "target": "Submit",
           "name": "loading",
           "type": "`boolean`",
           "default": "`false`",
@@ -6569,7 +8348,7 @@
           "enumValues": null
         },
         {
-          "target": "ChatInput.Submit",
+          "target": "Submit",
           "name": "onStop",
           "type": "`() => void`",
           "default": "—",
@@ -6577,7 +8356,7 @@
           "enumValues": null
         },
         {
-          "target": "ChatInput.Submit",
+          "target": "Submit",
           "name": "buttonRadius",
           "type": "`'sm' \\| 'md' \\| 'lg' \\| 'xl' \\| '2xl' \\| 'full'`",
           "default": "—",
@@ -6592,17 +8371,25 @@
           ]
         },
         {
-          "target": "ChatInput.Submit",
+          "target": "Submit",
           "name": "children",
           "type": "`ReactNode`",
           "default": "—",
           "description": "Custom icon (default: send arrow)",
           "enumValues": null
+        },
+        {
+          "target": "Submit",
+          "name": "className",
+          "type": "`string`",
+          "default": "—",
+          "description": "Additional CSS classes",
+          "enumValues": null
         }
       ],
       "variants": [
         {
-          "target": "ChatInput",
+          "target": "Root",
           "prop": "variant",
           "values": [
             "outline",
@@ -6610,7 +8397,7 @@
           ]
         },
         {
-          "target": "ChatInput",
+          "target": "Root",
           "prop": "size",
           "values": [
             "sm",
@@ -6619,7 +8406,7 @@
           ]
         },
         {
-          "target": "ChatInput",
+          "target": "Root",
           "prop": "radius",
           "values": [
             "sm",
@@ -6631,7 +8418,7 @@
           ]
         },
         {
-          "target": "ChatInput",
+          "target": "Root",
           "prop": "color",
           "values": [
             "default",
@@ -6639,7 +8426,7 @@
           ]
         },
         {
-          "target": "ChatInput",
+          "target": "Root",
           "prop": "layout",
           "values": [
             "default",
@@ -6647,7 +8434,7 @@
           ]
         },
         {
-          "target": "ChatInput.Submit",
+          "target": "Submit",
           "prop": "buttonRadius",
           "values": [
             "sm",
@@ -6661,7 +8448,7 @@
       ],
       "sizeSpec": [
         {
-          "target": "ChatInput",
+          "target": "Root",
           "values": [
             "sm",
             "default",
@@ -6697,33 +8484,37 @@
         "ChatMessageContent",
         "ChatMessageFooter"
       ],
-      "compound": false,
-      "subComponents": [],
+      "compound": true,
+      "subComponents": [
+        "ChatMessageAvatar",
+        "ChatMessageContent",
+        "ChatMessageFooter"
+      ],
       "props": [
         {
-          "target": "ChatMessage",
+          "target": "Root",
           "name": "role",
           "type": "`'assistant' \\| 'user'`",
           "default": "`'assistant'`",
-          "description": "Aligns left (assistant) or right (user)",
+          "description": "Aligns left (assistant) or right (user — bubble variant only; flat keeps both left)",
           "enumValues": [
             "assistant",
             "user"
           ]
         },
         {
-          "target": "ChatMessage",
+          "target": "Root",
           "name": "variant",
           "type": "`'bubble' \\| 'flat'`",
           "default": "`'bubble'`",
-          "description": "Bubble style with background/border, or flat with no fill",
+          "description": "Bubble style with background (bordered when color=\"default\"), or flat (no background unless color=\"muted\")",
           "enumValues": [
             "bubble",
             "flat"
           ]
         },
         {
-          "target": "ChatMessage",
+          "target": "Root",
           "name": "color",
           "type": "`'default' \\| 'muted' \\| 'primary' \\| 'dark'`",
           "default": "`'default'`",
@@ -6736,7 +8527,7 @@
           ]
         },
         {
-          "target": "ChatMessage",
+          "target": "Root",
           "name": "size",
           "type": "`'sm' \\| 'default' \\| 'lg'`",
           "default": "`'default'`",
@@ -6748,7 +8539,7 @@
           ]
         },
         {
-          "target": "ChatMessage",
+          "target": "Root",
           "name": "radius",
           "type": "`'md' \\| 'lg' \\| 'xl' \\| '2xl'`",
           "default": "`'2xl'`",
@@ -6761,7 +8552,7 @@
           ]
         },
         {
-          "target": "ChatMessage",
+          "target": "Root",
           "name": "tail",
           "type": "`boolean`",
           "default": "`true`",
@@ -6769,11 +8560,11 @@
           "enumValues": null
         },
         {
-          "target": "ChatMessage",
+          "target": "Root",
           "name": "avatarSize",
           "type": "`'sm' \\| 'md' \\| 'lg'`",
           "default": "—",
-          "description": "Avatar size — also adjusts gap between avatar and bubble",
+          "description": "Matches the gap between avatar and bubble to that avatar size. It does not resize the avatar — set `size` on ChatMessageAvatar",
           "enumValues": [
             "sm",
             "md",
@@ -6781,7 +8572,7 @@
           ]
         },
         {
-          "target": "ChatMessage",
+          "target": "Root",
           "name": "typing",
           "type": "`boolean \\| TypingIndicatorProps` (without `className`)",
           "default": "`false`",
@@ -6789,7 +8580,7 @@
           "enumValues": null
         },
         {
-          "target": "ChatMessage",
+          "target": "Root",
           "name": "actions",
           "type": "`ReactNode`",
           "default": "—",
@@ -6797,11 +8588,19 @@
           "enumValues": null
         },
         {
-          "target": "ChatMessage.Avatar",
+          "target": "Root",
+          "name": "className",
+          "type": "`string`",
+          "default": "—",
+          "description": "Additional CSS classes",
+          "enumValues": null
+        },
+        {
+          "target": "Avatar",
           "name": "size",
           "type": "`'sm' \\| 'md' \\| 'lg'`",
           "default": "`'md'`",
-          "description": "Avatar size: 24/28/32px",
+          "description": "Avatar size: 24/28/32px. It does not follow the ChatMessage `size` — pair them: ChatMessage `sm` → avatar `sm` (24px), `default` → `md` (28px), `lg` → `lg` (32px)",
           "enumValues": [
             "sm",
             "md",
@@ -6809,7 +8608,7 @@
           ]
         },
         {
-          "target": "ChatMessage.Avatar",
+          "target": "Avatar",
           "name": "src",
           "type": "`string`",
           "default": "—",
@@ -6817,7 +8616,7 @@
           "enumValues": null
         },
         {
-          "target": "ChatMessage.Avatar",
+          "target": "Avatar",
           "name": "alt",
           "type": "`string`",
           "default": "`'Avatar'`",
@@ -6825,7 +8624,7 @@
           "enumValues": null
         },
         {
-          "target": "ChatMessage.Avatar",
+          "target": "Avatar",
           "name": "initials",
           "type": "`string`",
           "default": "—",
@@ -6833,7 +8632,7 @@
           "enumValues": null
         },
         {
-          "target": "ChatMessage.Avatar",
+          "target": "Avatar",
           "name": "icon",
           "type": "`ReactNode`",
           "default": "—",
@@ -6841,7 +8640,15 @@
           "enumValues": null
         },
         {
-          "target": "ChatMessage.Footer",
+          "target": "Avatar",
+          "name": "className",
+          "type": "`string`",
+          "default": "—",
+          "description": "Additional CSS classes",
+          "enumValues": null
+        },
+        {
+          "target": "Footer",
           "name": "timestamp",
           "type": "`string`",
           "default": "—",
@@ -6849,7 +8656,7 @@
           "enumValues": null
         },
         {
-          "target": "ChatMessage.Footer",
+          "target": "Footer",
           "name": "status",
           "type": "`'sending' \\| 'sent' \\| 'read' \\| 'error' \\| ReactNode`",
           "default": "—",
@@ -6857,7 +8664,7 @@
           "enumValues": null
         },
         {
-          "target": "ChatMessage.Footer",
+          "target": "Footer",
           "name": "statusLabels",
           "type": "`Partial<Record<'sending' \\| 'sent' \\| 'read' \\| 'error', string>>`",
           "default": "—",
@@ -6865,7 +8672,7 @@
           "enumValues": null
         },
         {
-          "target": "ChatMessage.Footer",
+          "target": "Footer",
           "name": "size",
           "type": "`'sm' \\| 'default' \\| 'lg'`",
           "default": "—",
@@ -6875,11 +8682,27 @@
             "default",
             "lg"
           ]
+        },
+        {
+          "target": "Footer",
+          "name": "className",
+          "type": "`string`",
+          "default": "—",
+          "description": "Additional CSS classes",
+          "enumValues": null
+        },
+        {
+          "target": "Content",
+          "name": "className",
+          "type": "`string`",
+          "default": "—",
+          "description": "Additional CSS classes",
+          "enumValues": null
         }
       ],
       "variants": [
         {
-          "target": "ChatMessage",
+          "target": "Root",
           "prop": "role",
           "values": [
             "assistant",
@@ -6887,7 +8710,7 @@
           ]
         },
         {
-          "target": "ChatMessage",
+          "target": "Root",
           "prop": "variant",
           "values": [
             "bubble",
@@ -6895,7 +8718,7 @@
           ]
         },
         {
-          "target": "ChatMessage",
+          "target": "Root",
           "prop": "color",
           "values": [
             "default",
@@ -6905,7 +8728,7 @@
           ]
         },
         {
-          "target": "ChatMessage",
+          "target": "Root",
           "prop": "size",
           "values": [
             "sm",
@@ -6914,7 +8737,7 @@
           ]
         },
         {
-          "target": "ChatMessage",
+          "target": "Root",
           "prop": "radius",
           "values": [
             "md",
@@ -6924,7 +8747,7 @@
           ]
         },
         {
-          "target": "ChatMessage",
+          "target": "Root",
           "prop": "avatarSize",
           "values": [
             "sm",
@@ -6933,7 +8756,7 @@
           ]
         },
         {
-          "target": "ChatMessage.Avatar",
+          "target": "Avatar",
           "prop": "size",
           "values": [
             "sm",
@@ -6942,7 +8765,7 @@
           ]
         },
         {
-          "target": "ChatMessage.Footer",
+          "target": "Footer",
           "prop": "size",
           "values": [
             "sm",
@@ -6953,7 +8776,7 @@
       ],
       "sizeSpec": [
         {
-          "target": "ChatMessage",
+          "target": "Root",
           "values": [
             "sm",
             "default",
@@ -6962,16 +8785,16 @@
           "description": "Size scale affecting padding and font"
         },
         {
-          "target": "ChatMessage.Avatar",
+          "target": "Avatar",
           "values": [
             "sm",
             "md",
             "lg"
           ],
-          "description": "Avatar size: 24/28/32px"
+          "description": "Avatar size: 24/28/32px. It does not follow the ChatMessage `size` — pair them: ChatMessage `sm` → avatar `sm` (24px), `default` → `md` (28px), `lg` → `lg` (32px)"
         },
         {
-          "target": "ChatMessage.Footer",
+          "target": "Footer",
           "values": [
             "sm",
             "default",

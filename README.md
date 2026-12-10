@@ -180,7 +180,7 @@ import { Chart, type ChartConfig } from '@7onic-ui/react/chart'  // charts: sepa
 |-------|--------|-------------|
 | **Colors** | Semantic system | Brand, status, text, background, border |
 | **Typography** | 11 sizes (11–72px) | CJK-optimized: `md`(14px) for UI, `base`(16px) for body |
-| **Spacing** | 19 values (0–96px) | 2px steps (0–14px), 4px steps (16px+) |
+| **Spacing** | 21 values (0–96px) | 2px steps (0–14px), 4px steps (16px+), 36px / 44px control heights |
 | **Radius** | 9 values | `none` through `full` |
 | **Shadows** | 6 primitives | `xs` through `xl` + `primary-glow` |
 | **Duration** | 8 values | `instant` through `spin` |

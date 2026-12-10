@@ -242,13 +242,15 @@ Usage: `bg-primary-100`, `text-gray-600`, `border-blue-300`
 | `2` | 8px | Default gap |
 | `2.5` | 10px | — |
 | `3` | 12px | Section gap |
-| `3.5` | 14px | — |
+| `3.5` | 14px | Button md horizontal padding |
 | `4` | 16px | Card padding |
 | `5` | 20px | — |
 | `6` | 24px | Section padding |
 | `7` | 28px | — |
 | `8` | 32px | Large padding |
+| `9` | 36px | Control height (Button md, Input xs) |
 | `10` | 40px | — |
+| `11` | 44px | Control height (Input / Select default) |
 | `12` | 48px | — |
 | `14` | 56px | — |
 | `16` | 64px | Page margin |
@@ -354,9 +356,9 @@ Shadows automatically adapt between light and dark themes.
 
 - `ease-linear` — constant speed
 - `ease-ease` — natural acceleration/deceleration
-- `ease-ease-in` — slow start
-- `ease-ease-out` — slow end
-- `ease-ease-in-out` — slow start and end
+- `ease-in` — slow start
+- `ease-out` — slow end
+- `ease-in-out` — slow start and end
 
 ## Reduced Motion
 

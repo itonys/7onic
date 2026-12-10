@@ -96,6 +96,9 @@ const Checkbox = React.forwardRef<
     <CheckboxPrimitive.Root
       ref={ref}
       id={checkboxId}
+      // A single checkbox in a required Field announces it (the Field's mark is hidden
+      // from assistive technology then). Passed only when set, so <Checkbox required> keeps Radix's value.
+      {...(!hasOwnLabel && !id && fieldContext?.required ? { 'aria-required': true } : {})}
       disabled={resolvedDisabled}
       className={cn(
         checkboxVariants({ size, radius, weight }),

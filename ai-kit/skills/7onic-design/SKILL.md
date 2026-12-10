@@ -49,12 +49,10 @@ For every UI element, discover before you write:
 
 ## Step 3 — Layout
 
-`get_layout_pattern` for the structural skeleton — symmetric grids,
-reading column, section rhythm, element rows, inline groups. Grid system
-is 4/8/12 columns (mobile/tablet/desktop); icon+text rows always use
-`items-center`. Its `spacingRoles` and `iconTextPairs` give one value per
-role (card content, form fields, button rows, sections, icon beside text):
-every element of the same role uses that same gap across the screen.
+`get_layout_pattern` for layout spacing — page padding (symmetric or
+reading), the gap between sections, between elements, and between inline
+elements. Grid system is 4/8/12 columns (mobile/tablet/desktop); icon+text
+rows always use `items-center`.
 
 ## Step 4 — Write, then validate (non-negotiable)
 

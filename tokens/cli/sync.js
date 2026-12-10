@@ -1767,7 +1767,7 @@ function generateV3Preset(tokens) {
   lines.push(` * \`\`\`js`);
   lines.push(` * // tailwind.config.js`);
   lines.push(` * module.exports = {`);
-  lines.push(` *   presets: [require('@7onic-ui/react/tailwind-preset')],`);
+  lines.push(` *   presets: [require('@7onic-ui/tokens/tailwind/v3-preset')],`);
   lines.push(` * }`);
   lines.push(` * \`\`\``);
   lines.push(` */`);
@@ -1957,6 +1957,10 @@ function generateV3Preset(tokens) {
     const token = easingData[name];
     if (!token) continue;
     lines.push(`        '${camelToKebab(name)}': 'var(--easing-${camelToKebab(name)})',`);
+  }
+  for (const name of orderedKeys(easingData, { type: "known", order: KNOWN_ORDERS.easing }, "primitive.easing")) {
+    if (!easingData[name] || !/^ease[A-Z]/.test(name)) continue;
+    lines.push(`        '${camelToKebab(name.replace(/^ease/, ""))}': 'var(--easing-${camelToKebab(name)})',`);
   }
   lines.push(`      },`);
   lines.push(``);
@@ -2279,6 +2283,7 @@ function generateV4Theme(tokens) {
     const token = radiusData[name];
     if (!token) continue;
     if (name === "base") {
+      lines.push(`  --radius-base: ${radiusData["base"].value}px;`);
       lines.push(`  --radius-DEFAULT: ${radiusData["base"].value}px;`);
     } else {
       lines.push(`  --radius-${name}: ${formatValue(String(token.value), "borderRadius")};`);
@@ -2355,6 +2360,7 @@ function generateV4Theme(tokens) {
         v4Suffix = camelToKebab(name.replace(/^ease/, ""));
       }
       lines.push(`  --ease-${v4Suffix}: var(--easing-${cssVarSuffix});`);
+      if (cssVarSuffix !== v4Suffix) lines.push(`  --ease-${cssVarSuffix}: var(--easing-${cssVarSuffix});`);
     }
     lines.push(``);
   }

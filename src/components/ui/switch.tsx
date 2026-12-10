@@ -115,6 +115,9 @@ const Switch = React.forwardRef<
     <SwitchPrimitive.Root
       ref={ref}
       id={switchId}
+      // A single switch in a required Field announces it (the Field's mark is hidden
+      // from assistive technology then). Passed only when set, so <Switch required> keeps Radix's value.
+      {...(!hasOwnLabel && !id && fieldContext?.required ? { 'aria-required': true } : {})}
       disabled={resolvedDisabled}
       className={cn(switchVariants({ size }), checkedTrackColors[color], className)}
       {...props}

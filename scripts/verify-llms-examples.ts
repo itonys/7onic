@@ -303,4 +303,19 @@ for (const [file, findings] of byFile) {
   }
 }
 
-process.exit(allFindings.length > 0 ? 1 : 0)
+// ============================================================
+// Copies — kept byte-identical to their source (they are copied by hand,
+// see CLAUDE.md MCP section). A stale copy fails the check.
+// ============================================================
+const LLMS_COPIES: Array<[string, string]> = [
+  ['public/llms-full.txt', 'public/llms.txt'],
+  ['public/llms-full.txt', 'llms.txt'],
+  ['tokens/llms.txt', 'public/llms-tokens.txt'],
+]
+const staleCopies = LLMS_COPIES.filter(
+  ([src, copy]) => readFileSync(resolve(ROOT, src), 'utf-8') !== readFileSync(resolve(ROOT, copy), 'utf-8'),
+)
+for (const [src, copy] of staleCopies) console.log(`COPY OUT OF DATE: ${copy} differs from ${src} — run: cp ${src} ${copy}`)
+if (staleCopies.length === 0) console.log(`llms copies: ${LLMS_COPIES.length} identical to their source`)
+
+process.exit(allFindings.length > 0 || staleCopies.length > 0 ? 1 : 0)

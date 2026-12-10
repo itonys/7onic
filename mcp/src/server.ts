@@ -71,8 +71,8 @@ const TOOLS: ToolDef[] = [
   {
     name: 'get_component',
     description:
-      'Get one 7onic component: props, variants, sizes, sub-components, import path, ' +
-      'accessibility notes, and docs URLs. Call this before writing JSX that uses the component.',
+      'Full spec for one 7onic component: props of the component and its sub-components (enum values, sizes, defaults), ' +
+      'import statement (Named exports, chart subpath), peer deps, notes, docs URLs. Call this before writing JSX that uses the component.',
     inputSchema: getComponentSchema,
     handler: getComponent,
   },
@@ -108,9 +108,9 @@ const TOOLS: ToolDef[] = [
   {
     name: 'get_layout_pattern',
     description:
-      'Get a whitelist-compliant responsive layout recipe: symmetric (equal columns), ' +
-      'reading (prose column), section (page rhythm), element (component composition), inline. ' +
-      'Grid system: 4/8/12 columns (mobile/tablet/desktop).',
+      'Layout spacing from the docs-site spacing page, as token classes: symmetric (page padding, X = Y), ' +
+      'reading (page padding, Y > X), section (gap between page sections), element (gap between elements), ' +
+      'inline (gap between elements side by side). Grid system: 4/8/12 columns (mobile/tablet/desktop).',
     inputSchema: getLayoutPatternSchema,
     handler: getLayoutPattern,
   },

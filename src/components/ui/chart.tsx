@@ -44,10 +44,11 @@ function useChart() {
 // so a series without an explicit fill / stroke picks its config color.
 function seriesColor(config: ChartConfig, dataKey: unknown): string | undefined {
   if (typeof dataKey !== 'string') return undefined
-  // ChartStyle writes --color-<key>; a key with '.', a space or other characters
-  // a custom property name cannot hold gives an invalid declaration, and
-  // var() of it would hide the series. Leave those to the caller.
-  if (!/^[\w-]+$/.test(dataKey)) return undefined
+  // ChartStyle writes --color-<key>; a key with ASCII punctuation or a space
+  // ('.', '/', ' ') gives an invalid declaration, and var() of it would hide
+  // the series. Leave those to the caller. Non-ASCII characters (CJK, accented letters)
+  // are valid in a custom property name, so those keys get their color.
+  if (!/^[\w\u0080-\uFFFF-]+$/.test(dataKey)) return undefined
   const item = config[dataKey]
   return item && (item.color || item.theme) ? `var(--color-${dataKey})` : undefined
 }

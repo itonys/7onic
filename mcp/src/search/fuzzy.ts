@@ -125,7 +125,9 @@ export function buildTokenEntries(data: DesignData): TokenEntry[] {
     const kebabName = name.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase()
     entries.push({
       name, category: 'easing', cssVar: `--easing-${kebabName}`, value,
-      classes: inWhitelist([`ease-${kebabName}`, `ease-${name}`], wl),
+      // Short name first (ease-out) — the one the docs and components use; the
+      // long one (ease-ease-out) stays valid. `ease` has only the long name.
+      classes: [...new Set(inWhitelist([`ease-${kebabName.replace(/^ease-/, '')}`, `ease-${kebabName}`], wl))],
       keywords: ['easing', 'timing', 'transition', 'motion'],
     })
   }

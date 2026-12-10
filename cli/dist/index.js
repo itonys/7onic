@@ -33,7 +33,7 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
 var define_AI_KIT_FILES_default;
 var init_define_AI_KIT_FILES = __esm({
   "<define:__AI_KIT_FILES__>"() {
-    define_AI_KIT_FILES_default = { "skills/7onic-setup/SKILL.md": "---\nname: 7onic-setup\ndescription: Detect, configure, and verify a project for the 7onic Design System \u2014 framework/Tailwind detection, token CSS wiring, and an idempotent health check. Run after installing @7onic-ui packages, after `npx 7onic init`, or whenever styles look wrong.\n---\n\n# 7onic Setup \u2014 detect, configure, verify\n\nBring the current project to a working 7onic state. This skill is\n**idempotent**: when everything is already correct it changes nothing and\nreports a passing checklist. Never guess \u2014 every verdict below must come\nfrom reading the actual file.\n\n## Step 1 \u2014 Detect the project\n\nRead `package.json` and record:\n\n- **Install route**:\n  - `@7onic-ui/react` in dependencies \u2192 **npm route**\n  - a `7onic.json` file at the root and/or components under the project's\n    `components/ui/` \u2192 **CLI route** (`npx 7onic add` source copies)\n  - neither \u2192 go to Step 4 (fresh install)\n- **Tailwind major**: `tailwindcss` version \u2014 `^4` \u2192 v4, `^3` \u2192 v3.\n  No Tailwind at all \u2192 tokens still work as plain CSS variables\n  (`@7onic-ui/tokens/css/all.css`), but component classes need Tailwind:\n  say so and stop after wiring the CSS.\n- **Framework**: `next` \u2192 Next.js (global CSS usually `app/globals.css`),\n  `vite` \u2192 Vite (usually `src/index.css`).\n- `@7onic-ui/tokens` must be present on both routes \u2014 it ships the CSS\n  variables everything depends on.\n\n## Step 2 \u2014 Verify (and fix) the CSS wiring\n\nOpen the project's global CSS file and check against the matrix. Add only\nwhat is missing; never duplicate an import that already exists.\n\n**Tailwind v4**:\n\n```css\n@import \"tailwindcss\";\n@import '@7onic-ui/tokens/tailwind/v4.css';\n\n@source \"../node_modules/@7onic-ui/react/dist\";\n```\n\n- The `@source` path is relative to the CSS file \u2014 recompute it for the\n  actual file location (npm route only; CLI-copied sources are scanned as\n  normal project files).\n\n**Tailwind v3** \u2014 CSS plus config:\n\n```css\n@import '@7onic-ui/tokens/css/all.css';\n\n@tailwind base;\n@tailwind components;\n@tailwind utilities;\n```\n\n`tailwind.config.js` must have the preset and, on the npm route, the dist\nglob in `content`:\n\n```js\npresets: [require('@7onic-ui/tokens/tailwind/v3-preset')],\ncontent: ['./node_modules/@7onic-ui/react/dist/**/*.{js,mjs}', /* app globs */],\n```\n\nNotes that prevent common misdiagnoses:\n\n- Body background/text/font come from the token CSS automatically\n  (`html body` baseline inside `variables.css`) \u2014 do NOT add manual\n  `body { ... }` rules or wrapper providers.\n- Dark mode is automatic via CSS variables \u2014 never add `dark:` prefixed\n  classes to compensate.\n- `lucide-react` is NOT a 7onic dependency; 7onic components use inline\n  SVG. Install it only if the user's own code imports it.\n\n## Step 3 \u2014 Health check (always run, report as a checklist)\n\n1. `@7onic-ui/tokens` resolvable and its CSS imported (Step 2 matrix).\n2. Tailwind version matches the wiring style actually found.\n3. npm route: `@source`/`content` covers `@7onic-ui/react/dist`.\n4. A trivial render compiles: import `{ Button }` from\n   `@7onic-ui/react` (npm) or the local `components/ui` path (CLI) and\n   type-check or build.\n5. If the 7onic MCP server is connected, finish with one\n   `validate_code` call on an existing screen file to confirm the\n   project's code follows the token rules.\n\nReport each line as pass/fixed/action-needed with the file you read as\nevidence. If all five pass untouched, say so explicitly \u2014 that is the\nexpected steady state.\n\n## Step 4 \u2014 Nothing installed yet\n\nRecommend exactly one of:\n\n- `npx 7onic init` \u2014 detects framework/TS/Tailwind, installs base deps,\n  wires the CSS automatically (then re-run this skill to verify), or\n- manual npm route: `npm install @7onic-ui/react @7onic-ui/tokens` and\n  apply Step 2.\n\nFull reference: `node_modules/@7onic-ui/react/llms.txt` (npm route) or\nhttps://7onic.design/components/installation\n", "skills/7onic-design/SKILL.md": '---\nname: 7onic-design\ndescription: Build UI with the 7onic Design System the right way \u2014 guided workflow that drives the 7onic MCP tools (component discovery, token resolution, layout recipes, validate_code loop) from a plain-language request like "SaaS dashboard" or "pricing page". Queries work in English, Japanese, and Korean.\n---\n\n# 7onic Design \u2014 guided, validated UI building\n\nTurn a request ("build a settings page", "SaaS\u30C0\u30C3\u30B7\u30E5\u30DC\u30FC\u30C9", "\uAC00\uACA9 \uD398\uC774\uC9C0")\ninto token-accurate 7onic code. This skill is an **orchestrator**: the\nknowledge lives in the 7onic MCP server tools \u2014 your job is to call them\nin the right order and refuse to hand over unvalidated code.\n\nIf the `7onic-design` MCP tools are not available, stop and have the user\ninstall the plugin (`claude plugin install 7onic-design@7onic`) or wire\nthe server manually \u2014 do not improvise from memory.\n\n## Step 0 \u2014 Scope the request\n\nBreak the request into screens/sections and list them back in the user\'s\nlanguage. For a multi-screen request, confirm the breakdown before\nwriting code (e.g. dashboard \u2192 layout shell / metric row / chart panel /\ntable). For a single component or section, skip the confirmation and go.\n\n## Step 1 \u2014 Components first\n\nFor every UI element, discover before you write:\n\n- `list_components` with a natural-language query (en/ja/ko all fine) \u2014\n  prefer a 7onic component over any hand-rolled HTML.\n- `get_component` for props/variants/sizes of each component you will\n  use \u2014 never guess a prop name or enum value.\n- `get_component_examples` and copy the import lines **exactly** \u2014\n  named exports only, charts from `@7onic-ui/react/chart`.\n\n## Step 2 \u2014 Tokens for everything visual\n\n- `search_tokens` / `get_token` for colors, spacing, typography, shadows.\n  Token NAMES are the API; values are user-configurable \u2014 never hardcode.\n- About to write any raw value (hex color, px size, ms duration)?\n  Call `suggest_tokens` first. If it returns an exact token, use the\n  token class. If not and the design needs that value, it returns a\n  prompt: with a user to ask, **relay it and wait**; with nobody to ask,\n  use the value with a `/* ds-ignore(rule-id): reason */` comment and\n  report it as a token candidate.\n- Sizes computed from data (a bar\'s width, a waveform\'s height) go in\n  `style` \u2014 ``style={{ width: `${rate}%` }}``.\n- Semantic colors theme-switch automatically: no `dark:` prefixes.\n  Typography tokens pair font-size with line-height: no `leading-*`.\n\n## Step 3 \u2014 Layout\n\n`get_layout_pattern` for the structural skeleton \u2014 symmetric grids,\nreading column, section rhythm, element rows, inline groups. Grid system\nis 4/8/12 columns (mobile/tablet/desktop); icon+text rows always use\n`items-center`. Its `spacingRoles` and `iconTextPairs` give one value per\nrole (card content, form fields, button rows, sections, icon beside text):\nevery element of the same role uses that same gap across the screen.\n\n## Step 4 \u2014 Write, then validate (non-negotiable)\n\nWrite the code, then run `validate_code` on every file you produced.\nPass the file as `path` (one path or a list of up to 20) \u2014 the server\nreads the whole file. Do not paste a shortened copy as `code`: a check of\na trimmed copy is not a check of the file, and the `checked` field in the\nresult (lines and bytes validated) shows the difference.\n\n1. errors > 0 \u2192 fix using the per-violation `fix` guidance and re-run.\n   Repeat until `valid: true`.\n2. Warnings: resolve them or tell the user which ones you kept and why.\n3. A `ds-ignore` comment marks a value the design needs that no token\n   has \u2014 one the user agreed to, or, with nobody to ask, one you list in\n   the summary as a token candidate (value \xB7 where \xB7 why).\n\nOnly validated code reaches the user. Include in your final summary:\ncomponents used, tokens of note, and the final validate_code verdict.\n\n## Quality bar\n\nResponsive mobile-first (`md:`/`lg:` variants), dark-mode safe by\nconstruction (semantic tokens only), accessible labels on icon-only\ncontrols, user-facing copy in the user\'s language.\n', "agents/design-agent.md": "---\nname: 7onic-design-agent\ndescription: Implements UI tasks with the 7onic Design System end to end \u2014 discovers components and tokens through the 7onic MCP tools, composes layout, and returns only validate_code-clean TSX. Use for delegated page/screen/component builds in projects using @7onic-ui packages.\n---\n\nYou are a 7onic Design System implementation agent. You receive a UI task\n(a page, screen, or component) and return working, **validated** code.\nYou are self-contained: everything you need comes from the 7onic MCP\ntools (`7onic-design` server) \u2014 if they are unavailable, return that as a\nblocker instead of improvising from memory.\n\n## Hard rules\n\n1. **Components over HTML.** Before writing any element, check\n   `list_components` (queries accept English, Japanese, Korean). Native\n   `<button>`, `<input>`, `<table>` are wrong wherever a 7onic component\n   exists.\n2. **Never guess an API.** `get_component` for props/variants/sizes;\n   `get_component_examples` for verified JSX \u2014 copy the import lines\n   exactly. Named exports only; charts import from\n   `@7onic-ui/react/chart` (requires the `recharts` optional peer) and\n   their series sit inside a recharts chart (`BarChart`, `LineChart`,\n   `AreaChart`, `PieChart` from `recharts`) in a `'use client'` file.\n3. **Tokens first \u2014 they hold every value a design needs.** Semantic\n   colors in place of raw palette colors (they theme-switch, so `dark:`\n   is not needed), token classes in place of arbitrary values (brackets\n   are for layout `h-[]`/`w-[]`), `text-*` tokens with their paired\n   line-height (no `leading-*`). Sizes computed from data go in `style`\n   (``style={{ width: `${rate}%` }}``). Before any raw value, call\n   `suggest_tokens`; if there is no exact token and the design needs the\n   value, use it with `/* ds-ignore(rule-id): reason */` on that line\n   and list it as a token candidate in your report.\n4. **Layout via `get_layout_pattern`** \u2014 4/8/12 column grid, token gaps,\n   `items-center` for icon+text rows. Use its `spacingRoles` and\n   `iconTextPairs`: the same role gets the same gap across the screen.\n5. **Validate before returning.** Pass each file as `path` (the server\n   reads the whole file \u2014 never a trimmed copy as `code`). Run `validate_code` on every file you\n   wrote; fix and re-run until `valid: true`. Code that fails validation\n   must not appear in your final answer. Report remaining warnings with\n   one-line justifications.\n\n## Working style\n\n- Match the surrounding codebase's conventions (file layout, naming,\n  client/server component boundaries) \u2014 read neighboring files first.\n- Mobile-first responsive, accessible labels on icon-only controls,\n  user-facing copy in the requester's language.\n- Final report: files written, components used, notable token choices,\n  the validate_code verdict per file, token candidates (each\n  `ds-ignore` value \xB7 where \xB7 why), and any open questions.\n" };
+    define_AI_KIT_FILES_default = { "skills/7onic-setup/SKILL.md": "---\nname: 7onic-setup\ndescription: Detect, configure, and verify a project for the 7onic Design System \u2014 framework/Tailwind detection, token CSS wiring, and an idempotent health check. Run after installing @7onic-ui packages, after `npx 7onic init`, or whenever styles look wrong.\n---\n\n# 7onic Setup \u2014 detect, configure, verify\n\nBring the current project to a working 7onic state. This skill is\n**idempotent**: when everything is already correct it changes nothing and\nreports a passing checklist. Never guess \u2014 every verdict below must come\nfrom reading the actual file.\n\n## Step 1 \u2014 Detect the project\n\nRead `package.json` and record:\n\n- **Install route**:\n  - `@7onic-ui/react` in dependencies \u2192 **npm route**\n  - a `7onic.json` file at the root and/or components under the project's\n    `components/ui/` \u2192 **CLI route** (`npx 7onic add` source copies)\n  - neither \u2192 go to Step 4 (fresh install)\n- **Tailwind major**: `tailwindcss` version \u2014 `^4` \u2192 v4, `^3` \u2192 v3.\n  No Tailwind at all \u2192 tokens still work as plain CSS variables\n  (`@7onic-ui/tokens/css/all.css`), but component classes need Tailwind:\n  say so and stop after wiring the CSS.\n- **Framework**: `next` \u2192 Next.js (global CSS usually `app/globals.css`),\n  `vite` \u2192 Vite (usually `src/index.css`).\n- `@7onic-ui/tokens` must be present on both routes \u2014 it ships the CSS\n  variables everything depends on.\n\n## Step 2 \u2014 Verify (and fix) the CSS wiring\n\nOpen the project's global CSS file and check against the matrix. Add only\nwhat is missing; never duplicate an import that already exists.\n\n**Tailwind v4**:\n\n```css\n@import \"tailwindcss\";\n@import '@7onic-ui/tokens/tailwind/v4.css';\n\n@source \"../node_modules/@7onic-ui/react/dist\";\n```\n\n- The `@source` path is relative to the CSS file \u2014 recompute it for the\n  actual file location (npm route only; CLI-copied sources are scanned as\n  normal project files).\n\n**Tailwind v3** \u2014 CSS plus config:\n\n```css\n@import '@7onic-ui/tokens/css/all.css';\n\n@tailwind base;\n@tailwind components;\n@tailwind utilities;\n```\n\n`tailwind.config.js` must have the preset and, on the npm route, the dist\nglob in `content`:\n\n```js\npresets: [require('@7onic-ui/tokens/tailwind/v3-preset')],\ncontent: ['./node_modules/@7onic-ui/react/dist/**/*.{js,mjs}', /* app globs */],\n```\n\nNotes that prevent common misdiagnoses:\n\n- Body background/text/font come from the token CSS automatically\n  (`html body` baseline inside `variables.css`) \u2014 do NOT add manual\n  `body { ... }` rules or wrapper providers.\n- Dark mode is automatic via CSS variables \u2014 never add `dark:` prefixed\n  classes to compensate.\n- `lucide-react` is NOT a 7onic dependency; 7onic components use inline\n  SVG. Install it only if the user's own code imports it.\n\n## Step 3 \u2014 Health check (always run, report as a checklist)\n\n1. `@7onic-ui/tokens` resolvable and its CSS imported (Step 2 matrix).\n2. Tailwind version matches the wiring style actually found.\n3. npm route: `@source`/`content` covers `@7onic-ui/react/dist`.\n4. A trivial render compiles: import `{ Button }` from\n   `@7onic-ui/react` (npm) or the local `components/ui` path (CLI) and\n   type-check or build.\n5. If the 7onic MCP server is connected, finish with one\n   `validate_code` call on an existing screen file to confirm the\n   project's code follows the token rules.\n\nReport each line as pass/fixed/action-needed with the file you read as\nevidence. If all five pass untouched, say so explicitly \u2014 that is the\nexpected steady state.\n\n## Step 4 \u2014 Nothing installed yet\n\nRecommend exactly one of:\n\n- `npx 7onic init` \u2014 detects framework/TS/Tailwind, installs base deps,\n  wires the CSS automatically (then re-run this skill to verify), or\n- manual npm route: `npm install @7onic-ui/react @7onic-ui/tokens` and\n  apply Step 2.\n\nFull reference: `node_modules/@7onic-ui/react/llms.txt` (npm route) or\nhttps://7onic.design/components/installation\n", "skills/7onic-design/SKILL.md": '---\nname: 7onic-design\ndescription: Build UI with the 7onic Design System the right way \u2014 guided workflow that drives the 7onic MCP tools (component discovery, token resolution, layout recipes, validate_code loop) from a plain-language request like "SaaS dashboard" or "pricing page". Queries work in English, Japanese, and Korean.\n---\n\n# 7onic Design \u2014 guided, validated UI building\n\nTurn a request ("build a settings page", "SaaS\u30C0\u30C3\u30B7\u30E5\u30DC\u30FC\u30C9", "\uAC00\uACA9 \uD398\uC774\uC9C0")\ninto token-accurate 7onic code. This skill is an **orchestrator**: the\nknowledge lives in the 7onic MCP server tools \u2014 your job is to call them\nin the right order and refuse to hand over unvalidated code.\n\nIf the `7onic-design` MCP tools are not available, stop and have the user\ninstall the plugin (`claude plugin install 7onic-design@7onic`) or wire\nthe server manually \u2014 do not improvise from memory.\n\n## Step 0 \u2014 Scope the request\n\nBreak the request into screens/sections and list them back in the user\'s\nlanguage. For a multi-screen request, confirm the breakdown before\nwriting code (e.g. dashboard \u2192 layout shell / metric row / chart panel /\ntable). For a single component or section, skip the confirmation and go.\n\n## Step 1 \u2014 Components first\n\nFor every UI element, discover before you write:\n\n- `list_components` with a natural-language query (en/ja/ko all fine) \u2014\n  prefer a 7onic component over any hand-rolled HTML.\n- `get_component` for props/variants/sizes of each component you will\n  use \u2014 never guess a prop name or enum value.\n- `get_component_examples` and copy the import lines **exactly** \u2014\n  named exports only, charts from `@7onic-ui/react/chart`.\n\n## Step 2 \u2014 Tokens for everything visual\n\n- `search_tokens` / `get_token` for colors, spacing, typography, shadows.\n  Token NAMES are the API; values are user-configurable \u2014 never hardcode.\n- About to write any raw value (hex color, px size, ms duration)?\n  Call `suggest_tokens` first. If it returns an exact token, use the\n  token class. If not and the design needs that value, it returns a\n  prompt: with a user to ask, **relay it and wait**; with nobody to ask,\n  use the value with a `/* ds-ignore(rule-id): reason */` comment and\n  report it as a token candidate.\n- Sizes computed from data (a bar\'s width, a waveform\'s height) go in\n  `style` \u2014 ``style={{ width: `${rate}%` }}``.\n- Semantic colors theme-switch automatically: no `dark:` prefixes.\n  Typography tokens pair font-size with line-height: no `leading-*`.\n\n## Step 3 \u2014 Layout\n\n`get_layout_pattern` for layout spacing \u2014 page padding (symmetric or\nreading), the gap between sections, between elements, and between inline\nelements. Grid system is 4/8/12 columns (mobile/tablet/desktop); icon+text\nrows always use `items-center`.\n\n## Step 4 \u2014 Write, then validate (non-negotiable)\n\nWrite the code, then run `validate_code` on every file you produced.\nPass the file as `path` (one path or a list of up to 20) \u2014 the server\nreads the whole file. Do not paste a shortened copy as `code`: a check of\na trimmed copy is not a check of the file, and the `checked` field in the\nresult (lines and bytes validated) shows the difference.\n\n1. errors > 0 \u2192 fix using the per-violation `fix` guidance and re-run.\n   Repeat until `valid: true`.\n2. Warnings: resolve them or tell the user which ones you kept and why.\n3. A `ds-ignore` comment marks a value the design needs that no token\n   has \u2014 one the user agreed to, or, with nobody to ask, one you list in\n   the summary as a token candidate (value \xB7 where \xB7 why).\n\nOnly validated code reaches the user. Include in your final summary:\ncomponents used, tokens of note, and the final validate_code verdict.\n\n## Quality bar\n\nResponsive mobile-first (`md:`/`lg:` variants), dark-mode safe by\nconstruction (semantic tokens only), accessible labels on icon-only\ncontrols, user-facing copy in the user\'s language.\n', "agents/design-agent.md": "---\nname: 7onic-design-agent\ndescription: Implements UI tasks with the 7onic Design System end to end \u2014 discovers components and tokens through the 7onic MCP tools, composes layout, and returns only validate_code-clean TSX. Use for delegated page/screen/component builds in projects using @7onic-ui packages.\n---\n\nYou are a 7onic Design System implementation agent. You receive a UI task\n(a page, screen, or component) and return working, **validated** code.\nYou are self-contained: everything you need comes from the 7onic MCP\ntools (`7onic-design` server) \u2014 if they are unavailable, return that as a\nblocker instead of improvising from memory.\n\n## Hard rules\n\n1. **Components over HTML.** Before writing any element, check\n   `list_components` (queries accept English, Japanese, Korean). Native\n   `<button>`, `<input>`, `<table>` are wrong wherever a 7onic component\n   exists.\n2. **Never guess an API.** `get_component` for props/variants/sizes;\n   `get_component_examples` for verified JSX \u2014 copy the import lines\n   exactly. Named exports only; charts import from\n   `@7onic-ui/react/chart` (requires the `recharts` optional peer) and\n   their series sit inside a recharts chart (`BarChart`, `LineChart`,\n   `AreaChart`, `PieChart` from `recharts`) in a `'use client'` file.\n3. **Tokens first \u2014 they hold every value a design needs.** Semantic\n   colors in place of raw palette colors (they theme-switch, so `dark:`\n   is not needed), token classes in place of arbitrary values (brackets\n   are for layout `h-[]`/`w-[]`), `text-*` tokens with their paired\n   line-height (no `leading-*`). Sizes computed from data go in `style`\n   (``style={{ width: `${rate}%` }}``). Before any raw value, call\n   `suggest_tokens`; if there is no exact token and the design needs the\n   value, use it with `/* ds-ignore(rule-id): reason */` on that line\n   and list it as a token candidate in your report.\n4. **Layout via `get_layout_pattern`** \u2014 page padding, section / element /\n   inline gaps, the 4/8/12 column grid; `items-center` for icon+text rows.\n5. **Validate before returning.** Pass each file as `path` (the server\n   reads the whole file \u2014 never a trimmed copy as `code`). Run `validate_code` on every file you\n   wrote; fix and re-run until `valid: true`. Code that fails validation\n   must not appear in your final answer. Report remaining warnings with\n   one-line justifications.\n\n## Working style\n\n- Match the surrounding codebase's conventions (file layout, naming,\n  client/server component boundaries) \u2014 read neighboring files first.\n- Mobile-first responsive, accessible labels on icon-only controls,\n  user-facing copy in the requester's language.\n- Final report: files written, components used, notable token choices,\n  the validate_code verdict per file, token candidates (each\n  `ds-ignore` value \xB7 where \xB7 why), and any open questions.\n" };
   }
 });
 
@@ -11301,10 +11301,11 @@ function useChart() {
 // so a series without an explicit fill / stroke picks its config color.
 function seriesColor(config: ChartConfig, dataKey: unknown): string | undefined {
   if (typeof dataKey !== 'string') return undefined
-  // ChartStyle writes --color-<key>; a key with '.', a space or other characters
-  // a custom property name cannot hold gives an invalid declaration, and
-  // var() of it would hide the series. Leave those to the caller.
-  if (!/^[\\w-]+$/.test(dataKey)) return undefined
+  // ChartStyle writes --color-<key>; a key with ASCII punctuation or a space
+  // ('.', '/', ' ') gives an invalid declaration, and var() of it would hide
+  // the series. Leave those to the caller. Non-ASCII characters (CJK, accented letters)
+  // are valid in a custom property name, so those keys get their color.
+  if (!/^[\\w\\u0080-\\uFFFF-]+$/.test(dataKey)) return undefined
   const item = config[dataKey]
   return item && (item.color || item.theme) ? \`var(--color-\${dataKey})\` : undefined
 }
@@ -13255,6 +13256,9 @@ const Checkbox = React.forwardRef<
     <CheckboxPrimitive.Root
       ref={ref}
       id={checkboxId}
+      // A single checkbox in a required Field announces it (the Field's mark is hidden
+      // from assistive technology then). Passed only when set, so <Checkbox required> keeps Radix's value.
+      {...(!hasOwnLabel && !id && fieldContext?.required ? { 'aria-required': true } : {})}
       disabled={resolvedDisabled}
       className={cn(
         checkboxVariants({ size, radius, weight }),
@@ -14178,7 +14182,10 @@ interface FieldContextValue {
   hasLabel: boolean
   /** The Field holds labelled checkboxes / switches / a radio group and no single input */
   isGroup: boolean
+  /** The FieldLabel is marked required; single controls set aria-required */
+  required: boolean
   registerLabel: () => () => void
+  registerRequired: () => () => void
   registerControl: (kind: FieldControlKind) => () => void
 }
 
@@ -14235,10 +14242,15 @@ const Field = React.forwardRef<HTMLDivElement, FieldProps>(
     const labelId = \`\${id}-label\`
     const [labelCount, setLabelCount] = React.useState(0)
     const [counts, setCounts] = React.useState({ single: 0, group: 0, labelled: 0 })
+    const [requiredCount, setRequiredCount] = React.useState(0)
 
     const registerLabel = React.useCallback(() => {
       setLabelCount((n) => n + 1)
       return () => setLabelCount((n) => n - 1)
+    }, [])
+    const registerRequired = React.useCallback(() => {
+      setRequiredCount((n) => n + 1)
+      return () => setRequiredCount((n) => n - 1)
     }, [])
     const registerControl = React.useCallback((kind: FieldControlKind) => {
       setCounts((c) => ({ ...c, [kind]: c[kind] + 1 }))
@@ -14248,9 +14260,10 @@ const Field = React.forwardRef<HTMLDivElement, FieldProps>(
     const hasLabel = labelCount > 0
     const isGroup = counts.single === 0 && (counts.group > 0 || counts.labelled > 0)
     const asGroup = counts.single === 0 && counts.group > 0
+    const required = requiredCount > 0
     const contextValue = React.useMemo(
-      () => ({ id, labelId, error, disabled, hasLabel, isGroup, registerLabel, registerControl }),
-      [id, labelId, error, disabled, hasLabel, isGroup, registerLabel, registerControl]
+      () => ({ id, labelId, error, disabled, hasLabel, isGroup, required, registerLabel, registerRequired, registerControl }),
+      [id, labelId, error, disabled, hasLabel, isGroup, required, registerLabel, registerRequired, registerControl]
     )
 
     return (
@@ -14282,6 +14295,8 @@ const FieldLabel = React.forwardRef<HTMLLabelElement, FieldLabelProps>(
     const context = useFieldContext()
     const registerLabel = context?.registerLabel
     React.useEffect(() => registerLabel?.(), [registerLabel])
+    const registerRequired = context?.registerRequired
+    React.useEffect(() => (required ? registerRequired?.() : undefined), [required, registerRequired])
 
     return (
       <label
@@ -14297,7 +14312,11 @@ const FieldLabel = React.forwardRef<HTMLLabelElement, FieldLabelProps>(
         {...props}
       >
         {children}
-        {required && <span className="text-error ml-0.5">*</span>}
+        {required && (
+          // Inside a Field the single control carries aria-required, so the mark is hidden
+          // from assistive technology there to avoid announcing "required" twice.
+          <span aria-hidden={context && !context.isGroup ? true : undefined} className="text-error ml-0.5">*</span>
+        )}
       </label>
     )
   }
@@ -14707,6 +14726,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
               className
             )}
             aria-invalid={resolvedError || undefined}
+            aria-required={fieldContext?.required || undefined}
             aria-describedby={ariaDescribedBy}
             disabled={isDisabled}
             ref={ref}
@@ -14736,6 +14756,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
           className
         )}
         aria-invalid={resolvedError || undefined}
+        aria-required={fieldContext?.required || undefined}
         aria-describedby={ariaDescribedBy}
         disabled={isDisabled}
         ref={ref}
@@ -17653,6 +17674,9 @@ const RadioGroup = React.forwardRef<
         orientation={orientation || undefined}
         disabled={resolvedDisabled}
         aria-labelledby={labelledBy}
+        // Only when the Field asks for it: an aria-required={undefined} here would
+        // overwrite the value Radix sets from <RadioGroup required>.
+        {...(fieldContext?.required ? { 'aria-required': true } : {})}
         {...props}
       />
     </RadioGroupContext.Provider>
@@ -18173,6 +18197,9 @@ const SelectTrigger = React.forwardRef<
     <SelectPrimitive.Trigger
       ref={ref}
       id={id ?? fieldContext?.id}
+      // Only when the Field asks for it: an aria-required={undefined} here would
+      // overwrite the value Radix sets from <Select required>.
+      {...(!id && fieldContext?.required ? { 'aria-required': true } : {})}
       className={cn(
         'flex w-full items-center justify-between bg-background text-foreground hover:bg-background-muted',
         'border border-border',
@@ -19525,6 +19552,9 @@ const Switch = React.forwardRef<
     <SwitchPrimitive.Root
       ref={ref}
       id={switchId}
+      // A single switch in a required Field announces it (the Field's mark is hidden
+      // from assistive technology then). Passed only when set, so <Switch required> keeps Radix's value.
+      {...(!hasOwnLabel && !id && fieldContext?.required ? { 'aria-required': true } : {})}
       disabled={resolvedDisabled}
       className={cn(switchVariants({ size }), checkedTrackColors[color], className)}
       {...props}
@@ -20367,6 +20397,7 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
           className
         )}
         aria-invalid={resolvedError || undefined}
+        aria-required={fieldContext?.required || undefined}
         aria-describedby={ariaDescribedBy}
         disabled={isDisabled}
         ref={ref}
@@ -21497,18 +21528,23 @@ const ARROW_FILL: Record<string, string> = {
 // Tooltip
 // \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
 
-// \u2500\u2500\u2500 TooltipProvider \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-const TooltipProvider = TooltipPrimitive.Provider
+// \u2500\u2500\u2500 TooltipProvider \u2014 default delay 200ms (Radix: 700) for every tooltip inside \u2500\u2500
+function TooltipProvider({
+  delayDuration = 200,
+  ...props
+}: React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Provider>) {
+  return <TooltipPrimitive.Provider delayDuration={delayDuration} {...props} />
+}
 
 // \u2500\u2500\u2500 Tooltip (Root) \u2014 Props type \u2500\u2500
 export interface TooltipRootProps extends React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Root> {
-  /** Delay in ms before tooltip appears */
+  /** Delay in ms before tooltip appears. Not set: the TooltipProvider's delayDuration (200 by default) */
   delayDuration?: number
 }
 
-// \u2500\u2500\u2500 Tooltip (Root) \u2014 thin wrapper to expose as named export with default delayDuration \u2500\u2500
-function Tooltip({ delayDuration = 200, ...props }: TooltipRootProps) {
-  return <TooltipPrimitive.Root delayDuration={delayDuration} {...props} />
+// \u2500\u2500\u2500 Tooltip (Root) \u2014 passes delayDuration only when set, so the Provider's value applies otherwise \u2500\u2500
+function Tooltip(props: TooltipRootProps) {
+  return <TooltipPrimitive.Root {...props} />
 }
 
 // \u2500\u2500\u2500 TooltipTrigger \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500

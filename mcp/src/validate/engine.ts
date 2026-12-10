@@ -34,7 +34,11 @@ const ALLOWED_VARIANT = new RegExp(
   '^(sm|md|lg|xl|2xl|hover|focus|focus-visible|focus-within|active|disabled|visited|checked|' +
   'required|invalid|first|last|odd|even|only|empty|placeholder|file|marker|selection|' +
   'before|after|motion-safe|motion-reduce|ltr|rtl|open|enabled|read-only|' +
-  'group(-[\\w/[\\]-]+)?|peer(-[\\w/[\\]-]+)?|data-\\[[^\\]]*\\]|aria-\\[[^\\]]*\\])$',
+  'group(-[\\w/[\\]-]+)?|peer(-[\\w/[\\]-]+)?|data-\\[[^\\]]*\\]|aria-\\[[^\\]]*\\]|' +
+  // group-data-[state=open]: / peer-aria-[checked]: (optionally named: /item)
+  '(group|peer)-(data|aria)-\\[[^\\]]*\\](\\/[\\w-]+)?|' +
+  // Arbitrary variants select a target ([&>button]:) — they carry no value.
+  '\\[[^\\]]+\\])$',
 )
 
 // Arbitrary values: ONLY layout height/width dimensions (whitelist rule #7).
@@ -71,6 +75,14 @@ const STRUCTURAL_EXACT = new Set([
   'bg-transparent', 'bg-current', 'bg-none', 'text-current', 'text-transparent',
   'border-transparent', 'border-current', 'fill-none', 'fill-current',
   'stroke-none', 'stroke-current', 'border-none', 'shadow-none', 'rounded-none',
+  // Whitelist #3 names these: group / peer markers and the stock animations.
+  'group', 'peer', 'animate-pulse', 'animate-bounce',
+  // Border style and table layout — no token value.
+  'border-solid', 'border-dashed', 'border-dotted', 'border-double', 'border-hidden',
+  'border-collapse', 'border-separate',
+  // Number rendering (font-variant-numeric).
+  'normal-nums', 'ordinal', 'slashed-zero', 'lining-nums', 'oldstyle-nums',
+  'proportional-nums', 'tabular-nums', 'diagonal-fractions', 'stacked-fractions',
 ])
 
 const STRUCTURAL_PREFIX = new RegExp(
@@ -78,7 +90,8 @@ const STRUCTURAL_PREFIX = new RegExp(
   [
     'items-', 'justify-', 'content-', 'self-', 'place-',
     'flex-(row|col|wrap|nowrap|wrap-reverse|row-reverse|col-reverse)',
-    'grid-cols-', 'grid-rows-', 'grid-flow-', 'col-', 'row-', 'order-',
+    'grid-cols-', 'grid-rows-', 'grid-flow-', 'col-', 'row-', 'order-', 'auto-cols-', 'auto-rows-',
+    'flex-shrink-', 'flex-grow-', '(group|peer)/[\\w-]+$',
     'object-', 'overflow-', 'overscroll-', 'whitespace-', 'break-', 'hyphens-',
     'align-', 'list-', 'table-', 'indent-',
     'cursor-', 'pointer-events-', 'select-', 'touch-', 'will-change-', 'snap-', 'scroll-',
@@ -140,7 +153,8 @@ function checkClass(ctx: Ctx, hit: ClassHit) {
   if (!cls) return
   // Split variant prefixes, keeping bracketed segments intact.
   const parts = cls.split(/:(?![^[]*\])/)
-  const base = parts.pop() as string
+  // The important marker (`!pt-0`, `pt-0!`) does not change the value — judge the class itself.
+  const base = (parts.pop() as string).replace(/^!/, '').replace(/!$/, '')
   for (const prefix of parts) {
     if (prefix === 'dark') return report(ctx, 'dark-prefix', line, cls)
     if (!ALLOWED_VARIANT.test(prefix)) return report(ctx, 'not-in-whitelist', line, cls, '')

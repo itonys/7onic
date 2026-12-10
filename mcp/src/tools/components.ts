@@ -97,7 +97,8 @@ export function getComponent(args: { name: string }) {
   // `variants` and `sizeSpec` repeat the enum/size rows of `props` verbatim —
   // they stay in components.json (verify-drift, doc tables) but are not sent.
   // `related` is exactly the other components of the same category (list_components has it).
-  const { examples: _e, symbols: _s, variants: _v, sizeSpec: _z, related: _r, props, ...rest } = rec
+  // a11y repeats sentences of notes word for word (same source lines) — not sent.
+  const { examples: _e, symbols: _s, variants: _v, sizeSpec: _z, related: _r, a11y: _a, props, ...rest } = rec
   return {
     found: true,
     ...dropEmpty(rest),

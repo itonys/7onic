@@ -6,6 +6,52 @@ This project follows [Semantic Versioning](https://semver.org/) and uses synchro
 
 ---
 
+## [Unreleased]
+
+### @7onic-ui/tokens
+
+#### Added
+
+- **Spacing `9` (36px) and `11` (44px).** The control heights the components already use (`h-9` = Button md / Input xs, `h-11` = Input / Select default) are now tokens: `--spacing-9`, `--spacing-11`, `h-9`, `min-h-11`, … The scale is 0–14px in 2px steps and 16px and up in 4px steps; 9 and 11 are the two control heights outside it.
+
+#### Fixed
+
+- **Tailwind v4: `rounded-base` now exists.** The v4 theme registered the 4px radius only as `--radius-DEFAULT`, so `rounded-base` — the class the docs and llms name, and the one the v3 preset has — produced no CSS under v4. The theme now also carries `--radius-base`; `--radius-DEFAULT` stays.
+- **Easing classes resolve to the tokens under both Tailwind versions.** The docs and the components write `ease-in` / `ease-out` / `ease-in-out`; llms and the MCP named `ease-ease-in` / `ease-ease-out` / `ease-ease-in-out`. Under v3 the short names fell back to Tailwind's default curves, and under v4 the long names produced no CSS. The v3 preset now registers `in` / `out` / `in-out` and the v4 theme registers `--ease-ease`, `--ease-ease-in`, `--ease-ease-out`, `--ease-ease-in-out`, so all eight names give the token value in both. **Visible change on Tailwind v3:** `ease-in`, `ease-out` and `ease-in-out` (components included) now use the token curves — the CSS keywords — as v4 already did; a bare `transition` is unchanged.
+- **The usage comment in `tailwind/v3-preset.js` names the real path.** It said `require('@7onic-ui/react/tailwind-preset')`, which the react package does not export; the preset is `@7onic-ui/tokens/tailwind/v3-preset`.
+
+### @7onic-ui/react
+
+#### Fixed
+
+- **llms: prop tables match the docs site.** Compared every docs PropsTable with its llms table: Input lists `disabled` (follows the parent Field when not set), `placeholder` and `type`; Field `error` defaults to `false`; ChartPie `innerRadius` defaults to `0 (pie) / 60 (donut)`; required props (`ToggleGroup` `type`, `Chart` `config`) show `—` with "Required." in the description, as on the docs site; the Alert `icon`, Breadcrumb `separator`, MetricCardTrend `srLabel` and NavigationMenu `collapsedWidth` defaults use the docs site wording. The docs NavigationMenu page shows the `NavigationMenuIndicator` props table, which was defined but never rendered.
+- **Field: `aria-required` on the control.** Inside a Field, `<FieldLabel required>` now sets `aria-required` on its Input, Textarea, Select, RadioGroup, or a single Checkbox / Switch, and hides the `*` from screen readers there so "required" is announced once. Checkboxes or switches with their own `label` keep the `*` on the group name. The `*` looks the same.
+- **Chart: series keys in Japanese or Korean get their config color.** ChartBar / ChartLine / ChartArea skipped the automatic color for any key outside letters, digits, `_` and `-`, so a key such as `売上` rendered a black bar. CSS custom property names accept non-ASCII characters (measured in a browser), so only keys with ASCII punctuation or a space (`stats.visits`, `Page Views`) still need an explicit `fill` / `stroke`.
+- **Docs and llms: `PaginationItems` takes no props.** Since it renders its `<li>` items straight into the list, `className` and `ref` on it have nothing to attach to; the docs Tips and llms now say to put `className` on `PaginationContent`.
+- **Docs: the Popover page says where layout classes go.** PopoverContent wraps its children in an inner scroll area, so `flex`, `grid`, `gap-*` and `space-y-*` on PopoverContent do not reach them. The changelog and llms said so; the docs page now says it too (Tips), and llms names `space-y-*` as well.
+- **Docs and llms: per-toast and per-tooltip defaults that come from the parent.** `toast()` options `duration` and `closeButton`, and Tooltip's `disableHoverableContent`, were listed with fixed defaults (`4000`, `false`, `false`). Left unset they take the value of the Toaster / TooltipProvider, so a `<Toaster duration={8000} />` makes every toast 8000ms; the tables now say so.
+- **MCP `validate_code`: classes the whitelist allows are no longer errors.** `group`, `peer`, `animate-pulse`, `animate-bounce` (named in the whitelist), structural classes with no token value (`flex-shrink-*`, `flex-grow-*`, `border-dashed` and the other border styles, `border-collapse`, `tabular-nums` and the other number styles, `auto-cols-*`, `auto-rows-*`), and the prefixes `group-data-[…]:`, `peer-data-[…]:`, `group-aria-[…]:` and arbitrary variants such as `[&>button]:` were reported as `not-in-whitelist`. The important marker is now dropped before the check: `!pt-0` and `pt-0!` pass because `pt-0` is a token class, `!p-13` is still an error.
+- **llms: flush-top CardContent.** The guide said `first:pt-0` removes the top padding of a CardContent with no CardHeader above it. It does only at the `sm` size: `default` and `lg` add more top padding from the `sm` breakpoint up (`sm:first:pt-6` / `sm:first:pt-8`), which `first:pt-0` does not override. The guide now says `first:pt-0 sm:first:pt-0` — measured in a browser: 0px for all three sizes at 400px and 1280px wide.
+- **llms: chart series color.** The guide said "A bar with no color renders black." Since 0.3.23 ChartBar, ChartLine and ChartArea use the color of their `dataKey` in `config` when `fill` / `stroke` is left out; the guide now says so, and names the two cases with no automatic color (no color in `config`, or a key with characters other than letters, digits, `_` and `-`).
+- **llms / MCP: TabsList is back in the same-height pairs.** The 0.3.23 note left it out, saying the `pill` variant adds padding around the tabs. The pill variant also makes each tab shorter (`h-7` at `md`), so the list is the same height as Button and Segmented: measured in a browser, 32 / 36 / 40 / 48px for `sm` / `md` / `default` / `lg` in all three variants.
+- **Tooltip: `TooltipProvider`'s `delayDuration` now applies.** `Tooltip` always passed its own default (200ms) to Radix, so a delay set on the Provider was ignored — a Provider with `delayDuration={600}` still opened its tooltips after 200ms. The 200ms default now lives on `TooltipProvider`, and `Tooltip` passes `delayDuration` only when you set it. Nothing changes for a Provider without `delayDuration` (still 200ms) or for a `Tooltip` with its own value. Measured in a browser: Provider 600 → 614ms (was 210ms).
+
+#### Changed
+
+- **MCP: `get_layout_pattern` returns the docs-site Layout Spacing values; the spacing-role tables are withdrawn.** The `spacingRoles` and `iconTextPairs` tables and the "one role, one value" rule added in 0.3.25 shortened the spacing rules of the docs site and differed from them, so they are removed from the response, the `7onic-design` skill and the design agent. The five types now return what the spacing page shows: `symmetric` (page padding `p-4 md:p-6 lg:p-8 xl:p-10`), `reading` (`px-4 md:px-6 lg:px-8 xl:px-10` + `py-5 md:py-8 lg:py-10 xl:py-12`), `section` (`gap-4 md:gap-6 lg:gap-8`), `element` (`gap-4`), `inline` (`gap-2`). The CardContent top padding of 0.3.25 stays.
+- **MCP: token tools answer with the exact class for the property asked.** `suggest_tokens` said `use p-9` for a 36px height and picked the token family from words in the property name. It now looks the property up in a table built by compiling every class of the v3 preset (`scripts/build-mcp-token-utilities.js`, checked with `npm run verify:mcp-utilities`): `height` → `h-9`, `min-height` → `min-h-11`, `text-indent` → `indent-4`, `border-top-width` → `border-t-2`, `border-top-left-radius` → `rounded-tl-md`. A property no token utility sets (`outline-width`, `letter-spacing`, `aspect-ratio`, …) gets that answer instead of a class of another property. `line-height` explains that each `text-*` token carries its own and gives the spacing utilities for room between lines. `get_token` finds spacing classes outside the short list it shows (`h-9`, `mt-4`, `min-h-11`) and dotted names (`spacing-3.5`). The whitelist takes its spacing, radius and border-width utilities from the same table, so `min-h-*` and `max-w-*` now pass `validate_code` (they were reported before).
+- **llms and the MCP list every prop the docs site lists.** 182 rows that were only in the docs PropsTables are added (343 → 525 props; sub-component props, the Radix props the docs list, the `toast()` options), with the docs type, default and description. Chart, QuickReply, ChatInput and ChatMessage are marked compound with their sub-components. Defaults that follow a parent when not set (`disabled`, `error`) read `undefined`; the other defaults match the docs site. `get_component` no longer sends `a11y`, which repeated sentences of `notes` word for word.
+- **llms: `className` on components.** The two lines that said "layout only" now say what the rest of the document says: layout, and height / padding / width when no size Prop fits.
+- **MCP and llms name the short easing classes first** (`ease-out`, then `ease-ease-out`); the `ease` token is `ease-ease`.
+
+#### Fixed
+
+- **Docs: Avatar and Table size tables.** Avatar fallback text is 11px at `xs` and 13px at `default`; Table cells are 13px at `sm` / `default` and the `lg` header is 13px — the pages said 10 / 14px and 14px.
+- **Docs: Button / IconButton `disabled` default is `undefined`** (not set: follows the parent ButtonGroup), NavigationMenuTrigger `chevronIcon` default shown in English on every locale, and the shadows page names `bg-background-elevated` (it said `bg-elevated`).
+- **ChatMessage: what `avatarSize` does, and the avatar pairing.** `avatarSize` on ChatMessage matches the gap to the avatar size; it does not resize the avatar (llms and the docs said it sets the avatar size). The avatar is sized with `size` on ChatMessageAvatar and does not follow the ChatMessage `size`. The docs size table now reads "Recommended avatar", and llms / the MCP carry the same pairing: `sm` → `sm` (24px), `default` → `md` (28px), `lg` → `lg` (32px).
+
+---
+
 ## [0.3.25] — 2026-12-09
 
 ### @7onic-ui/react

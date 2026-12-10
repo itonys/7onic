@@ -187,6 +187,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
               className
             )}
             aria-invalid={resolvedError || undefined}
+            aria-required={fieldContext?.required || undefined}
             aria-describedby={ariaDescribedBy}
             disabled={isDisabled}
             ref={ref}
@@ -216,6 +217,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
           className
         )}
         aria-invalid={resolvedError || undefined}
+        aria-required={fieldContext?.required || undefined}
         aria-describedby={ariaDescribedBy}
         disabled={isDisabled}
         ref={ref}

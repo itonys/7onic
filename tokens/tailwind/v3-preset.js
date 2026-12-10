@@ -10,7 +10,7 @@
  * ```js
  * // tailwind.config.js
  * module.exports = {
- *   presets: [require('@7onic-ui/react/tailwind-preset')],
+ *   presets: [require('@7onic-ui/tokens/tailwind/v3-preset')],
  * }
  * ```
  */
@@ -248,7 +248,9 @@ module.exports = {
         '6': 'var(--spacing-6)',
         '7': 'var(--spacing-7)',
         '8': 'var(--spacing-8)',
+        '9': 'var(--spacing-9)',
         '10': 'var(--spacing-10)',
+        '11': 'var(--spacing-11)',
         '12': 'var(--spacing-12)',
         '14': 'var(--spacing-14)',
         '16': 'var(--spacing-16)',
@@ -311,6 +313,9 @@ module.exports = {
         'ease-in': 'var(--easing-ease-in)',
         'ease-out': 'var(--easing-ease-out)',
         'ease-in-out': 'var(--easing-ease-in-out)',
+        'in': 'var(--easing-ease-in)',
+        'out': 'var(--easing-ease-out)',
+        'in-out': 'var(--easing-ease-in-out)',
       },
 
       opacity: {

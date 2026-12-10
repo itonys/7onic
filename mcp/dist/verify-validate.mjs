@@ -14629,6 +14629,111 @@ var import_parser = __toESM(require_lib(), 1);
 
 // src/data/loader.ts
 import * as fs from "fs";
+
+// src/data/token-utilities.generated.ts
+var TOKEN_UTILITIES = {
+  "spacing": {
+    "bottom": "bottom",
+    "bottom+top": "inset-y",
+    "column-gap": "gap-x",
+    "flex-basis": "basis",
+    "gap": "gap",
+    "height": "h",
+    "height+width": "size",
+    "inset": "inset",
+    "inset-inline-end": "end",
+    "inset-inline-start": "start",
+    "left": "left",
+    "left+right": "inset-x",
+    "margin": "m",
+    "margin-bottom": "mb",
+    "margin-bottom+margin-top": "my",
+    "margin-inline-end": "me",
+    "margin-inline-start": "ms",
+    "margin-left": "ml",
+    "margin-left+margin-right": "mx",
+    "margin-right": "mr",
+    "margin-top": "mt",
+    "max-height": "max-h",
+    "max-width": "max-w",
+    "min-height": "min-h",
+    "min-width": "min-w",
+    "padding": "p",
+    "padding-bottom": "pb",
+    "padding-bottom+padding-top": "py",
+    "padding-inline-end": "pe",
+    "padding-inline-start": "ps",
+    "padding-left": "pl",
+    "padding-left+padding-right": "px",
+    "padding-right": "pr",
+    "padding-top": "pt",
+    "right": "right",
+    "row-gap": "gap-y",
+    "scroll-margin": "scroll-m",
+    "scroll-margin-bottom": "scroll-mb",
+    "scroll-margin-bottom+scroll-margin-top": "scroll-my",
+    "scroll-margin-inline-end": "scroll-me",
+    "scroll-margin-inline-start": "scroll-ms",
+    "scroll-margin-left": "scroll-ml",
+    "scroll-margin-left+scroll-margin-right": "scroll-mx",
+    "scroll-margin-right": "scroll-mr",
+    "scroll-margin-top": "scroll-mt",
+    "scroll-padding": "scroll-p",
+    "scroll-padding-bottom": "scroll-pb",
+    "scroll-padding-bottom+scroll-padding-top": "scroll-py",
+    "scroll-padding-inline-end": "scroll-pe",
+    "scroll-padding-inline-start": "scroll-ps",
+    "scroll-padding-left": "scroll-pl",
+    "scroll-padding-left+scroll-padding-right": "scroll-px",
+    "scroll-padding-right": "scroll-pr",
+    "scroll-padding-top": "scroll-pt",
+    "text-indent": "indent",
+    "top": "top",
+    "width": "w"
+  },
+  "radius": {
+    "border-bottom-left-radius": "rounded-bl",
+    "border-bottom-left-radius+border-bottom-right-radius": "rounded-b",
+    "border-bottom-left-radius+border-top-left-radius": "rounded-l",
+    "border-bottom-right-radius": "rounded-br",
+    "border-bottom-right-radius+border-top-right-radius": "rounded-r",
+    "border-end-end-radius": "rounded-ee",
+    "border-end-end-radius+border-start-end-radius": "rounded-e",
+    "border-end-start-radius": "rounded-es",
+    "border-end-start-radius+border-start-start-radius": "rounded-s",
+    "border-radius": "rounded",
+    "border-start-end-radius": "rounded-se",
+    "border-start-start-radius": "rounded-ss",
+    "border-top-left-radius": "rounded-tl",
+    "border-top-left-radius+border-top-right-radius": "rounded-t",
+    "border-top-right-radius": "rounded-tr"
+  },
+  "z-index": {
+    "z-index": "z"
+  },
+  "opacity": {
+    "opacity": "opacity"
+  },
+  "duration": {
+    "transition-duration": "duration"
+  },
+  "icon-sizes": {
+    "height+width": "icon"
+  },
+  "border-width": {
+    "border-bottom-width": "border-b",
+    "border-bottom-width+border-top-width": "border-y",
+    "border-inline-end-width": "border-e",
+    "border-inline-start-width": "border-s",
+    "border-left-width": "border-l",
+    "border-left-width+border-right-width": "border-x",
+    "border-right-width": "border-r",
+    "border-top-width": "border-t",
+    "border-width": "border"
+  }
+};
+
+// src/data/loader.ts
 import * as path from "path";
 import { createRequire } from "module";
 import { fileURLToPath } from "url";
@@ -14735,44 +14840,13 @@ var COLOR_UTILS = [
   "to"
 ];
 var SPACING_UTILS = [
-  "p",
-  "px",
-  "py",
-  "pt",
-  "pr",
-  "pb",
-  "pl",
-  "ps",
-  "pe",
-  "m",
-  "mx",
-  "my",
-  "mt",
-  "mr",
-  "mb",
-  "ml",
-  "ms",
-  "me",
-  "gap",
-  "gap-x",
-  "gap-y",
-  "space-x",
-  "space-y",
-  "inset",
-  "inset-x",
-  "inset-y",
-  "top",
-  "right",
-  "bottom",
-  "left",
-  "start",
-  "end",
-  "w",
-  "h",
-  "size",
-  "basis",
-  "translate-x",
-  "translate-y"
+  .../* @__PURE__ */ new Set([
+    ...Object.values(TOKEN_UTILITIES.spacing),
+    "space-x",
+    "space-y",
+    "translate-x",
+    "translate-y"
+  ])
 ];
 var NEGATIVE_SPACING_UTILS = /* @__PURE__ */ new Set([
   "m",
@@ -14796,8 +14870,8 @@ var NEGATIVE_SPACING_UTILS = /* @__PURE__ */ new Set([
   "translate-x",
   "translate-y"
 ]);
-var ROUNDED_SIDES = ["", "-t", "-r", "-b", "-l", "-tl", "-tr", "-br", "-bl", "-s", "-e"];
-var BORDER_SIDES = ["border", "border-t", "border-r", "border-b", "border-l", "border-x", "border-y"];
+var ROUNDED_SIDES = Object.values(TOKEN_UTILITIES.radius).map((p4) => p4.replace(/^rounded/, ""));
+var BORDER_SIDES = Object.values(TOKEN_UTILITIES["border-width"]);
 var STATE_PREFIXES = [
   "hover",
   "focus",
@@ -15176,7 +15250,7 @@ function formatMessage(rule, locale, found, suggestion = "") {
 
 // src/validate/engine.ts
 var ALLOWED_VARIANT = new RegExp(
-  "^(sm|md|lg|xl|2xl|hover|focus|focus-visible|focus-within|active|disabled|visited|checked|required|invalid|first|last|odd|even|only|empty|placeholder|file|marker|selection|before|after|motion-safe|motion-reduce|ltr|rtl|open|enabled|read-only|group(-[\\w/[\\]-]+)?|peer(-[\\w/[\\]-]+)?|data-\\[[^\\]]*\\]|aria-\\[[^\\]]*\\])$"
+  "^(sm|md|lg|xl|2xl|hover|focus|focus-visible|focus-within|active|disabled|visited|checked|required|invalid|first|last|odd|even|only|empty|placeholder|file|marker|selection|before|after|motion-safe|motion-reduce|ltr|rtl|open|enabled|read-only|group(-[\\w/[\\]-]+)?|peer(-[\\w/[\\]-]+)?|data-\\[[^\\]]*\\]|aria-\\[[^\\]]*\\]|(group|peer)-(data|aria)-\\[[^\\]]*\\](\\/[\\w-]+)?|\\[[^\\]]+\\])$"
 );
 var ARBITRARY_ALLOWED = /^(h|w|min-h|min-w|max-h|max-w|size|basis)-\[/;
 var RAW_COLOR = /^(bg|text|border|ring|divide|fill|stroke|from|to|via|outline|accent|caret|decoration|shadow)-((gray-dark|gray|blue|green|yellow|red)-\d+|white|black)(\/\d+)?$/;
@@ -15257,7 +15331,30 @@ var STRUCTURAL_EXACT = /* @__PURE__ */ new Set([
   "stroke-current",
   "border-none",
   "shadow-none",
-  "rounded-none"
+  "rounded-none",
+  // Whitelist #3 names these: group / peer markers and the stock animations.
+  "group",
+  "peer",
+  "animate-pulse",
+  "animate-bounce",
+  // Border style and table layout — no token value.
+  "border-solid",
+  "border-dashed",
+  "border-dotted",
+  "border-double",
+  "border-hidden",
+  "border-collapse",
+  "border-separate",
+  // Number rendering (font-variant-numeric).
+  "normal-nums",
+  "ordinal",
+  "slashed-zero",
+  "lining-nums",
+  "oldstyle-nums",
+  "proportional-nums",
+  "tabular-nums",
+  "diagonal-fractions",
+  "stacked-fractions"
 ]);
 var STRUCTURAL_PREFIX = new RegExp(
   "^(" + [
@@ -15273,6 +15370,11 @@ var STRUCTURAL_PREFIX = new RegExp(
     "col-",
     "row-",
     "order-",
+    "auto-cols-",
+    "auto-rows-",
+    "flex-shrink-",
+    "flex-grow-",
+    "(group|peer)/[\\w-]+$",
     "object-",
     "overflow-",
     "overscroll-",
@@ -15328,7 +15430,7 @@ function checkClass(ctx, hit) {
   const { cls, line } = hit;
   if (!cls) return;
   const parts = cls.split(/:(?![^[]*\])/);
-  const base = parts.pop();
+  const base = parts.pop().replace(/^!/, "").replace(/!$/, "");
   for (const prefix of parts) {
     if (prefix === "dark") return report(ctx, "dark-prefix", line, cls);
     if (!ALLOWED_VARIANT.test(prefix)) return report(ctx, "not-in-whitelist", line, cls, "");
@@ -38966,6 +39068,7 @@ var TOKEN_CATEGORIES = [
   "animation"
 ];
 var LOCALES = ["en", "ja", "ko"];
+var SPACING_UTILS_BY_LENGTH = [...SPACING_UTILS].sort((a, b) => b.length - a.length);
 var searchTokensSchema = {
   query: external_exports.string().describe('Search text (English/Japanese/Korean): token name, class, or purpose e.g. "main text color", "\u4F59\u767D", "\uADF8\uB9BC\uC790"'),
   category: external_exports.enum(TOKEN_CATEGORIES).optional().describe("Limit to one token category")

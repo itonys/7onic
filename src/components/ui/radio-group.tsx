@@ -68,6 +68,9 @@ const RadioGroup = React.forwardRef<
         orientation={orientation || undefined}
         disabled={resolvedDisabled}
         aria-labelledby={labelledBy}
+        // Only when the Field asks for it: an aria-required={undefined} here would
+        // overwrite the value Radix sets from <RadioGroup required>.
+        {...(fieldContext?.required ? { 'aria-required': true } : {})}
         {...props}
       />
     </RadioGroupContext.Provider>

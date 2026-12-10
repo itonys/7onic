@@ -525,8 +525,16 @@
         "value": "32",
         "type": "spacing"
       },
+      "9": {
+        "value": "36",
+        "type": "spacing"
+      },
       "10": {
         "value": "40",
+        "type": "spacing"
+      },
+      "11": {
+        "value": "44",
         "type": "spacing"
       },
       "12": {

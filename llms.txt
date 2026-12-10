@@ -147,7 +147,7 @@ Design freely based on user's project description. Always use 7onic components +
 ```
 Step 1: Does a 7onic component exist for this?
   → YES: Use the component. Style via Props (variant/size/color).
-         className ONLY for layout (margin, width, flex positioning).
+         className for layout (margin, width, flex positioning) — and height / padding / width when no size Prop fits.
   → NO: Step 2
 
 Step 2: Is this a layout/structural element? (flex container, grid, section wrapper)
@@ -319,7 +319,7 @@ Component animations turn off on their own when the user's OS asks for reduced m
 - Border: `border`, `border-subtle`, `border-strong`
 - State: `disabled`, `disabled-text`, `focus-ring`, `focus-ring-error`
 
-**Spacing:** 0, 0.5(2px), 1(4px), 1.5(6px), 2(8px), 2.5(10px), 3(12px), 3.5(14px), 4(16px), 5(20px), 6(24px), 7(28px), 8(32px), 10(40px), 12(48px), 14(56px), 16(64px), 20(80px), 24(96px)
+**Spacing:** 0, 0.5(2px), 1(4px), 1.5(6px), 2(8px), 2.5(10px), 3(12px), 3.5(14px), 4(16px), 5(20px), 6(24px), 7(28px), 8(32px), 9(36px), 10(40px), 11(44px), 12(48px), 14(56px), 16(64px), 20(80px), 24(96px) — 0–14px in 2px steps, 16px and up in 4px steps; 9 and 11 are control heights (36px = Button md / Input xs, 44px = Input / Select default): `h-9`, `h-11`
 
 **Font:** `font-sans` (user-defined), `font-mono` (user-defined)
 **Font Sizes:** text-2xs(11px), text-xs(12px), text-sm(13px), text-md(14px), text-base(16px), text-lg(18px), text-xl(20px), text-2xl(24px), text-3xl(30px), text-4xl(36px), text-5xl(48px)
@@ -335,7 +335,7 @@ Component animations turn off on their own when the user's OS asks for reduced m
 
 **Duration:** duration-instant(0), duration-fast(100), duration-micro(150), duration-normal(200), duration-slow(300), duration-slower(400), duration-slowest(500), duration-spin(1000)
 
-**Easing:** ease-linear, ease-ease, ease-ease-in, ease-ease-out, ease-ease-in-out
+**Easing:** ease-linear, ease-ease, ease-in, ease-out, ease-in-out
 
 **Opacity:** opacity-0 to opacity-100 (5% increments)
 
@@ -414,11 +414,11 @@ import { Button } from '@7onic-ui/react'
 | leftIcon | `ReactNode` | — | Icon before label |
 | rightIcon | `ReactNode` | — | Icon after label |
 | fullWidth | `boolean` | `false` | `w-full` |
-| selected | `boolean` | — | Selected state (outline/ghost) |
-| fontWeight | `'normal' \| 'semibold'` | per variant | Override font weight |
+| selected | `boolean` | `false` | Selected state (outline/ghost) |
+| fontWeight | `'normal' \| 'semibold'` | `undefined` | Override font weight (not set: the variant's weight, or the parent ButtonGroup's) |
 | pressEffect | `boolean` | `true` | Scale-down on press |
 | asChild | `boolean` | `false` | Render as child element (Slot) |
-| disabled | `boolean` | `false` | Disabled state |
+| disabled | `boolean` | `undefined` | Disabled state (not set: follows the parent ButtonGroup) |
 
 **Icon sizing by button size:** xs/sm → icon-xs(14px), md/default/lg → icon-sm(16px), icon → icon-md(20px)
 
@@ -443,6 +443,8 @@ import { IconButton } from '@7onic-ui/react'
 | loading | `boolean` | `false` | Shows spinner |
 | pressEffect | `boolean` | `true` | Scale-down on press |
 | asChild | `boolean` | `false` | Slot pattern |
+| disabled | `boolean` | `undefined` | Disabled state (not set: follows the parent ButtonGroup) |
+| aria-label | `string` | — | Accessibility label (required) |
 
 **Icon sizing:** xs → icon-xs(14px), sm/md → icon-sm(16px), default → icon-md(20px), lg → icon-lg(24px)
 **Always provide `aria-label`** — no visible text.
@@ -469,7 +471,7 @@ import { Button, ButtonGroup } from '@7onic-ui/react'
 | fontWeight | `'normal' \| 'semibold'` | — | Applied to all children |
 | orientation | `'horizontal' \| 'vertical'` | `'horizontal'` | Layout direction |
 | attached | `boolean` | `true` | Overlapping borders |
-| disabled | `boolean` | `false` | Disable all children |
+| disabled | `boolean` | `undefined` | Disable all children |
 
 Provides context — child Buttons inherit variant/size/radius automatically.
 
@@ -490,10 +492,13 @@ import { Input } from '@7onic-ui/react'
 | variant | `'default' \| 'filled'` | `'default'` | Border or filled background |
 | size | `'xs' \| 'sm' \| 'default' \| 'lg' \| 'xl'` | `'default'` | Height: 36/40/44/48/56px |
 | radius | `'none' \| 'sm' \| 'base' \| 'default' \| 'lg' \| 'xl' \| '2xl' \| '3xl' \| 'full'` | `'default'` | Border radius |
-| error | `boolean` | `false` | Error border state |
+| error | `boolean` | `undefined` | Error border state (not set: follows the parent Field) |
 | focusRing | `boolean` | `false` | Explicit focus ring (vs keyboard-only) |
 | leftIcon | `ReactNode` | — | Left icon |
 | rightIcon | `ReactNode` | — | Right icon |
+| disabled | `boolean` | `undefined` | Disabled state (not set: follows the parent Field) |
+| placeholder | `string` | — | Placeholder text |
+| type | `string` | — | Input type (text, email, password, etc.). HTML default: text |
 
 **Works with Field wrapper** for label, error, char count. See Field section.
 
@@ -513,9 +518,11 @@ import { Textarea } from '@7onic-ui/react'
 | size | `'compact' \| 'default'` | `'default'` | Padding density |
 | radius | Same as Input | `'default'` | Border radius |
 | resize | `'none' \| 'vertical' \| 'horizontal' \| 'both'` | `'vertical'` | Resize handle |
-| error | `boolean` | `false` | Error state |
+| error | `boolean` | `undefined` | Error state (not set: follows the parent Field) |
 | focusRing | `boolean` | `false` | Explicit focus ring |
 | rows | `number` | `4` | Initial row count |
+| disabled | `boolean` | — | Disabled state |
+| placeholder | `string` | — | Placeholder text |
 
 ---
 
@@ -546,6 +553,29 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrig
 | value | `string` | — | Controlled value |
 | defaultValue | `string` | — | Uncontrolled default |
 | onValueChange | `(value: string) => void` | — | Change handler |
+| name | `string` | — | Name for form submission |
+| required | `boolean` | — | Mark as required field |
+| disabled | `boolean` | — | Disable the entire select |
+| open | `boolean` | — | Open state for controlled mode |
+| onOpenChange | `(open: boolean) => void` | — | Callback when open state changes |
+
+| Prop (Trigger) | Type | Default | Description |
+|---|---|---|---|
+| disabled | `boolean` | — | Disable the trigger button |
+| asChild | `boolean` | `false` | Render child element as trigger |
+
+| Prop (Content) | Type | Default | Description |
+|---|---|---|---|
+| position | `'item-aligned' \| 'popper'` | `'popper'` | Dropdown positioning method |
+| flush | `boolean` | `false` | Display items full-width (no padding) |
+| side | `'top' \| 'right' \| 'bottom' \| 'left'` | `'bottom'` | Dropdown display direction (popper only) |
+| sideOffset | `number` | `1` | Distance from trigger (px) |
+
+| Prop (Item) | Type | Default | Description |
+|---|---|---|---|
+| value | `string` | — | Item value (required) |
+| disabled | `boolean` | — | Make item unselectable |
+| textValue | `string` | — | Text value for typeahead |
 
 **Sub-components:** SelectTrigger, SelectValue, SelectContent, SelectItem, SelectGroup, SelectLabel, SelectSeparator
 
@@ -575,6 +605,27 @@ import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMe
 | size | `'sm' \| 'md' \| 'lg'` | `'md'` | Item density |
 | flush | `boolean` | `false` | Full-width items (no padding) |
 | sideOffset | `number` | `4` | Gap from trigger |
+| side | `'top' \| 'right' \| 'bottom' \| 'left'` | `'bottom'` | Menu display direction |
+| align | `'start' \| 'center' \| 'end'` | `'center'` | Alignment relative to trigger |
+| alignOffset | `number` | `0` | Alignment offset (px) |
+| loop | `boolean` | `false` | Keyboard navigation loop |
+
+| Prop (Item) | Type | Default | Description |
+|---|---|---|---|
+| disabled | `boolean` | — | Disabled state |
+| onSelect | `(event: Event) => void` | — | Callback on selection |
+| inset | `boolean` | — | Add left padding (for icon alignment) |
+
+| Prop (CheckboxItem) | Type | Default | Description |
+|---|---|---|---|
+| checked | `boolean` | — | Checked state (controlled mode) |
+| onCheckedChange | `(checked: boolean) => void` | — | Callback on check change |
+| disabled | `boolean` | — | Disabled state |
+
+| Prop (RadioItem) | Type | Default | Description |
+|---|---|---|---|
+| value | `string` | — | Radio value (required) |
+| disabled | `boolean` | — | Disabled state |
 
 **Sub-components:** DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuCheckboxItem, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuGroup, DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent, DropdownMenuShortcut
 
@@ -600,7 +651,10 @@ import { Checkbox } from '@7onic-ui/react'
 | checked | `boolean \| 'indeterminate'` | — | Controlled state |
 | defaultChecked | `boolean` | — | Uncontrolled default |
 | onCheckedChange | `(checked: boolean \| 'indeterminate') => void` | — | Change handler |
-| disabled | `boolean` | `false` | Disabled state |
+| disabled | `boolean` | `undefined` | Disabled state (not set: follows the parent Field) |
+| required | `boolean` | — | Required field |
+| name | `string` | — | Form name attribute |
+| value | `string` | `'on'` | Form value attribute |
 
 ---
 
@@ -625,6 +679,16 @@ import { RadioGroup, RadioGroupItem } from '@7onic-ui/react'
 | value | `string` | — | Controlled value |
 | defaultValue | `string` | — | Uncontrolled default |
 | onValueChange | `(value: string) => void` | — | Change handler |
+| disabled | `boolean` | — | Disabled state |
+| required | `boolean` | — | Required field |
+| name | `string` | — | Form name attribute |
+| loop | `boolean` | `true` | Keyboard navigation loop |
+
+| Prop (Item) | Type | Default | Description |
+|---|---|---|---|
+| value | `string` | — | This item's value (required) |
+| label | `string` | — | Radio button label text |
+| disabled | `boolean` | — | Individual disabled state |
 
 **Sub-components:** RadioGroupItem (with `label` prop)
 
@@ -653,7 +717,10 @@ import { Switch } from '@7onic-ui/react'
 | checked | `boolean` | — | Controlled state |
 | defaultChecked | `boolean` | — | Uncontrolled default |
 | onCheckedChange | `(checked: boolean) => void` | — | Change handler |
-| disabled | `boolean` | `false` | Disabled state |
+| disabled | `boolean` | `undefined` | Disabled state (not set: follows the parent Field) |
+| required | `boolean` | — | Required field |
+| name | `string` | — | Form name attribute |
+| value | `string` | — | Form value attribute. Radix default: "on" |
 
 ---
 
@@ -674,11 +741,13 @@ import { Toggle } from '@7onic-ui/react'
 | size | `'xs' \| 'sm' \| 'md' \| 'default' \| 'lg'` | `'default'` | 28/32/36/40/48px |
 | radius | Same as Button | `'default'` | Border radius |
 | fontWeight | `'normal' \| 'semibold'` | `'normal'` | Font weight |
-| iconOnly | `boolean` | `false` | Square mode (no text padding) |
+| iconOnly | `boolean` | `undefined` | Square mode (no text padding) |
 | pressEffect | `boolean` | `true` | Scale-down on press |
 | pressed | `boolean` | — | Controlled state |
-| defaultPressed | `boolean` | — | Uncontrolled default |
+| defaultPressed | `boolean` | `false` | Uncontrolled default |
 | onPressedChange | `(pressed: boolean) => void` | — | Change handler |
+| disabled | `boolean` | `false` | Disabled state |
+| asChild | `boolean` | `false` | Render as Slot |
 
 ---
 
@@ -696,7 +765,7 @@ import { ToggleGroup, ToggleGroupItem } from '@7onic-ui/react'
 
 | Prop (Root) | Type | Default | Description |
 |---|---|---|---|
-| type | `'single' \| 'multiple'` | required | Selection mode |
+| type | `'single' \| 'multiple'` | — | Required. Selection mode |
 | variant | `'default' \| 'outline'` | `'default'` | Visual style |
 | size | `'xs' \| 'sm' \| 'md' \| 'default' \| 'lg'` | `'default'` | Item size |
 | radius | Same as Button | `'default'` | Border radius |
@@ -705,6 +774,16 @@ import { ToggleGroup, ToggleGroupItem } from '@7onic-ui/react'
 | value | `string \| string[]` | — | Controlled value |
 | defaultValue | `string \| string[]` | — | Uncontrolled default |
 | onValueChange | `(value) => void` | — | Change handler |
+| disabled | `boolean` | `false` | Disables all items |
+
+| Prop (Item) | Type | Default | Description |
+|---|---|---|---|
+| value | `string` | — | Unique value for this item |
+| disabled | `boolean` | `false` | Disables this individual item |
+| variant | `'default' \| 'outline'` | inherit | Overrides variant for this item |
+| size | `'xs' \| 'sm' \| 'md' \| 'default' \| 'lg'` | inherit | Overrides size for this item |
+| radius | `'default' \| 'sm' \| 'lg' \| 'base' \| 'none' \| 'xl' \| '2xl' \| '3xl' \| 'full'` | inherit | Overrides radius for this item |
+| fontWeight | `'normal' \| 'semibold'` | inherit | Overrides font weight for this item |
 
 **Sub-components:** ToggleGroupItem
 
@@ -731,6 +810,15 @@ import { Segmented, SegmentedItem } from '@7onic-ui/react'
 | value | `string` | — | Controlled value |
 | defaultValue | `string` | — | Uncontrolled default |
 | onValueChange | `(value: string) => void` | — | Change handler |
+| disabled | `boolean` | `false` | Disables all items |
+
+| Prop (Item) | Type | Default | Description |
+|---|---|---|---|
+| value | `string` | — | Unique value for the item |
+| disabled | `boolean` | `false` | Disables this item individually |
+| size | `'sm' \| 'md' \| 'default' \| 'lg'` | inherit | Override size for this item |
+| radius | `'default' \| 'sm' \| 'lg' \| 'base' \| 'none' \| 'xl' \| '2xl' \| '3xl' \| 'full'` | inherit | Override radius for this item |
+| contentType | `'text' \| 'icon-text' \| 'icon'` | `'text'` | Content type (icon: square, icon-text: with gap, text: standard) |
 
 **Sub-components:** SegmentedItem
 **Note:** Only 4 sizes (no xs) — intentional design decision.
@@ -763,6 +851,11 @@ import { Slider } from '@7onic-ui/react'
 | min | `number` | `0` | Minimum value |
 | max | `number` | `100` | Maximum value |
 | step | `number` | `1` | Step increment |
+| onValueCommit | `(value: number[]) => void` | — | Callback when drag is complete |
+| minStepsBetweenThumbs | `number` | `0` | Minimum steps between thumbs in range mode |
+| disabled | `boolean` | `false` | Disabled state |
+| inverted | `boolean` | `false` | Invert the value direction |
+| name | `string` | — | Form name attribute |
 
 ---
 
@@ -787,8 +880,12 @@ import { Field, FieldCharCount, FieldError, FieldLabel, Input, Textarea } from '
 | Prop (Root) | Type | Default | Description |
 |---|---|---|---|
 | gap | `'none' \| 'xs' \| 'sm' \| 'default' \| 'lg'` | `'default'` | Gap between elements |
-| error | `boolean` | — | Error state (passed to Input / Textarea via context). Put the message text in `<FieldError>` as children — it renders nothing when empty |
+| error | `boolean` | `false` | Error state (passed to Input / Textarea via context). Put the message text in `<FieldError>` as children — it renders nothing when empty |
 | disabled | `boolean` | `false` | Disabled state (passed to children via context) |
+
+| Prop (Label) | Type | Default | Description |
+|---|---|---|---|
+| required | `boolean` | `false` | Show required mark (*) at end of label and set `aria-required` on the control inside the Field |
 
 **Sub-components:** FieldLabel (with `required` prop), FieldError, FieldCharCount
 **Context:** Input, Textarea, Select, Checkbox, Switch, RadioGroup, Slider auto-detect Field context (disabled — all except Slider; error — Input / Textarea only; labelling — see Form Patterns).
@@ -826,12 +923,20 @@ import { Avatar, AvatarFallback, AvatarGroup, AvatarImage } from '@7onic-ui/reac
 | name | `string` | — | Auto-generates initials |
 | colorized | `string` | — | Pass a name/key string to enable deterministic colored fallback |
 | colorVariant | `'vivid' \| 'soft'` | `'vivid'` | Color intensity |
+| size | `'xs' \| 'sm' \| 'default' \| 'lg' \| 'xl' \| '2xl'` | `'default'` | For font size scaling |
+| delayMs | `number` | — | Delay before showing fallback (ms) |
 
 | Prop (Group) | Type | Default | Description |
 |---|---|---|---|
 | max | `number` | — | Max visible avatars |
-| size | Same as Root | — | Override all children |
-| shape | Same as Root | — | Override all children |
+| size | Same as Root | `'default'` | Override all children |
+| shape | Same as Root | `'circle'` | Override all children |
+
+| Prop (Image) | Type | Default | Description |
+|---|---|---|---|
+| src | `string` | — | Image URL |
+| alt | `string` | — | Alternative text for the image |
+| onLoadingStatusChange | `(status: 'idle' \| 'loading' \| 'loaded' \| 'error') => void` | — | Callback for loading status changes |
 
 **Sub-components:** AvatarImage, AvatarFallback, AvatarGroup
 
@@ -891,10 +996,16 @@ import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader,
 |---|---|---|---|
 | overlay | `boolean` | `false` | Gradient overlay |
 | overlayOpacity | `10-90` | `60` | Overlay darkness |
+| overlayClassName | `string` | — | Custom class for overlay (takes precedence over overlayOpacity) |
+| alt | `string` | `''` | Alternative text for the image |
+
+| Prop (Title) | Type | Default | Description |
+|---|---|---|---|
+| icon | `ReactNode` | — | Icon displayed before the title |
 
 **Sub-components:** CardImage, CardHeader, CardTitle (with `icon`), CardDescription, CardAction, CardContent, CardFooter
 
-**Content only (no CardHeader):** CardContent takes the top padding itself when it is the first child or sits right below CardImage, so a card can start with its content — a small label, a badge row, a figure. For content flush with the top edge, pass `first:pt-0`.
+**Content only (no CardHeader):** CardContent takes the top padding itself when it is the first child or sits right below CardImage, so a card can start with its content — a small label, a badge row, a figure. For content flush with the top edge of a card without CardHeader, pass `first:pt-0 sm:first:pt-0` — both are needed, because the `default` and `lg` sizes add more top padding from `sm` up.
 
 ```tsx
 import { Badge, Card, CardContent } from '@7onic-ui/react'
@@ -935,13 +1046,15 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 | variant | `'default' \| 'bordered' \| 'striped'` | `'default'` | Visual style |
 | size | `'sm' \| 'default' \| 'lg'` | `'default'` | Cell padding |
 | stickyHeader | `boolean` | `false` | Sticky header row |
+| wrapperClassName | `string` | — | className added to the scroll wrapper (e.g., "max-h-[400px]"). Use with stickyHeader |
 
 | Prop (Head) | Type | Default | Description |
 |---|---|---|---|
 | align | `'left' \| 'center' \| 'right'` | `'left'` | Text alignment |
 | sortable | `boolean` | `false` | Shows sort indicator |
-| sortDirection | `'asc' \| 'desc' \| null` | — | Current sort state |
+| sortDirection | `'asc' \| 'desc' \| null` | `null` | Current sort state |
 | onSort | `() => void` | — | Sort handler |
+| sortIcon | `{ asc?: ReactNode, desc?: ReactNode, default?: ReactNode }` | Built-in SVG | Customize sort icons (partial override supported) |
 
 | Prop (Row) | Type | Default | Description |
 |---|---|---|---|
@@ -981,6 +1094,24 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@7onic-ui/react'
 | color | `'default' \| 'primary'` | `'default'` | Active tab color |
 | radius | `'none' \| 'sm' \| 'base' \| 'md' \| 'lg' \| 'xl' \| '2xl' \| '3xl' \| 'full'` | `'md'` | Border radius (enclosed/pill) |
 
+| Prop (Root) | Type | Default | Description |
+|---|---|---|---|
+| defaultValue | `string` | — | Default selected tab value (uncontrolled) |
+| value | `string` | — | Selected tab value (controlled) |
+| onValueChange | `(value: string) => void` | — | Callback fired on tab change |
+| orientation | `'horizontal' \| 'vertical'` | `'horizontal'` | Orientation of the tab list |
+| activationMode | `'automatic' \| 'manual'` | `'automatic'` | Tab activation mode — automatic switches on focus, manual requires Enter/Space |
+
+| Prop (Trigger) | Type | Default | Description |
+|---|---|---|---|
+| value | `string` | — | Unique identifier for the tab (required) |
+| disabled | `boolean` | `false` | Disable the tab |
+
+| Prop (Content) | Type | Default | Description |
+|---|---|---|---|
+| value | `string` | — | Matching tab value (required) |
+| forceMount | `boolean` | — | Keep in DOM when inactive — for animations |
+
 **Sub-components:** TabsList, TabsTrigger, TabsContent
 
 ---
@@ -1009,6 +1140,19 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@7
 | size | `'sm' \| 'default' \| 'lg'` | `'default'` | Padding scale |
 | iconPosition | `'left' \| 'right'` | `'right'` | Chevron placement |
 | collapsible | `boolean` | `true` | Allow all closed (single only) |
+| defaultValue | `string \| string[]` | — | Default expanded item (uncontrolled) |
+| value | `string \| string[]` | — | Expanded item (controlled) |
+| onValueChange | `(value: string \| string[]) => void` | — | Callback fired on expand state change |
+| disabled | `boolean` | — | Disable all items |
+
+| Prop (Item) | Type | Default | Description |
+|---|---|---|---|
+| value | `string` | — | Unique identifier for the item (required) |
+| disabled | `boolean` | — | Disable this item |
+
+| Prop (Trigger) | Type | Default | Description |
+|---|---|---|---|
+| icon | `ReactNode` | built-in SVG (ChevronDown) | Custom indicator icon |
 
 **Sub-components:** AccordionItem, AccordionTrigger (with `icon` prop), AccordionContent
 
@@ -1033,6 +1177,7 @@ import { Divider } from '@7onic-ui/react'
 | spacing | `'sm' \| 'md' \| 'default' \| 'lg'` | `'default'` | Margin around line |
 | label | `ReactNode` | — | Center label text |
 | labelPosition | `'left' \| 'center' \| 'right'` | `'center'` | Label placement |
+| decorative | `boolean` | `true` | Decorative separator — role="none" when true |
 
 ---
 
@@ -1070,6 +1215,11 @@ import { Button, Modal, ModalBody, ModalClose, ModalContent, ModalDescription, M
 | scrollBehavior | `'inside' \| 'outside'` | `'outside'` | Scroll target |
 | showCloseButton | `boolean` | `true` | Show X button |
 | closeLabel | `string` | `'Close'` | Screen-reader label of the X button — pass the page language (e.g. `t('close')`) |
+| closeIcon | `ReactNode` | Built-in SVG icon | Custom close icon |
+
+| Prop (Close) | Type | Default | Description |
+|---|---|---|---|
+| asChild | `boolean` | `false` | Use child element as the trigger |
 
 **Sub-components:** ModalTrigger, ModalPortal, ModalOverlay, ModalContent, ModalHeader, ModalTitle, ModalDescription, ModalBody, ModalFooter, ModalClose
 
@@ -1143,6 +1293,11 @@ import { Button, Drawer, DrawerBody, DrawerClose, DrawerContent, DrawerFooter, D
 | size | `'sm' \| 'md' \| 'lg' \| 'xl' \| 'full'` | `'md'` | Width/height |
 | showCloseButton | `boolean` | `true` | Show X button |
 | closeLabel | `string` | `'Close'` | Screen-reader label of the X button — pass the page language (e.g. `t('close')`) |
+| closeIcon | `ReactNode` | Built-in SVG icon | Custom close icon |
+
+| Prop (Close) | Type | Default | Description |
+|---|---|---|---|
+| asChild | `boolean` | `false` | Use child element as the trigger |
 
 **Sub-components:** DrawerTrigger, DrawerPortal, DrawerOverlay, DrawerContent, DrawerHeader, DrawerTitle, DrawerDescription, DrawerBody, DrawerFooter, DrawerClose
 
@@ -1170,7 +1325,11 @@ import { Button, Tooltip, TooltipArrow, TooltipContent, TooltipPortal, TooltipPr
 
 | Prop (Root) | Type | Default | Description |
 |---|---|---|---|
-| delayDuration | `number` | `200` | Hover delay (ms) |
+| delayDuration | `number` | — | Hover delay (ms). Not set: the TooltipProvider value (200 by default) |
+| open | `boolean` | — | Tooltip visibility state (controlled mode) |
+| defaultOpen | `boolean` | `false` | Initial visibility state (uncontrolled mode) |
+| onOpenChange | `(open: boolean) => void` | — | Callback when visibility state changes |
+| disableHoverableContent | `boolean` | — | Don't maintain visibility on content hover. Not set: the TooltipProvider value (false by default) |
 
 | Prop (Content) | Type | Default | Description |
 |---|---|---|---|
@@ -1179,6 +1338,13 @@ import { Button, Tooltip, TooltipArrow, TooltipContent, TooltipPortal, TooltipPr
 | side | `'top' \| 'right' \| 'bottom' \| 'left'` | `'top'` | Placement |
 | showArrow | `boolean` | `true` | Show arrow |
 | sideOffset | `number` | `6` | Gap from trigger |
+| align | `'start' \| 'center' \| 'end'` | `'center'` | Alignment relative to trigger |
+
+| Prop (Provider) | Type | Default | Description |
+|---|---|---|---|
+| delayDuration | `number` | `200` | Hover delay for every tooltip inside (ms). A Tooltip with its own delayDuration overrides it |
+| skipDelayDuration | `number` | `300` | Delay skip duration for continuous hover (ms) |
+| disableHoverableContent | `boolean` | `false` | Globally disable content hover persistence |
 
 **⚠️ TooltipProvider is required** — wrap your app or section with it.
 **Sub-components:** TooltipProvider, TooltipTrigger, TooltipContent, TooltipArrow, TooltipPortal
@@ -1211,10 +1377,20 @@ import { Button, Popover, PopoverArrow, PopoverContent, PopoverPortal, PopoverTr
 | showArrow | `boolean` | `true` | Show arrow |
 | showClose | `boolean` | `false` | Show X button |
 | closeLabel | `string` | `'Close'` | Screen-reader label of the X button — pass the page language (e.g. `t('close')`) |
+| sideOffset | `number` | `auto (12 with arrow on the default variant, otherwise 6)` | Distance from trigger (auto: 12px with an arrow on the default variant, otherwise 6px) |
+| align | `'start' \| 'center' \| 'end'` | `'center'` | Alignment relative to trigger |
+| closeIcon | `ReactNode` | — | Custom icon for the close button |
+
+| Prop (Root) | Type | Default | Description |
+|---|---|---|---|
+| open | `boolean` | — | Controlled open state |
+| defaultOpen | `boolean` | `false` | Initial open state (uncontrolled) |
+| onOpenChange | `(open: boolean) => void` | — | Callback when open state changes |
+| modal | `boolean` | `false` | Block background interaction and apply focus trap |
 
 **Sub-components:** PopoverTrigger, PopoverContent, PopoverArrow, PopoverClose, PopoverAnchor, PopoverPortal
 
-**Height:** PopoverContent never grows past the space left in the viewport; taller content scrolls inside it. Put layout classes (`flex`, `grid`, `gap-*`) on your own child element, not on `PopoverContent`.
+**Height:** PopoverContent never grows past the space left in the viewport; taller content scrolls inside it. Put layout classes (`flex`, `grid`, `gap-*`, `space-y-*`) on your own child element, not on `PopoverContent`.
 
 ---
 
@@ -1244,8 +1420,19 @@ import { Alert, AlertDescription, AlertTitle } from '@7onic-ui/react'
 | closable | `boolean` | `false` | Show close button |
 | onClose | `() => void` | — | Close handler |
 | closeLabel | `string` | `'Close'` | Screen-reader label of the X button — pass the page language (e.g. `t('close')`) |
-| icon | `ReactNode` | auto | Custom icon (auto-selects by color) |
+| icon | `ReactNode` | auto (by color) | Custom icon (auto-selects by color) |
 | hideIcon | `boolean` | `false` | Hide icon |
+| closeIcon | `ReactNode` | — | Custom close icon |
+
+| Prop (Title) | Type | Default | Description |
+|---|---|---|---|
+| children | `ReactNode` | — | Title text |
+| className | `string` | — | Additional CSS class |
+
+| Prop (Description) | Type | Default | Description |
+|---|---|---|---|
+| children | `ReactNode` | — | Description text |
+| className | `string` | — | Additional CSS class |
 
 **Sub-components:** AlertTitle, AlertDescription
 
@@ -1297,6 +1484,23 @@ toast.dismiss()      // Dismiss all
 | richColors | `boolean` | `true` | Filled color backgrounds |
 | expand | `boolean` | `false` | Show all toasts expanded |
 | visibleToasts | `number` | `5` | Max visible at once |
+| offset | `number` | `24` | Offset from the screen edge (px) |
+| gap | `number` | `8` | Gap between toasts (px) |
+| className | `string` | — | Additional CSS class for the container |
+
+| Prop (toast() options) | Type | Default | Description |
+|---|---|---|---|
+| description | `ReactNode` | — | Supporting description text |
+| duration | `number` | — | Per-toast auto-dismiss delay (ms). Not set: the Toaster value (4000 by default) |
+| dismissible | `boolean` | `true` | Whether the toast can be dismissed |
+| closeButton | `boolean` | — | Show a close button on this toast. Not set: the Toaster value (false by default) |
+| icon | `ReactNode` | auto (by type) | Custom icon |
+| action | `{ label: string; onClick: () => void }` | — | Action button |
+| cancel | `{ label: string; onClick: () => void }` | — | Cancel button |
+| onDismiss | `(toast) => void` | — | Callback when the toast is dismissed |
+| onAutoClose | `(toast) => void` | — | Callback when auto-dismissed |
+| id | `string` | auto | Toast identifier for updates and dismiss |
+| className | `string` | — | Additional CSS class for this toast |
 
 **⚠️ No Portal needed.** Just place `<Toaster />` in your root layout. Call `toast()` from anywhere.
 
@@ -1323,6 +1527,10 @@ import { Progress } from '@7onic-ui/react'
 | showValue | `boolean` | `false` | Show percentage text |
 | formatLabel | `(value: number, max: number) => string` | — | Custom label |
 | animated | `boolean` | `false` | Animate stripes |
+| indicatorClassName | `string` | — | Custom class for the indicator (overrides color) |
+| thickness | `number` | — | Stroke width for circular (circular only) |
+| label | `string` | — | Accessibility label |
+| className | `string` | — | Additional CSS class |
 
 ---
 
@@ -1345,6 +1553,7 @@ import { Spinner } from '@7onic-ui/react'
 | color | `'default' \| 'primary' \| 'current'` | `'default'` | Color |
 | speed | `'slow' \| 'default' \| 'fast'` | `'default'` | Animation speed |
 | label | `string` | `'Loading'` | aria-label text |
+| className | `string` | — | Additional CSS classes |
 
 ---
 
@@ -1370,9 +1579,10 @@ import { Skeleton } from '@7onic-ui/react'
 | width | `number \| string` | — | Width (px or CSS) |
 | height | `number \| string` | — | Height (px or CSS) |
 | radius | `number \| string` | — | Border radius |
-| count | `number` | `1` | Multi-line count |
+| count | `number` | `undefined` | Multi-line count |
 | loading | `boolean` | — | Omitted or `true` → skeleton; `false` → renders children |
 | children | `ReactNode` | — | Content (shown when loading=false) |
+| className | `string` | — | Additional CSS classes |
 
 ---
 
@@ -1402,11 +1612,16 @@ import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbP
 
 | Prop (Root) | Type | Default | Description |
 |---|---|---|---|
-| separator | `ReactNode` | `<ChevronRightIcon />` | Custom separator (default: chevron right icon) |
+| separator | `ReactNode` | ChevronRight icon | Custom separator (default: chevron right icon) |
 | size | `'sm' \| 'default' \| 'lg'` | `'default'` | Text size |
 | maxItems | `number` | — | Collapse threshold |
 | itemsBeforeCollapse | `number` | `1` | Items before ellipsis |
 | itemsAfterCollapse | `number` | `1` | Items after ellipsis |
+
+| Prop (Link) | Type | Default | Description |
+|---|---|---|---|
+| asChild | `boolean` | `false` | Compose with a custom link component (Radix Slot) |
+| href | `string` | — | Link destination URL |
 
 **Sub-components:** BreadcrumbList, BreadcrumbItem, BreadcrumbLink (with `asChild`), BreadcrumbPage, BreadcrumbSeparator, BreadcrumbEllipsis
 
@@ -1453,7 +1668,29 @@ import { Pagination, PaginationContent, PaginationItem, PaginationItems, Paginat
 | loop | `boolean` | `false` | Wrap around |
 | disabled | `boolean` | `false` | Disabled state |
 
+| Prop (Link) | Type | Default | Description |
+|---|---|---|---|
+| page | `number` | — | Target page number |
+| isActive | `boolean` | auto | Active state (auto-detected from context if omitted) |
+
+| Prop (Previous) | Type | Default | Description |
+|---|---|---|---|
+| icon | `ReactNode` | Built-in SVG icon | Custom icon |
+
+| Prop (Next) | Type | Default | Description |
+|---|---|---|---|
+| icon | `ReactNode` | Built-in SVG icon | Custom icon |
+
+| Prop (First) | Type | Default | Description |
+|---|---|---|---|
+| icon | `ReactNode` | Built-in SVG icon | Custom icon |
+
+| Prop (Last) | Type | Default | Description |
+|---|---|---|---|
+| icon | `ReactNode` | Built-in SVG icon | Custom icon |
+
 **Sub-components:** PaginationContent, PaginationItem, PaginationLink, PaginationPrevious, PaginationNext, PaginationFirst, PaginationLast, PaginationEllipsis, PaginationItems
+**PaginationItems** takes no props — it renders the page `<li>` items straight into PaginationContent's list. Put `className` on PaginationContent.
 
 ---
 
@@ -1497,17 +1734,21 @@ import { NavigationMenu, NavigationMenuContent, NavigationMenuGroup, NavigationM
 | size | `'sm' \| 'md' \| 'default' \| 'lg'` | `'default'` | Item size |
 | collapsed | `boolean` | `false` | Icon-only mode (vertical) |
 | width | `number \| string` | `256` | Vertical width (px or CSS string). Inside a sidebar container that sets its own width, pass `"100%"` so the menu fits the container instead of overflowing it |
-| collapsedWidth | `number \| string` | sm 56 / md 60 / default 64 / lg 72 | Vertical width while `collapsed` |
+| collapsedWidth | `number \| string` | sm:56 / md:60 / default:64 / lg:72 | Vertical width while `collapsed` |
 | radius | `'sm' \| 'md' \| 'lg' \| 'xl'` | `'lg'` | Border radius |
 | fontWeight | `'normal' \| 'semibold'` | `'normal'` | Font weight |
 | delayDuration | `number` | `200` | Hover delay before content opens (horizontal only, ms) |
 | skipDelayDuration | `number` | `300` | Reset delay when moving between triggers (horizontal only, ms) |
+| value | `string` | — | Active menu item value (controlled mode) |
+| defaultValue | `string` | — | Default active value (uncontrolled mode) |
+| onValueChange | `(value: string) => void` | — | Callback when active item changes |
 
 | Prop (Link) | Type | Default | Description |
 |---|---|---|---|
 | active | `boolean` | `false` | Current page indicator |
 | icon | `ReactNode` | — | Leading icon |
 | asChild | `boolean` | `false` | Slot pattern |
+| href | `string` | — | Link URL |
 
 | Prop (Item) | Type | Default | Description |
 |---|---|---|---|
@@ -1517,6 +1758,15 @@ import { NavigationMenu, NavigationMenuContent, NavigationMenuGroup, NavigationM
 | Prop (Indicator) | Type | Default | Description |
 |---|---|---|---|
 | color | `'default' \| 'primary'` | `'default'` | Indicator color (horizontal variant only) |
+
+| Prop (Trigger) | Type | Default | Description |
+|---|---|---|---|
+| icon | `ReactNode` | — | Icon displayed before the label |
+| chevronIcon | `ReactNode` | Built-in SVG icon | Customize the chevron icon (horizontal: ▼, vertical: ▶) |
+
+| Prop (Group) | Type | Default | Description |
+|---|---|---|---|
+| label | `string` | — | Group header label |
 
 **Sub-components:** NavigationMenuList, NavigationMenuItem, NavigationMenuTrigger, NavigationMenuContent, NavigationMenuLink, NavigationMenuGroup (vertical only, with `label`), NavigationMenuIndicator (horizontal only), NavigationMenuViewport
 
@@ -1583,12 +1833,16 @@ const chartConfig = {
 
 **⚠️ chartConfig is REQUIRED.** It maps data keys to labels and colors.
 
-**Series color:** each config key becomes a CSS variable `--color-<key>` inside the chart. Point every series at it — `fill="var(--color-<key>)"` on ChartBar, `stroke="var(--color-<key>)"` on ChartLine / ChartArea. A bar with no color renders black. For ChartPie, set the color per slice in the data: `{ name: 'Chrome', value: 275, fill: 'var(--color-chrome)' }`.
+**Series color:** each config key becomes a CSS variable `--color-<key>` inside the chart. A series points at it with `fill="var(--color-<key>)"` on ChartBar or `stroke="var(--color-<key>)"` on ChartLine / ChartArea; when `fill` / `stroke` is left out, ChartBar / ChartLine / ChartArea use the color of their `dataKey` in `config` by themselves. A key with no color in `config`, or a key with ASCII punctuation or a space (`stats.visits`, `Page Views`, `a/b`), gets no automatic color — a bar then renders black, so pass the color. Keys in Japanese or Korean (`売上`, `매출`) get their color. For ChartPie, set the color per slice in the data: `{ name: 'Chrome', value: 275, fill: 'var(--color-chrome)' }`.
+
+**Sub-components:** ChartBar, ChartLine, ChartArea, ChartPie, ChartTooltip, ChartTooltipContent, ChartLegend, ChartLegendContent, ChartXAxis, ChartYAxis
 
 | Prop (Container) | Type | Default | Description |
 |---|---|---|---|
-| config | `ChartConfig` | required | Data key → label/color mapping |
+| config | `ChartConfig` | — | Required. Data key → label/color mapping |
 | hoverFade | `boolean` | `false` | Fade non-hovered elements (Bar / Line / Area only — ChartPie highlights with its own `activeShape`) |
+| children | `ReactElement` | — | Recharts chart component |
+| id | `string` | — | Unique chart ID — used for CSS variable scoping |
 
 | Prop (Bar) | Type | Default | Description |
 |---|---|---|---|
@@ -1609,6 +1863,8 @@ const chartConfig = {
 | type | `'linear' \| 'monotone' \| 'step' \| 'natural'` | `'monotone'` | Curve type |
 | variant | `'solid' \| 'gradient'` | `'solid'` | Fill style |
 | fillOpacity | `number` | `0.4` | Fill opacity (0-1) |
+| dot | `boolean` | `true` | Show dots at data points |
+| activeDot | `boolean` | `true` | Show highlighted dot on hover |
 
 | Prop (Pie) | Type | Default | Description |
 |---|---|---|---|
@@ -1620,7 +1876,36 @@ const chartConfig = {
 | cornerRadius | `number` | `0` | Slice corner radius (px) |
 | startAngle | `number` | `90` | Start angle (degrees, 12 o'clock = 90) |
 | endAngle | `number` | `-270` | End angle (degrees, full circle = 90→-270) |
-| innerRadius | `number` | — | Override donut inner radius (default auto by variant) |
+| innerRadius | `number` | 0 (pie) / 60 (donut) | Override donut inner radius (default auto by variant) |
+
+| Prop (TooltipContent) | Type | Default | Description |
+|---|---|---|---|
+| indicator | `'dot' \| 'line' \| 'dashed'` | `'dot'` | Indicator shape |
+| hideLabel | `boolean` | `false` | Hide the label |
+| hideIndicator | `boolean` | `false` | Hide the indicator |
+| color | `string` | — | Directly sets indicator color — falls back to payload color if not set |
+| labelClassName | `string` | — | CSS class added to the label element |
+| nameKey | `string` | — | Name mapping for data key |
+| labelKey | `string` | — | Mapping for label key |
+| labelFormatter | `(value, payload) => ReactNode` | — | Custom label formatter |
+| formatter | `(value, name, item, index, payload) => ReactNode` | — | Custom value formatter |
+
+| Prop (LegendContent) | Type | Default | Description |
+|---|---|---|---|
+| hideIcon | `boolean` | `false` | Hide the icon |
+| nameKey | `string` | — | Name mapping for data key |
+| verticalAlign | `'top' \| 'middle' \| 'bottom'` | `'bottom'` | Vertical position — auto-injected from Recharts Legend |
+| align | `'left' \| 'center' \| 'right'` | `'center'` | Horizontal position — auto-injected from Recharts Legend |
+| layout | `'horizontal' \| 'vertical'` | `'horizontal'` | Layout direction — auto-injected from Recharts Legend |
+
+| Prop (XAxis) | Type | Default | Description |
+|---|---|---|---|
+| tick | `object` | `{ style: { fontSize, fill } }` | Axis label style — applies design tokens by default (--font-size-2xs below 640px, --font-size-xs from sm; --color-text-subtle). Override with a custom object |
+
+| Prop (YAxis) | Type | Default | Description |
+|---|---|---|---|
+| tick | `object` | `{ style: { fontSize, fill } }` | Axis label style — applies design tokens by default (--font-size-2xs below 640px, --font-size-xs from sm; --color-text-subtle). Override with a custom object |
+| width | `number \| 'auto'` | `'auto'` | Y-axis width — "auto" adjusts to data. Pass a number for fixed width |
 
 **Chart Colors (CSS variables):**
 `--color-chart-1` (blue), `--color-chart-2` (pink), `--color-chart-3` (lavender), `--color-chart-4` (sky), `--color-chart-5` (rose)
@@ -1667,7 +1952,7 @@ import { MetricCard, MetricCardDescription, MetricCardHeader, MetricCardSymbol, 
 | Prop (Trend) | Type | Default | Description |
 |---|---|---|---|
 | direction | `'up' \| 'down' \| 'neutral'` | — | Trend arrow + color |
-| srLabel | `string` | `'Increased'` / `'Decreased'` / `'No change'` | Screen reader text for the trend — localize per page |
+| srLabel | `string` | `'Increased' \| 'Decreased' \| 'No change'` | Screen reader text for the trend — localize per page |
 
 **Sub-components:** MetricCardHeader, MetricCardTitle, MetricCardValue, MetricCardTrend, MetricCardDescription, MetricCardSymbol
 
@@ -1710,6 +1995,7 @@ import { TypingIndicator } from '@7onic-ui/react'
 | speed | `'slow' \| 'default' \| 'fast'` | `'default'` | Speed (dots only) |
 | label | `string` | `'Typing'` | aria-label and showLabel text |
 | showLabel | `boolean` | `false` | Show text label alongside indicator |
+| className | `string` | — | Additional CSS classes |
 
 ---
 
@@ -1746,7 +2032,9 @@ import { QuickReply, QuickReplyItem } from '@7onic-ui/react'
 </QuickReply>
 ```
 
-| Prop (QuickReply) | Type | Default | Description |
+**Sub-components:** QuickReplyItem
+
+| Prop (Root) | Type | Default | Description |
 |---|---|---|---|
 | layout | `'scroll' \| 'wrap'` | `'scroll'` | Chip layout mode |
 | variant | `'outline' \| 'filled' \| 'ghost'` | `'outline'` | Visual style |
@@ -1754,13 +2042,16 @@ import { QuickReply, QuickReplyItem } from '@7onic-ui/react'
 | size | `'sm' \| 'default' \| 'lg'` | `'default'` | Chip size |
 | radius | `'md' \| 'lg' \| 'full'` | `'full'` | Border radius |
 | gap | `'sm' \| 'default' \| 'lg'` | `'default'` | Gap between chips |
+| aria-label | `string` | — | Accessible label for the group |
+| className | `string` | — | Additional CSS classes |
 
-| Prop (QuickReply.Item) | Type | Default | Description |
+| Prop (Item) | Type | Default | Description |
 |---|---|---|---|
 | icon | `ReactNode` | — | Leading icon |
 | asChild | `boolean` | `false` | Compose with custom element (Radix Slot) |
 | disabled | `boolean` | `false` | Disable the chip |
 | onClick | `() => void` | — | Click callback |
+| className | `string` | — | Additional CSS classes |
 
 ---
 
@@ -1820,7 +2111,9 @@ const [value, setValue] = useState('')
 </ChatInput>
 ```
 
-| Prop (ChatInput) | Type | Default | Description |
+**Sub-components:** ChatInputField, ChatInputSubmit
+
+| Prop (Root) | Type | Default | Description |
 |---|---|---|---|
 | variant | `'outline' \| 'filled'` | `'outline'` | Visual style |
 | size | `'sm' \| 'default' \| 'lg'` | `'default'` | Size scale |
@@ -1829,20 +2122,23 @@ const [value, setValue] = useState('')
 | layout | `'default' \| 'inline'` | `'default'` | `'inline'` renders field and button side by side |
 | disabled | `boolean` | `false` | Disable input and submit |
 | onSubmit | `(value: string) => void` | — | Submit callback |
+| className | `string` | — | Additional CSS classes |
 
-| Prop (ChatInput.Field) | Type | Default | Description |
+| Prop (Field) | Type | Default | Description |
 |---|---|---|---|
 | maxRows | `number` | `8` | Max rows before scrolling |
 | showCount | `boolean` | `false` | Show character counter (default layout only) |
 | maxLength | `number` | — | Max characters |
 | placeholder | `string` | — | Placeholder text |
+| className | `string` | — | Additional CSS classes |
 
-| Prop (ChatInput.Submit) | Type | Default | Description |
+| Prop (Submit) | Type | Default | Description |
 |---|---|---|---|
 | loading | `boolean` | `false` | Switch to stop icon — button stays enabled |
 | onStop | `() => void` | — | Called on click when loading |
 | buttonRadius | `'sm' \| 'md' \| 'lg' \| 'xl' \| '2xl' \| 'full'` | — | Override button radius (default: auto from container radius) |
 | children | `ReactNode` | — | Custom icon (default: send arrow) |
+| className | `string` | — | Additional CSS classes |
 
 ### ChatMessage
 
@@ -1904,32 +2200,41 @@ import { ChatMessage, ChatMessageAvatar, ChatMessageContent, ChatMessageFooter }
 </div>
 ```
 
-| Prop (ChatMessage) | Type | Default | Description |
+**Sub-components:** ChatMessageAvatar, ChatMessageContent, ChatMessageFooter
+
+| Prop (Root) | Type | Default | Description |
 |---|---|---|---|
-| role | `'assistant' \| 'user'` | `'assistant'` | Aligns left (assistant) or right (user) |
-| variant | `'bubble' \| 'flat'` | `'bubble'` | Bubble style with background/border, or flat with no fill |
+| role | `'assistant' \| 'user'` | `'assistant'` | Aligns left (assistant) or right (user — bubble variant only; flat keeps both left) |
+| variant | `'bubble' \| 'flat'` | `'bubble'` | Bubble style with background (bordered when color="default"), or flat (no background unless color="muted") |
 | color | `'default' \| 'muted' \| 'primary' \| 'dark'` | `'default'` | Bubble background color |
 | size | `'sm' \| 'default' \| 'lg'` | `'default'` | Size scale affecting padding and font |
 | radius | `'md' \| 'lg' \| 'xl' \| '2xl'` | `'2xl'` | Bubble corner radius |
 | tail | `boolean` | `true` | Asymmetric tail corner (sharp on avatar side) — bubble only |
-| avatarSize | `'sm' \| 'md' \| 'lg'` | — | Avatar size — also adjusts gap between avatar and bubble |
+| avatarSize | `'sm' \| 'md' \| 'lg'` | — | Matches the gap between avatar and bubble to that avatar size. It does not resize the avatar — set `size` on ChatMessageAvatar |
 | typing | `boolean \| TypingIndicatorProps` (without `className`) | `false` | Show the typing indicator inside Content — `true` for defaults, or an object (`variant`, `color`, `speed`, `label`, `showLabel`) to customize |
 | actions | `ReactNode` | — | Hover-reveal action buttons (copy, react, etc.) |
+| className | `string` | — | Additional CSS classes |
 
-| Prop (ChatMessage.Avatar) | Type | Default | Description |
+| Prop (Avatar) | Type | Default | Description |
 |---|---|---|---|
-| size | `'sm' \| 'md' \| 'lg'` | `'md'` | Avatar size: 24/28/32px |
+| size | `'sm' \| 'md' \| 'lg'` | `'md'` | Avatar size: 24/28/32px. It does not follow the ChatMessage `size` — pair them: ChatMessage `sm` → avatar `sm` (24px), `default` → `md` (28px), `lg` → `lg` (32px) |
 | src | `string` | — | Avatar image URL |
 | alt | `string` | `'Avatar'` | Alt text |
 | initials | `string` | — | 1–2 character initials (fallback) |
 | icon | `ReactNode` | — | Custom icon (fallback) |
+| className | `string` | — | Additional CSS classes |
 
-| Prop (ChatMessage.Footer) | Type | Default | Description |
+| Prop (Footer) | Type | Default | Description |
 |---|---|---|---|
 | timestamp | `string` | — | Pre-formatted time string |
 | status | `'sending' \| 'sent' \| 'read' \| 'error' \| ReactNode` | — | Delivery status (built-in presets or custom node) |
 | statusLabels | `Partial<Record<'sending' \| 'sent' \| 'read' \| 'error', string>>` | — | Text for the built-in presets — localize per page (unset keys keep "Sending..." / "Sent" / "Read" / "Failed") |
 | size | `'sm' \| 'default' \| 'lg'` | — | Size override (defaults to context value from root) |
+| className | `string` | — | Additional CSS classes |
+
+| Prop (Content) | Type | Default | Description |
+|---|---|---|---|
+| className | `string` | — | Additional CSS classes |
 
 ---
 
@@ -2081,9 +2386,9 @@ Components that support `asChild`: Button, IconButton, Badge, Card, ModalTrigger
 - Button, IconButton, Toggle, ToggleGroup, Segmented, TabsList and NavigationMenu have both: `md` is one step smaller than `default`.
 - A few have no `default`: DropdownMenuContent and DrawerContent default to `md` (so does ChatMessageAvatar), ModalContent to `sm`.
 
-**Same row, same height.** Size names do not line up across families, so match by height, not by name: 36px = Button / IconButton / Toggle / ToggleGroup / Segmented `md` with Input / Select `xs` · 40px = `default` with Input / Select `sm` · 48px = `lg` on both. The default sizes do not match (Button 40px, Input / Select 44px) — in a filter or toolbar row set the sizes explicitly. TabsList is not part of this list: its `size` sets the height of each tab, and the `pill` variant adds 4px of padding around the tabs.
+**Same row, same height.** Size names do not line up across families, so match by height, not by name: 36px = Button / IconButton / Toggle / ToggleGroup / Segmented / TabsList `md` with Input / Select `xs` · 40px = `default` with Input / Select `sm` · 48px = `lg` on both. The default sizes do not match (Button 40px, Input / Select 44px) — in a filter or toolbar row set the sizes explicitly. TabsList is not part of this list: its `size` sets the height of each tab, and the `pill` variant adds 4px of padding around the tabs.
 
-**`className` on components = layout ONLY** (margin, width, flex positioning). All visual styling (color, size, radius, variant) must use Props.
+**`className` on components = layout** (margin, width, flex positioning) — and height / padding / width when no size Prop fits (see the 44px touch-target example). Visual styling (color, radius, shadow, font size, variant) comes from Props.
 
 **Style via Props, not className:**
 ```tsx

@@ -30,9 +30,8 @@ blocker instead of improvising from memory.
    `suggest_tokens`; if there is no exact token and the design needs the
    value, use it with `/* ds-ignore(rule-id): reason */` on that line
    and list it as a token candidate in your report.
-4. **Layout via `get_layout_pattern`** — 4/8/12 column grid, token gaps,
-   `items-center` for icon+text rows. Use its `spacingRoles` and
-   `iconTextPairs`: the same role gets the same gap across the screen.
+4. **Layout via `get_layout_pattern`** — page padding, section / element /
+   inline gaps, the 4/8/12 column grid; `items-center` for icon+text rows.
 5. **Validate before returning.** Pass each file as `path` (the server
    reads the whole file — never a trimmed copy as `code`). Run `validate_code` on every file you
    wrote; fix and re-run until `valid: true`. Code that fails validation

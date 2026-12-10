@@ -2177,10 +2177,11 @@ function useChart() {
 // so a series without an explicit fill / stroke picks its config color.
 function seriesColor(config: ChartConfig, dataKey: unknown): string | undefined {
   if (typeof dataKey !== 'string') return undefined
-  // ChartStyle writes --color-<key>; a key with '.', a space or other characters
-  // a custom property name cannot hold gives an invalid declaration, and
-  // var() of it would hide the series. Leave those to the caller.
-  if (!/^[\\w-]+$/.test(dataKey)) return undefined
+  // ChartStyle writes --color-<key>; a key with ASCII punctuation or a space
+  // ('.', '/', ' ') gives an invalid declaration, and var() of it would hide
+  // the series. Leave those to the caller. Non-ASCII characters (CJK, accented letters)
+  // are valid in a custom property name, so those keys get their color.
+  if (!/^[\\w\\u0080-\\uFFFF-]+$/.test(dataKey)) return undefined
   const item = config[dataKey]
   return item && (item.color || item.theme) ? \`var(--color-\${dataKey})\` : undefined
 }
@@ -4131,6 +4132,9 @@ const Checkbox = React.forwardRef<
     <CheckboxPrimitive.Root
       ref={ref}
       id={checkboxId}
+      // A single checkbox in a required Field announces it (the Field's mark is hidden
+      // from assistive technology then). Passed only when set, so <Checkbox required> keeps Radix's value.
+      {...(!hasOwnLabel && !id && fieldContext?.required ? { 'aria-required': true } : {})}
       disabled={resolvedDisabled}
       className={cn(
         checkboxVariants({ size, radius, weight }),
@@ -5054,7 +5058,10 @@ interface FieldContextValue {
   hasLabel: boolean
   /** The Field holds labelled checkboxes / switches / a radio group and no single input */
   isGroup: boolean
+  /** The FieldLabel is marked required; single controls set aria-required */
+  required: boolean
   registerLabel: () => () => void
+  registerRequired: () => () => void
   registerControl: (kind: FieldControlKind) => () => void
 }
 
@@ -5111,10 +5118,15 @@ const Field = React.forwardRef<HTMLDivElement, FieldProps>(
     const labelId = \`\${id}-label\`
     const [labelCount, setLabelCount] = React.useState(0)
     const [counts, setCounts] = React.useState({ single: 0, group: 0, labelled: 0 })
+    const [requiredCount, setRequiredCount] = React.useState(0)
 
     const registerLabel = React.useCallback(() => {
       setLabelCount((n) => n + 1)
       return () => setLabelCount((n) => n - 1)
+    }, [])
+    const registerRequired = React.useCallback(() => {
+      setRequiredCount((n) => n + 1)
+      return () => setRequiredCount((n) => n - 1)
     }, [])
     const registerControl = React.useCallback((kind: FieldControlKind) => {
       setCounts((c) => ({ ...c, [kind]: c[kind] + 1 }))
@@ -5124,9 +5136,10 @@ const Field = React.forwardRef<HTMLDivElement, FieldProps>(
     const hasLabel = labelCount > 0
     const isGroup = counts.single === 0 && (counts.group > 0 || counts.labelled > 0)
     const asGroup = counts.single === 0 && counts.group > 0
+    const required = requiredCount > 0
     const contextValue = React.useMemo(
-      () => ({ id, labelId, error, disabled, hasLabel, isGroup, registerLabel, registerControl }),
-      [id, labelId, error, disabled, hasLabel, isGroup, registerLabel, registerControl]
+      () => ({ id, labelId, error, disabled, hasLabel, isGroup, required, registerLabel, registerRequired, registerControl }),
+      [id, labelId, error, disabled, hasLabel, isGroup, required, registerLabel, registerRequired, registerControl]
     )
 
     return (
@@ -5158,6 +5171,8 @@ const FieldLabel = React.forwardRef<HTMLLabelElement, FieldLabelProps>(
     const context = useFieldContext()
     const registerLabel = context?.registerLabel
     React.useEffect(() => registerLabel?.(), [registerLabel])
+    const registerRequired = context?.registerRequired
+    React.useEffect(() => (required ? registerRequired?.() : undefined), [required, registerRequired])
 
     return (
       <label
@@ -5173,7 +5188,11 @@ const FieldLabel = React.forwardRef<HTMLLabelElement, FieldLabelProps>(
         {...props}
       >
         {children}
-        {required && <span className="text-error ml-0.5">*</span>}
+        {required && (
+          // Inside a Field the single control carries aria-required, so the mark is hidden
+          // from assistive technology there to avoid announcing "required" twice.
+          <span aria-hidden={context && !context.isGroup ? true : undefined} className="text-error ml-0.5">*</span>
+        )}
       </label>
     )
   }
@@ -5583,6 +5602,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
               className
             )}
             aria-invalid={resolvedError || undefined}
+            aria-required={fieldContext?.required || undefined}
             aria-describedby={ariaDescribedBy}
             disabled={isDisabled}
             ref={ref}
@@ -5612,6 +5632,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
           className
         )}
         aria-invalid={resolvedError || undefined}
+        aria-required={fieldContext?.required || undefined}
         aria-describedby={ariaDescribedBy}
         disabled={isDisabled}
         ref={ref}
@@ -8529,6 +8550,9 @@ const RadioGroup = React.forwardRef<
         orientation={orientation || undefined}
         disabled={resolvedDisabled}
         aria-labelledby={labelledBy}
+        // Only when the Field asks for it: an aria-required={undefined} here would
+        // overwrite the value Radix sets from <RadioGroup required>.
+        {...(fieldContext?.required ? { 'aria-required': true } : {})}
         {...props}
       />
     </RadioGroupContext.Provider>
@@ -9049,6 +9073,9 @@ const SelectTrigger = React.forwardRef<
     <SelectPrimitive.Trigger
       ref={ref}
       id={id ?? fieldContext?.id}
+      // Only when the Field asks for it: an aria-required={undefined} here would
+      // overwrite the value Radix sets from <Select required>.
+      {...(!id && fieldContext?.required ? { 'aria-required': true } : {})}
       className={cn(
         'flex w-full items-center justify-between bg-background text-foreground hover:bg-background-muted',
         'border border-border',
@@ -10401,6 +10428,9 @@ const Switch = React.forwardRef<
     <SwitchPrimitive.Root
       ref={ref}
       id={switchId}
+      // A single switch in a required Field announces it (the Field's mark is hidden
+      // from assistive technology then). Passed only when set, so <Switch required> keeps Radix's value.
+      {...(!hasOwnLabel && !id && fieldContext?.required ? { 'aria-required': true } : {})}
       disabled={resolvedDisabled}
       className={cn(switchVariants({ size }), checkedTrackColors[color], className)}
       {...props}
@@ -11243,6 +11273,7 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
           className
         )}
         aria-invalid={resolvedError || undefined}
+        aria-required={fieldContext?.required || undefined}
         aria-describedby={ariaDescribedBy}
         disabled={isDisabled}
         ref={ref}
@@ -12373,18 +12404,23 @@ const ARROW_FILL: Record<string, string> = {
 // Tooltip
 // ═══════════════════════════════════════════════════════════════
 
-// ─── TooltipProvider ─────────────────────────────────────────
-const TooltipProvider = TooltipPrimitive.Provider
+// ─── TooltipProvider — default delay 200ms (Radix: 700) for every tooltip inside ──
+function TooltipProvider({
+  delayDuration = 200,
+  ...props
+}: React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Provider>) {
+  return <TooltipPrimitive.Provider delayDuration={delayDuration} {...props} />
+}
 
 // ─── Tooltip (Root) — Props type ──
 export interface TooltipRootProps extends React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Root> {
-  /** Delay in ms before tooltip appears */
+  /** Delay in ms before tooltip appears. Not set: the TooltipProvider's delayDuration (200 by default) */
   delayDuration?: number
 }
 
-// ─── Tooltip (Root) — thin wrapper to expose as named export with default delayDuration ──
-function Tooltip({ delayDuration = 200, ...props }: TooltipRootProps) {
-  return <TooltipPrimitive.Root delayDuration={delayDuration} {...props} />
+// ─── Tooltip (Root) — passes delayDuration only when set, so the Provider's value applies otherwise ──
+function Tooltip(props: TooltipRootProps) {
+  return <TooltipPrimitive.Root {...props} />
 }
 
 // ─── TooltipTrigger ──────────────────────────────────────────
