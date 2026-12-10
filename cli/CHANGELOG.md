@@ -4,7 +4,7 @@ All notable changes to the `7onic` CLI package will be documented in this file.
 
 This project follows [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.1.35] — 2026-12-11
 
 ### 7onic
 
@@ -13,11 +13,12 @@ This project follows [Semantic Versioning](https://semver.org/).
 - **`add input`, `add textarea`, `add select`, `add radio-group`, `add checkbox`, `add switch` and `add field` copy the `aria-required` fix:** inside a Field with `<FieldLabel required>` the control announces "required" (a single Checkbox / Switch too), and `<Select required>` / `<RadioGroup required>` keep the `aria-required` Radix sets.
 - **`add chart` copies the series-color fix:** keys in Japanese or Korean get their config color when `fill` / `stroke` is left out.
 - **`add tooltip` copies the Tooltip fix:** a `delayDuration` set on `TooltipProvider` now applies (the 200ms default moved from `Tooltip` to `TooltipProvider`).
+- **The CLI guide (`llms-cli.txt`): example imports point at the files the CLI copies.** Since CLI 0.1.14 (v0.3.6) an example that used `FieldCharCount`, `CardAction`, `ModalBody`, `AlertModal`, `DrawerBody`, `TooltipArrow`, `PopoverArrow`, `PaginationItems`, `NavigationMenuContent`, `ChartArea` or `MetricCardDescription` imported its whole line from a file that does not exist (`@/components/ui/fieldcharcount`, `cardaction`, `paginationitems`, …) — 12 imports in 0.3.25. Each name now imports from its own file (`@/components/ui/field`, `card`, `pagination`, …). The guide's generator builds its name → file table from the component exports and stops on a name no component exports, and the release check (`verify:llms-examples`) checks every `@/components/ui/…` import against that file's exports and fails when the guide is not regenerated.
 
 #### Changed
 
 - **`init --claude` installs the skill and agent without the spacing-role guidance.** `get_layout_pattern` no longer returns `spacingRoles` / `iconTextPairs`; the skill and the agent describe what it returns now (page padding, section / element / inline gaps, the 4/8/12 grid).
-- **`llms.txt` shipped with the CLI lists every docs prop** (regenerated from the full document: 525 props, corrected defaults, the `className` rule).
+- **The CLI guide (`https://7onic.design/llms-cli.txt`) lists every docs prop** (regenerated from the full document: 525 props, corrected defaults, the `className` rule).
 
 ## [0.1.34] — 2026-12-09
 

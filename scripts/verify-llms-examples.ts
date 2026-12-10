@@ -20,6 +20,7 @@
  */
 
 import { readFileSync, readdirSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
 import { resolve, join } from 'node:path'
 
 const ROOT = resolve(__dirname, '..')
@@ -67,6 +68,33 @@ function collectExports(): Set<string> {
     })
   }
   return exports
+}
+
+// Exports of each src/components/ui/<file>.tsx — the files the CLI copies.
+// A CLI import `from '@/components/ui/<file>'` must name only what that file
+// exports (llms-cli.txt pointed 12 imports at files that do not exist from
+// v0.3.6 to 0.3.25 and nothing checked them, 2026-12-11).
+function collectFileExports(): Map<string, Set<string>> {
+  const dir = resolve(ROOT, 'src/components/ui')
+  const map = new Map<string, Set<string>>()
+  for (const entry of readdirSync(dir)) {
+    if (!entry.endsWith('.tsx')) continue
+    const names = new Set<string>()
+    const src = readFileSync(join(dir, entry), 'utf-8')
+    for (const m of src.matchAll(/^export\s+(?:type\s+)?\{([^}]*)\}/gm)) {
+      for (const raw of m[1].split(',')) {
+        const part = raw.replace(/\/\/.*$/gm, '').trim().replace(/^type\s+/, '')
+        if (!part) continue
+        const alias = part.match(/\bas\s+(\w+)$/)
+        names.add(alias ? alias[1] : part.split(/\s+/)[0])
+      }
+    }
+    for (const m of src.matchAll(/^export\s+(?:declare\s+)?(?:const|let|function|class|interface|type|enum)\s+(\w+)/gm)) {
+      names.add(m[1])
+    }
+    map.set(entry.slice(0, -'.tsx'.length), names)
+  }
+  return map
 }
 
 // ============================================================
@@ -155,17 +183,36 @@ function parseJSX(body: string): Set<string> {
 type Finding = {
   file: string
   line: number
-  kind: 'orphan_import' | 'under_import' | 'phantom_export' | 'compound_jsx_leak'
+  kind: 'orphan_import' | 'under_import' | 'phantom_export' | 'compound_jsx_leak' | 'wrong_local_path'
   name: string
   detail: string
 }
 
-function verifyBlock(block: CodeBlock, libExports: Set<string>): Finding[] {
+function verifyBlock(block: CodeBlock, libExports: Set<string>, fileExports: Map<string, Set<string>>): Finding[] {
   const findings: Finding[] = []
   const imports = parseImports(block.body)
-  // Only consider imports from @7onic-ui packages
+
+  // CLI copies: every name must be exported by the file the import points at
+  for (const imp of imports) {
+    if (!imp.source.startsWith('@/components/ui/')) continue
+    const file = imp.source.slice('@/components/ui/'.length)
+    const names = fileExports.get(file)
+    for (const name of imp.names) {
+      if (!names || !names.has(name)) {
+        findings.push({
+          file: block.file,
+          line: block.startLine,
+          kind: 'wrong_local_path',
+          name,
+          detail: names ? `Not exported by src/components/ui/${file}.tsx` : `src/components/ui/${file}.tsx does not exist`,
+        })
+      }
+    }
+  }
+
+  // Consider imports from @7onic-ui packages and the CLI's local copies
   const relevantImports = imports.filter(i =>
-    i.source.startsWith('@7onic-ui/react')
+    i.source.startsWith('@7onic-ui/react') || i.source.startsWith('@/components/ui/')
   )
   if (relevantImports.length === 0) return findings
 
@@ -215,8 +262,16 @@ function verifyBlock(block: CodeBlock, libExports: Set<string>): Finding[] {
     }
   })
 
-  // 3. Under-imports (used in JSX but not imported) — only flag PascalCase that's a real export
-  jsxUsed.forEach(used => {
+  // 3. Under-imports (used in JSX but not imported) — only flag PascalCase that's a real export.
+  //    Lines with "→" are before → after notes in teaching blocks ("Use Instead":
+  //    `<button …> → <Button>`), not code to run — they are left out here. In v0.3.2 the
+  //    only import in that block was rewritten to list Badge/Button/Card/Input/Table to
+  //    quiet this check, and the guide said to replace Radix Dialog with them (2026-12-11).
+  //    Comment lines (`// ✅ … <Button className="h-[44px]">`) are prose, not code, and are left out too.
+  const jsxToImport = parseJSX(
+    block.body.split('\n').filter(l => !l.includes('→') && !l.trim().startsWith('//')).join('\n'),
+  )
+  jsxToImport.forEach(used => {
     if (used.includes('.')) return // handled above
     // Skip common native/builtin: Fragment, TooltipProvider etc. if they're native
     if (!importedNames.has(used) && libExports.has(used)) {
@@ -255,6 +310,7 @@ function verifyBlock(block: CodeBlock, libExports: Set<string>): Finding[] {
 // ============================================================
 
 const libExports = collectExports()
+const fileExports = collectFileExports()
 console.log(`Library exports loaded: ${libExports.size} names\n`)
 
 const allFindings: Finding[] = []
@@ -265,7 +321,7 @@ for (const file of LLMS_FILES) {
   const blocks = extractCodeBlocks(file)
   totalBlocks += blocks.length
   for (const block of blocks) {
-    const findings = verifyBlock(block, libExports)
+    const findings = verifyBlock(block, libExports, fileExports)
     if (parseImports(block.body).some(i => i.source.includes('@7onic-ui'))) {
       totalWith7onic++
     }
@@ -318,4 +374,17 @@ const staleCopies = LLMS_COPIES.filter(
 for (const [src, copy] of staleCopies) console.log(`COPY OUT OF DATE: ${copy} differs from ${src} — run: cp ${src} ${copy}`)
 if (staleCopies.length === 0) console.log(`llms copies: ${LLMS_COPIES.length} identical to their source`)
 
-process.exit(allFindings.length > 0 || staleCopies.length > 0 ? 1 : 0)
+// llms-cli.txt is generated from llms-full.txt — a stale one fails
+let cliStale = false
+try {
+  const out = execFileSync('npx', ['tsx', 'scripts/generate-llms-cli.ts', '--check'], {
+    cwd: ROOT, encoding: 'utf-8', env: { ...process.env, NO_COLOR: '1', FORCE_COLOR: '0' },
+  })
+  console.log(out.trim().split('\n').pop())
+} catch (e) {
+  cliStale = true
+  const err = e as { stdout?: string; stderr?: string }
+  console.log(((err.stdout ?? '') + (err.stderr ?? '')).trim().split('\n').slice(-3).join('\n'))
+}
+
+process.exit(allFindings.length > 0 || staleCopies.length > 0 || cliStale ? 1 : 0)

@@ -192,7 +192,7 @@ style={{ color: '#333', padding: '20px' }}
 w-4 h-4, w-5 h-5   → icon-sm, icon-md
 
 // ❌ Radix direct import
-import * as Dialog from '@radix-ui/react-dialog'   → import { Badge, Button, Card, Input, Table } from '@7onic-ui/react'
+import * as Dialog from '@radix-ui/react-dialog'   → import { Modal } from '@7onic-ui/react'
 
 // ❌ Unnecessary component wrappers
 function MyButton(props) { return <Button {...props} /> }   → Use Button directly
@@ -885,7 +885,7 @@ import { Field, FieldCharCount, FieldError, FieldLabel, Input, Textarea } from '
 
 | Prop (Label) | Type | Default | Description |
 |---|---|---|---|
-| required | `boolean` | `false` | Show required mark (*) at end of label and set `aria-required` on the control inside the Field |
+| required | `boolean` | `false` | Show required mark (*) at end of label and set `aria-required` on the control FieldLabel labels (a single input or a RadioGroup) |
 
 **Sub-components:** FieldLabel (with `required` prop), FieldError, FieldCharCount
 **Context:** Input, Textarea, Select, Checkbox, Switch, RadioGroup, Slider auto-detect Field context (disabled — all except Slider; error — Input / Textarea only; labelling — see Form Patterns).

@@ -1,6 +1,6 @@
 {
   "generatedFrom": "public/llms-full.txt",
-  "sourceHash": "6ac471fc8afafa4dd01c403af4e281bdfd536b9578bee2b44562415be0dde55d",
+  "sourceHash": "f9bf52ba0ff2be5d53996fb80e107eaa6eba1867b4a883474a36f6612da6a4ec",
   "rules": {
     "corePrinciple": "**Token values are user-defined.** Every project has different brand colors and design decisions. The token NAMES are the API — never assume or hardcode specific values.",
     "whitelist": [
@@ -109,7 +109,7 @@
       {
         "label": "Radix direct import",
         "examples": [
-          "import * as Dialog from '@radix-ui/react-dialog'   → import { Badge, Button, Card, Input, Table } from '@7onic-ui/react'"
+          "import * as Dialog from '@radix-ui/react-dialog'   → import { Modal } from '@7onic-ui/react'"
         ]
       },
       {

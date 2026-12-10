@@ -187,7 +187,9 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
               className
             )}
             aria-invalid={resolvedError || undefined}
-            aria-required={fieldContext?.required || undefined}
+            // Same condition as the 'single' registration: with its own id this input is not the
+            // one FieldLabel points at, so the label's * stays readable instead.
+            aria-required={(!id && fieldContext?.required) || undefined}
             aria-describedby={ariaDescribedBy}
             disabled={isDisabled}
             ref={ref}
@@ -217,7 +219,9 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
           className
         )}
         aria-invalid={resolvedError || undefined}
-        aria-required={fieldContext?.required || undefined}
+        // Same condition as the 'single' registration: with its own id this input is not the
+        // one FieldLabel points at, so the label's * stays readable instead.
+        aria-required={(!id && fieldContext?.required) || undefined}
         aria-describedby={ariaDescribedBy}
         disabled={isDisabled}
         ref={ref}

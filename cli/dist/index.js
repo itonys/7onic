@@ -14184,6 +14184,8 @@ interface FieldContextValue {
   isGroup: boolean
   /** The FieldLabel is marked required; single controls set aria-required */
   required: boolean
+  /** A single control (one that takes the Field id) is registered \u2014 it is the one that carries aria-required */
+  hasSingleControl: boolean
   registerLabel: () => () => void
   registerRequired: () => () => void
   registerControl: (kind: FieldControlKind) => () => void
@@ -14261,9 +14263,10 @@ const Field = React.forwardRef<HTMLDivElement, FieldProps>(
     const isGroup = counts.single === 0 && (counts.group > 0 || counts.labelled > 0)
     const asGroup = counts.single === 0 && counts.group > 0
     const required = requiredCount > 0
+    const hasSingleControl = counts.single > 0
     const contextValue = React.useMemo(
-      () => ({ id, labelId, error, disabled, hasLabel, isGroup, required, registerLabel, registerRequired, registerControl }),
-      [id, labelId, error, disabled, hasLabel, isGroup, required, registerLabel, registerRequired, registerControl]
+      () => ({ id, labelId, error, disabled, hasLabel, isGroup, required, hasSingleControl, registerLabel, registerRequired, registerControl }),
+      [id, labelId, error, disabled, hasLabel, isGroup, required, hasSingleControl, registerLabel, registerRequired, registerControl]
     )
 
     return (
@@ -14313,9 +14316,12 @@ const FieldLabel = React.forwardRef<HTMLLabelElement, FieldLabelProps>(
       >
         {children}
         {required && (
-          // Inside a Field the single control carries aria-required, so the mark is hidden
-          // from assistive technology there to avoid announcing "required" twice.
-          <span aria-hidden={context && !context.isGroup ? true : undefined} className="text-error ml-0.5">*</span>
+          // Hidden from assistive technology only while a single control carries aria-required,
+          // so "required" is announced once. Both are set after mount (registration effects): in
+          // the server HTML, before hydration, the mark stays readable \u2014 the control has no
+          // aria-required yet. A group, a RadioGroup or a control with its own \`id\` is not a
+          // single control, so the mark stays readable there too.
+          <span aria-hidden={context?.required && context.hasSingleControl ? true : undefined} className="text-error ml-0.5">*</span>
         )}
       </label>
     )
@@ -14726,7 +14732,9 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
               className
             )}
             aria-invalid={resolvedError || undefined}
-            aria-required={fieldContext?.required || undefined}
+            // Same condition as the 'single' registration: with its own id this input is not the
+            // one FieldLabel points at, so the label's * stays readable instead.
+            aria-required={(!id && fieldContext?.required) || undefined}
             aria-describedby={ariaDescribedBy}
             disabled={isDisabled}
             ref={ref}
@@ -14756,7 +14764,9 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
           className
         )}
         aria-invalid={resolvedError || undefined}
-        aria-required={fieldContext?.required || undefined}
+        // Same condition as the 'single' registration: with its own id this input is not the
+        // one FieldLabel points at, so the label's * stays readable instead.
+        aria-required={(!id && fieldContext?.required) || undefined}
         aria-describedby={ariaDescribedBy}
         disabled={isDisabled}
         ref={ref}
@@ -20397,7 +20407,9 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
           className
         )}
         aria-invalid={resolvedError || undefined}
-        aria-required={fieldContext?.required || undefined}
+        // Same condition as the 'single' registration: with its own id this input is not the
+        // one FieldLabel points at, so the label's * stays readable instead.
+        aria-required={(!id && fieldContext?.required) || undefined}
         aria-describedby={ariaDescribedBy}
         disabled={isDisabled}
         ref={ref}
@@ -22224,7 +22236,7 @@ function getInstalledMajor(projectRoot, name, range) {
 
 // cli/src/index.ts
 var import_picocolors4 = __toESM(require_picocolors());
-var VERSION = "0.1.34";
+var VERSION = "0.1.35";
 var HELP = `
 ${import_picocolors4.default.bold("7onic")} \u2014 Add 7onic design system components to your project
 

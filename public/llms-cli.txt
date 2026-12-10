@@ -231,7 +231,7 @@ style={{ color: '#333', padding: '20px' }}
 w-4 h-4, w-5 h-5   → icon-sm, icon-md
 
 // ❌ Radix direct import
-import * as Dialog from '@radix-ui/react-dialog'   → import { Badge, Button, Card, Input, Table } from '@7onic-ui/react'
+import * as Dialog from '@radix-ui/react-dialog'   → import { Modal } from '@/components/ui/modal'
 
 // ❌ Unnecessary component wrappers
 function MyButton(props) { return <Button {...props} /> }   → Use Button directly
@@ -554,7 +554,7 @@ import { Textarea } from '@/components/ui/textarea'
 | error | `boolean` | `undefined` | Error state (not set: follows the parent Field) |
 | focusRing | `boolean` | `false` | Explicit focus ring |
 | rows | `number` | `4` | Initial row count |
-| disabled | `boolean` | — | Disabled state |
+| disabled | `boolean` | `undefined` | Disabled state (not set: follows the parent Field) |
 | placeholder | `string` | — | Placeholder text |
 
 ---
@@ -896,7 +896,9 @@ import { Slider } from '@/components/ui/slider'
 ### Field (Form Wrapper)
 
 ```tsx
-import { Field, FieldCharCount, FieldError, FieldLabel, Input, Textarea } from '@/components/ui/fieldcharcount'
+import { Field, FieldCharCount, FieldError, FieldLabel } from '@/components/ui/field'
+import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
 
 <Field error>
   <FieldLabel required>Email</FieldLabel>
@@ -919,7 +921,7 @@ import { Field, FieldCharCount, FieldError, FieldLabel, Input, Textarea } from '
 
 | Prop (Label) | Type | Default | Description |
 |---|---|---|---|
-| required | `boolean` | `false` | Show required mark (*) at end of label and set `aria-required` on the control inside the Field |
+| required | `boolean` | `false` | Show required mark (*) at end of label and set `aria-required` on the control FieldLabel labels (a single input or a RadioGroup) |
 
 **Sub-components:** FieldLabel (with `required` prop), FieldError, FieldCharCount
 **Context:** Input, Textarea, Select, Checkbox, Switch, RadioGroup, Slider auto-detect Field context (disabled — all except Slider; error — Input / Textarea only; labelling — see Form Patterns).
@@ -1003,7 +1005,8 @@ import { Badge } from '@/components/ui/badge'
 ### Card
 
 ```tsx
-import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardImage, CardTitle, IconButton } from '@/components/ui/cardaction'
+import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardImage, CardTitle } from '@/components/ui/card'
+import { IconButton } from '@/components/ui/icon-button'
 
 <Card variant="default" interactive>
   <CardImage src="/cover.jpg" overlay overlayOpacity={40} />
@@ -1221,7 +1224,8 @@ import { Divider } from '@/components/ui/divider'
 ### Modal
 
 ```tsx
-import { Button, Modal, ModalBody, ModalClose, ModalContent, ModalDescription, ModalFooter, ModalHeader, ModalOverlay, ModalPortal, ModalTitle, ModalTrigger } from '@/components/ui/modalbody'
+import { Button } from '@/components/ui/button'
+import { Modal, ModalBody, ModalClose, ModalContent, ModalDescription, ModalFooter, ModalHeader, ModalOverlay, ModalPortal, ModalTitle, ModalTrigger } from '@/components/ui/modal'
 
 <Modal>
   <ModalTrigger asChild>
@@ -1265,7 +1269,8 @@ import { Button, Modal, ModalBody, ModalClose, ModalContent, ModalDescription, M
 ### AlertModal
 
 ```tsx
-import { AlertModal, AlertModalAction, AlertModalBody, AlertModalCancel, AlertModalContent, AlertModalDescription, AlertModalFooter, AlertModalHeader, AlertModalOverlay, AlertModalPortal, AlertModalTitle, AlertModalTrigger, Button } from '@/components/ui/alertmodal'
+import { AlertModal, AlertModalAction, AlertModalBody, AlertModalCancel, AlertModalContent, AlertModalDescription, AlertModalFooter, AlertModalHeader, AlertModalOverlay, AlertModalPortal, AlertModalTitle, AlertModalTrigger } from '@/components/ui/modal'
+import { Button } from '@/components/ui/button'
 
 <AlertModal>
   <AlertModalTrigger asChild>
@@ -1301,7 +1306,8 @@ import { AlertModal, AlertModalAction, AlertModalBody, AlertModalCancel, AlertMo
 ### Drawer
 
 ```tsx
-import { Button, Drawer, DrawerBody, DrawerClose, DrawerContent, DrawerFooter, DrawerHeader, DrawerOverlay, DrawerPortal, DrawerTitle, DrawerTrigger } from '@/components/ui/drawerbody'
+import { Button } from '@/components/ui/button'
+import { Drawer, DrawerBody, DrawerClose, DrawerContent, DrawerFooter, DrawerHeader, DrawerOverlay, DrawerPortal, DrawerTitle, DrawerTrigger } from '@/components/ui/drawer'
 
 <Drawer>
   <DrawerTrigger asChild>
@@ -1341,7 +1347,8 @@ import { Button, Drawer, DrawerBody, DrawerClose, DrawerContent, DrawerFooter, D
 ### Tooltip
 
 ```tsx
-import { Button, Tooltip, TooltipArrow, TooltipContent, TooltipPortal, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltiparrow'
+import { Button } from '@/components/ui/button'
+import { Tooltip, TooltipArrow, TooltipContent, TooltipPortal, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 
 <TooltipProvider>
   <Tooltip>
@@ -1389,7 +1396,8 @@ import { Button, Tooltip, TooltipArrow, TooltipContent, TooltipPortal, TooltipPr
 ### Popover
 
 ```tsx
-import { Button, Popover, PopoverArrow, PopoverContent, PopoverPortal, PopoverTrigger } from '@/components/ui/popoverarrow'
+import { Button } from '@/components/ui/button'
+import { Popover, PopoverArrow, PopoverContent, PopoverPortal, PopoverTrigger } from '@/components/ui/popover'
 
 <Popover>
   <PopoverTrigger asChild>
@@ -1665,7 +1673,7 @@ import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbP
 ### Pagination
 
 ```tsx
-import { Pagination, PaginationContent, PaginationItem, PaginationItems, PaginationNext, PaginationPrevious } from '@/components/ui/paginationitems'
+import { Pagination, PaginationContent, PaginationItem, PaginationItems, PaginationNext, PaginationPrevious } from '@/components/ui/pagination'
 
 {/* Quick mode — withControls (default: true), withEdges (default: false) */}
 <Pagination total={10} defaultValue={1} />
@@ -1732,7 +1740,7 @@ import { Pagination, PaginationContent, PaginationItem, PaginationItems, Paginat
 ### NavigationMenu
 
 ```tsx
-import { NavigationMenu, NavigationMenuContent, NavigationMenuGroup, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger, NavigationMenuViewport } from '@/components/ui/navigationmenucontent'
+import { NavigationMenu, NavigationMenuContent, NavigationMenuGroup, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger, NavigationMenuViewport } from '@/components/ui/navigation-menu'
 
 {/* Horizontal (header) */}
 <NavigationMenu orientation="horizontal">
@@ -1816,7 +1824,7 @@ All chart types use **Named exports** from `@/components/ui/chart`. The series g
 ```tsx
 'use client'
 
-import { Chart, ChartArea, ChartBar, ChartLegend, ChartLegendContent, ChartLine, ChartPie, ChartTooltip, ChartTooltipContent, ChartXAxis, ChartYAxis } from '@/components/ui/chartarea'
+import { Chart, ChartArea, ChartBar, ChartLegend, ChartLegendContent, ChartLine, ChartPie, ChartTooltip, ChartTooltipContent, ChartXAxis, ChartYAxis } from '@/components/ui/chart'
 import { AreaChart, BarChart, LineChart, PieChart } from 'recharts'
 
 const chartConfig = {
@@ -1964,7 +1972,7 @@ type ChartConfig = {
 ### MetricCard
 
 ```tsx
-import { MetricCard, MetricCardDescription, MetricCardHeader, MetricCardSymbol, MetricCardTitle, MetricCardTrend, MetricCardValue } from '@/components/ui/metriccarddescription'
+import { MetricCard, MetricCardDescription, MetricCardHeader, MetricCardSymbol, MetricCardTitle, MetricCardTrend, MetricCardValue } from '@/components/ui/metric-card'
 
 <MetricCard animated>
   <MetricCardHeader>
@@ -2443,7 +2451,9 @@ Components that support `asChild`: Button, IconButton, Badge, Card, ModalTrigger
 **Use Field wrapper** for labeled form elements with validation:
 
 ```tsx
-import { Field, FieldCharCount, FieldError, FieldLabel, Input, Textarea } from '@/components/ui/fieldcharcount'
+import { Field, FieldCharCount, FieldError, FieldLabel } from '@/components/ui/field'
+import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
 
 {/* Text input with label + error */}
 <Field error={!!errors.email}>

@@ -1,6 +1,6 @@
 {
   "generatedFrom": "public/llms-full.txt",
-  "sourceHash": "6ac471fc8afafa4dd01c403af4e281bdfd536b9578bee2b44562415be0dde55d",
+  "sourceHash": "f9bf52ba0ff2be5d53996fb80e107eaa6eba1867b4a883474a36f6612da6a4ec",
   "count": 41,
   "components": [
     {
@@ -842,8 +842,8 @@
           "target": null,
           "name": "disabled",
           "type": "`boolean`",
-          "default": "—",
-          "description": "Disabled state",
+          "default": "`undefined`",
+          "description": "Disabled state (not set: follows the parent Field)",
           "enumValues": null
         },
         {
@@ -3137,7 +3137,7 @@
           "name": "required",
           "type": "`boolean`",
           "default": "`false`",
-          "description": "Show required mark (*) at end of label and set `aria-required` on the control inside the Field",
+          "description": "Show required mark (*) at end of label and set `aria-required` on the control FieldLabel labels (a single input or a RadioGroup)",
           "enumValues": null
         }
       ],

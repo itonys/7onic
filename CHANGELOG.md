@@ -6,7 +6,7 @@ This project follows [Semantic Versioning](https://semver.org/) and uses synchro
 
 ---
 
-## [Unreleased]
+## [0.3.26] — 2026-12-11
 
 ### @7onic-ui/tokens
 
@@ -25,7 +25,7 @@ This project follows [Semantic Versioning](https://semver.org/) and uses synchro
 #### Fixed
 
 - **llms: prop tables match the docs site.** Compared every docs PropsTable with its llms table: Input lists `disabled` (follows the parent Field when not set), `placeholder` and `type`; Field `error` defaults to `false`; ChartPie `innerRadius` defaults to `0 (pie) / 60 (donut)`; required props (`ToggleGroup` `type`, `Chart` `config`) show `—` with "Required." in the description, as on the docs site; the Alert `icon`, Breadcrumb `separator`, MetricCardTrend `srLabel` and NavigationMenu `collapsedWidth` defaults use the docs site wording. The docs NavigationMenu page shows the `NavigationMenuIndicator` props table, which was defined but never rendered.
-- **Field: `aria-required` on the control.** Inside a Field, `<FieldLabel required>` now sets `aria-required` on its Input, Textarea, Select, RadioGroup, or a single Checkbox / Switch, and hides the `*` from screen readers there so "required" is announced once. Checkboxes or switches with their own `label` keep the `*` on the group name. The `*` looks the same.
+- **Field: `aria-required` on the control.** Inside a Field, `<FieldLabel required>` now sets `aria-required` on its Input, Textarea, Select, RadioGroup, or a single Checkbox / Switch, and hides the `*` from screen readers while that control carries `aria-required`, so "required" is announced once. Both are set when the page hydrates, so the server HTML (before JavaScript runs) keeps the `*` readable. Checkboxes or switches with their own `label`, and a control given its own `id` (FieldLabel does not point at it), keep the `*` readable and get no `aria-required`. The `*` looks the same.
 - **Chart: series keys in Japanese or Korean get their config color.** ChartBar / ChartLine / ChartArea skipped the automatic color for any key outside letters, digits, `_` and `-`, so a key such as `売上` rendered a black bar. CSS custom property names accept non-ASCII characters (measured in a browser), so only keys with ASCII punctuation or a space (`stats.visits`, `Page Views`) still need an explicit `fill` / `stroke`.
 - **Docs and llms: `PaginationItems` takes no props.** Since it renders its `<li>` items straight into the list, `className` and `ref` on it have nothing to attach to; the docs Tips and llms now say to put `className` on `PaginationContent`.
 - **Docs: the Popover page says where layout classes go.** PopoverContent wraps its children in an inner scroll area, so `flex`, `grid`, `gap-*` and `space-y-*` on PopoverContent do not reach them. The changelog and llms said so; the docs page now says it too (Tips), and llms names `space-y-*` as well.
@@ -34,7 +34,11 @@ This project follows [Semantic Versioning](https://semver.org/) and uses synchro
 - **llms: flush-top CardContent.** The guide said `first:pt-0` removes the top padding of a CardContent with no CardHeader above it. It does only at the `sm` size: `default` and `lg` add more top padding from the `sm` breakpoint up (`sm:first:pt-6` / `sm:first:pt-8`), which `first:pt-0` does not override. The guide now says `first:pt-0 sm:first:pt-0` — measured in a browser: 0px for all three sizes at 400px and 1280px wide.
 - **llms: chart series color.** The guide said "A bar with no color renders black." Since 0.3.23 ChartBar, ChartLine and ChartArea use the color of their `dataKey` in `config` when `fill` / `stroke` is left out; the guide now says so, and names the two cases with no automatic color (no color in `config`, or a key with characters other than letters, digits, `_` and `-`).
 - **llms / MCP: TabsList is back in the same-height pairs.** The 0.3.23 note left it out, saying the `pill` variant adds padding around the tabs. The pill variant also makes each tab shorter (`h-7` at `md`), so the list is the same height as Button and Segmented: measured in a browser, 32 / 36 / 40 / 48px for `sm` / `md` / `default` / `lg` in all three variants.
+- **llms / MCP: Radix Dialog is replaced with Modal again.** Since 0.3.2 the "Use Instead" list in llms and the MCP rules said to replace `import * as Dialog from '@radix-ui/react-dialog'` with `import { Badge, Button, Card, Input, Table }`; it now says `import { Modal }`, as before 0.3.2.
 - **Tooltip: `TooltipProvider`'s `delayDuration` now applies.** `Tooltip` always passed its own default (200ms) to Radix, so a delay set on the Provider was ignored — a Provider with `delayDuration={600}` still opened its tooltips after 200ms. The 200ms default now lives on `TooltipProvider`, and `Tooltip` passes `delayDuration` only when you set it. Nothing changes for a Provider without `delayDuration` (still 200ms) or for a `Tooltip` with its own value. Measured in a browser: Provider 600 → 614ms (was 210ms).
+- **Docs: Avatar and Table size tables.** Avatar fallback text is 11px at `xs` and 13px at `default`; Table cells are 13px at `sm` / `default` and the `lg` header is 13px — the pages said 10 / 14px and 14px.
+- **Docs: Button / IconButton `disabled` default is `undefined`** (not set: follows the parent ButtonGroup), NavigationMenuTrigger `chevronIcon` default shown in English on every locale, and the shadows page names `bg-background-elevated` (it said `bg-elevated`).
+- **ChatMessage: what `avatarSize` does, and the avatar pairing.** `avatarSize` on ChatMessage matches the gap to the avatar size; it does not resize the avatar (llms and the docs said it sets the avatar size). The avatar is sized with `size` on ChatMessageAvatar and does not follow the ChatMessage `size`. The docs size table now reads "Recommended avatar", and llms / the MCP carry the same pairing: `sm` → `sm` (24px), `default` → `md` (28px), `lg` → `lg` (32px).
 
 #### Changed
 
@@ -44,11 +48,6 @@ This project follows [Semantic Versioning](https://semver.org/) and uses synchro
 - **llms: `className` on components.** The two lines that said "layout only" now say what the rest of the document says: layout, and height / padding / width when no size Prop fits.
 - **MCP and llms name the short easing classes first** (`ease-out`, then `ease-ease-out`); the `ease` token is `ease-ease`.
 
-#### Fixed
-
-- **Docs: Avatar and Table size tables.** Avatar fallback text is 11px at `xs` and 13px at `default`; Table cells are 13px at `sm` / `default` and the `lg` header is 13px — the pages said 10 / 14px and 14px.
-- **Docs: Button / IconButton `disabled` default is `undefined`** (not set: follows the parent ButtonGroup), NavigationMenuTrigger `chevronIcon` default shown in English on every locale, and the shadows page names `bg-background-elevated` (it said `bg-elevated`).
-- **ChatMessage: what `avatarSize` does, and the avatar pairing.** `avatarSize` on ChatMessage matches the gap to the avatar size; it does not resize the avatar (llms and the docs said it sets the avatar size). The avatar is sized with `size` on ChatMessageAvatar and does not follow the ChatMessage `size`. The docs size table now reads "Recommended avatar", and llms / the MCP carry the same pairing: `sm` → `sm` (24px), `default` → `md` (28px), `lg` → `lg` (32px).
 
 ---
 
