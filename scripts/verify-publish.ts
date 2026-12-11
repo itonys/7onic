@@ -18,6 +18,15 @@ import { tmpdir } from 'os'
 
 const ROOT = process.cwd()
 const TMP = join(tmpdir(), 'verify-publish-tmp')
+// Third-party packages install under a 72h release-age cooldown: this script runs them
+// (require, esbuild) inside the publish job, which holds the npm publish permission. Our own
+// package is a local tarball, which --before does not filter.
+// VERIFY_PUBLISH_LATEST=1 installs the newest versions instead, to catch a conflict with a
+// release from the last 72h. Only use it where nothing can publish (ci.yml read-only job).
+const LATEST = process.env.VERIFY_PUBLISH_LATEST === '1'
+const INSTALL = LATEST
+  ? 'npm install --ignore-scripts'
+  : `npm install --ignore-scripts --before=${new Date(Date.now() - 72 * 3600 * 1000).toISOString()}`
 const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf-8'))
 
 let passed = 0
@@ -64,6 +73,9 @@ function cleanup() {
 // ── Main ─────────────────────────────────────────────────────────────────────
 
 console.log('\n🔍 verify-publish: Pre-publish package validation\n')
+console.log(LATEST
+  ? '  Third-party packages: newest versions (VERIFY_PUBLISH_LATEST=1)\n'
+  : '  Third-party packages: published at least 72h ago (--before)\n')
 
 // Clean up any previous runs
 cleanup()
@@ -152,8 +164,8 @@ writeFileSync(join(TMP, 'package.json'), JSON.stringify({
   },
 }))
 
-run('npm install --ignore-scripts 2>/dev/null', TMP)
-run(`npm install ${tgzPath} --ignore-scripts 2>/dev/null`, TMP)
+run(`${INSTALL} 2>/dev/null`, TMP)
+run(`${INSTALL} ${tgzPath} 2>/dev/null`, TMP)
 pass('Installed in temp project')
 
 // ── Step 4: Import tests ────────────────────────────────────────────────────
@@ -182,7 +194,7 @@ try {
 }
 
 // Test 3: Install recharts and test chart import
-run('npm install recharts --ignore-scripts 2>/dev/null', TMP)
+run(`${INSTALL} recharts 2>/dev/null`, TMP)
 
 try {
   const result = run(`node -e "const c = require('@7onic-ui/react/chart'); console.log(Object.keys(c).length)"`, TMP)
@@ -198,7 +210,7 @@ try {
 
 // Test 4: Real bundle test — catches missing transitive deps (e.g. react-is)
 // require() alone doesn't trigger deep module resolution; bundler does.
-run('npm install esbuild --no-save --ignore-scripts 2>/dev/null', TMP)
+run(`${INSTALL} esbuild --no-save 2>/dev/null`, TMP)
 try {
   run(`cat > bundle-test.mjs << 'EOF'
 import { Chart, ChartContainer } from '@7onic-ui/react/chart'
