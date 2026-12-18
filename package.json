@@ -58,7 +58,7 @@
     "verify:mcp": "npm run verify:mcp-utilities && cd mcp && npm run verify-drift && npm run verify-validate",
     "verify:publish": "tsx scripts/verify-publish.ts",
     "smoke": "bash scripts/smoke-test.sh",
-    "verify:release": "npm run verify:framework-compat && npm run verify:llms-examples && npm run verify:mcp && npm run build:lib && npm run verify:publish && npm run smoke",
+    "verify:release": "npm run verify:framework-compat && npm run verify:llms-examples && npm run verify:mcp && npm run build:lib && npm run verify:publish -- --release && npm run smoke",
     "prepublishOnly": "npm run verify:release"
   },
   "dependencies": {
@@ -150,9 +150,6 @@
     "url": "https://github.com/itonys/7onic/issues"
   },
   "license": "MIT",
-  "engines": {
-    "node": ">=18"
-  },
   "packageManager": "npm@10.9.1+sha512.c89530d37c4baa38afd43e76a077a84b9aa63840b986426584fd5c5a54ab0a0b21bb1595c851042b733784b0b43706d36a494b4d8ae1a086a762cb8d3f95942a",
   "overrides": {
     "postcss": "$postcss"

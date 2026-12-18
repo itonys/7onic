@@ -8,16 +8,50 @@
  * - Chart entry works with recharts
  * - All expected dist files exist
  * - TypeScript declarations are present
+ *
+ * Two ways to run it:
+ * - `npm run verify:publish` (local, default): install and import checks only. The root
+ *   package.json carries no `engines` (see scripts/publish-engines.mjs), so it is not checked.
+ * - `npm run verify:publish -- --release` (release job and CI, via `verify:release`): the same
+ *   checks, plus the packed package must declare exactly the published `engines`. The script
+ *   never adds the value itself — a missing or wrong value fails the run.
+ *
+ * Everything it creates lives in one temp directory made for this run and removed on exit,
+ * whether the run passes or fails. Files in the project root are left alone.
  */
 
 import { execSync } from 'child_process'
-import { mkdirSync, writeFileSync, rmSync, existsSync, readdirSync, readFileSync } from 'fs'
+import { mkdirSync, mkdtempSync, writeFileSync, rmSync, existsSync, readFileSync } from 'fs'
 import { join } from 'path'
 
 import { tmpdir } from 'os'
 
+import { PUBLISH_ENGINES, describeEngines, isPublishEngines } from './publish-engines.mjs'
+
 const ROOT = process.cwd()
-const TMP = join(tmpdir(), 'verify-publish-tmp')
+
+// Options are checked before anything is created. An option this script does not know
+// (a typo such as --relase) must not fall through to the local mode, which skips the
+// engines check — the run would pass while checking less than the caller asked for.
+const KNOWN_OPTIONS = ['--release']
+const options = process.argv.slice(2)
+const unknownOptions = options.filter((o) => !KNOWN_OPTIONS.includes(o))
+if (unknownOptions.length > 0) {
+  console.error(`\n❌ verify-publish: unknown option ${unknownOptions.join(' ')}`)
+  console.error('   Usage: npm run verify:publish            (local)')
+  console.error('          npm run verify:publish -- --release   (release job / CI)\n')
+  process.exit(2)
+}
+const RELEASE = options.includes('--release')
+
+// One directory per run: the tarball goes to PACK, the test project to TMP.
+const WORK = mkdtempSync(join(tmpdir(), 'verify-publish-'))
+// Registered right after the directory exists, so it is removed on every exit path:
+// pass, fail, or an error thrown by any later line (reading package.json included).
+// Only what this run created is removed — nothing in the project root is touched.
+process.on('exit', () => rmSync(WORK, { recursive: true, force: true }))
+const PACK = join(WORK, 'pack')
+const TMP = join(WORK, 'project')
 // Third-party packages install under a 72h release-age cooldown: this script runs them
 // (require, esbuild) inside the publish job, which holds the npm publish permission. Our own
 // package is a local tarball, which --before does not filter.
@@ -63,22 +97,15 @@ function run(cmd: string, cwd?: string): string {
   })
 }
 
-function cleanup() {
-  if (existsSync(TMP)) rmSync(TMP, { recursive: true })
-  // Clean up .tgz files in project root
-  const tgz = readdirSync(ROOT).filter(f => f.endsWith('.tgz'))
-  tgz.forEach(f => rmSync(join(ROOT, f)))
-}
-
 // ── Main ─────────────────────────────────────────────────────────────────────
 
 console.log('\n🔍 verify-publish: Pre-publish package validation\n')
 console.log(LATEST
   ? '  Third-party packages: newest versions (VERIFY_PUBLISH_LATEST=1)\n'
   : '  Third-party packages: published at least 72h ago (--before)\n')
-
-// Clean up any previous runs
-cleanup()
+console.log(RELEASE
+  ? '  Mode: release — the packed package must declare the published engines\n'
+  : '  Mode: local — engines not checked (release job only: npm run verify:release)\n')
 
 // ── Step 0: Published dependencies whitelist ────────────────────────────────
 // Everything in `dependencies` is installed into every user's project. Docs-site
@@ -141,14 +168,14 @@ if (chartContent.includes('recharts')) {
 
 console.log('\n[3/5] Packing and installing...')
 
-const packOutput = run('npm pack --json 2>/dev/null')
+mkdirSync(PACK, { recursive: true })
+const packOutput = run(`npm pack --json --pack-destination "${PACK}" 2>/dev/null`)
 const packInfo = JSON.parse(packOutput)
 const tgzName = packInfo[0]?.filename ?? `${pkg.name.replace('@', '').replace('/', '-')}-${pkg.version}.tgz`
-const tgzPath = join(ROOT, tgzName)
+const tgzPath = join(PACK, tgzName)
 
 if (!existsSync(tgzPath)) {
   fail(`Pack failed — ${tgzName} not found`)
-  cleanup()
   process.exit(1)
 }
 pass(`Packed: ${tgzName}`)
@@ -165,8 +192,22 @@ writeFileSync(join(TMP, 'package.json'), JSON.stringify({
 }))
 
 run(`${INSTALL} 2>/dev/null`, TMP)
-run(`${INSTALL} ${tgzPath} 2>/dev/null`, TMP)
+run(`${INSTALL} "${tgzPath}" 2>/dev/null`, TMP)
 pass('Installed in temp project')
+
+// The value is read from the installed package — what a user receives. This script never
+// writes it: scripts/publish-engines.mjs --write does, in the release job.
+const installedPkg = JSON.parse(readFileSync(join(TMP, 'node_modules', pkg.name, 'package.json'), 'utf-8'))
+if (!RELEASE) {
+  log('➖', `engines in the package: ${describeEngines(installedPkg.engines)} — not checked in local mode`)
+} else if (isPublishEngines(installedPkg.engines)) {
+  pass(`engines in the package: ${JSON.stringify(installedPkg.engines)}`)
+} else {
+  fail(
+    `engines in the package: ${describeEngines(installedPkg.engines)}, expected ${JSON.stringify(PUBLISH_ENGINES)} — ` +
+      'run `node scripts/publish-engines.mjs --write` first (release job / CI). Locally, use `npm run verify:publish`.',
+  )
+}
 
 // ── Step 4: Import tests ────────────────────────────────────────────────────
 
@@ -249,8 +290,6 @@ if (chartDts.includes('ChartConfig') && chartDts.includes('ChartBar')) {
 }
 
 // ── Summary ─────────────────────────────────────────────────────────────────
-
-cleanup()
 
 console.log(`\n${'─'.repeat(50)}`)
 console.log(`  Results: ${passed} passed, ${failed} failed`)

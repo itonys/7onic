@@ -74,10 +74,21 @@ jobs:
       - name: Build component library
         run: npm run build:lib
 
+      # The root package.json carries no `engines` (the docs site is built from it, and an open
+      # range there overrides the hosting project's Node.js setting). The published package still
+      # declares the range, so it is written here, into this throwaway checkout.
+      - name: Write published engines
+        run: node scripts/publish-engines.mjs --write
+
       # The root .npmrc sets ignore-scripts=true, which also skips the prepublishOnly hook,
       # so the release checks run here as their own step and cannot be skipped silently.
+      # verify:release checks the packed package as it is — it never adds `engines` itself.
       - name: Release checks
         run: npm run verify:release
+
+      # Independent of the release checks: the file npm is about to publish must hold the value.
+      - name: Check published engines
+        run: node scripts/publish-engines.mjs --check
 
       - name: Publish @7onic-ui/react
         run: npm publish --access public --provenance

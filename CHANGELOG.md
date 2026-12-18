@@ -6,6 +6,16 @@ This project follows [Semantic Versioning](https://semver.org/) and uses synchro
 
 ---
 
+## [Unreleased]
+
+### @7onic-ui/react
+
+#### Changed
+
+- **The published `engines` (`node >=18`) is written by the release job.** Nothing changes for installs from npm: the package still declares `node >=18`. The repository's root `package.json` no longer carries `engines`, because the docs site is built from the same file and an open range there moved the site to the newest Node.js major on its own. The release job writes the value before the release checks, and the checks fail if the packed package does not declare exactly that value.
+
+---
+
 ## [0.3.26] — 2026-12-11
 
 ### @7onic-ui/tokens
